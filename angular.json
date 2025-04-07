@@ -32,6 +32,7 @@
             ],
             "styles": [
               "@angular/material/prebuilt-themes/indigo-pink.css",
+              "src/tailwind-import.scss",
               "src/angular-material.scss",
               "src/styles.scss",
               "node_modules/ngx-toastr/toastr.css",

@@ -1,8 +1,8 @@
 {
-    "/api": {
-      "target": "http://localhost:5000",
-      "secure": false,
-      "changeOrigin": true,
-      "logLevel": "debug"
-    }
+  "/api": {
+    "target": "https://api-airindiasats.shyamfuture.in",
+    "secure": true,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  }
 }
