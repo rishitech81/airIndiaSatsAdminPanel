@@ -15,6 +15,8 @@ import * as Global from 'app/global';
 import { AddTeamMemberComponent } from '../teams/teams/add-team-member/add-team-member.component';
 import { AddClienteleComponent } from '../clientele/add-clientele/add-clientele.component';
 import { AddNewServicesComponent } from '../services/add-new-services/add-new-services.component';
+import { AddGalleryComponent } from '../gallery/add-gallery/add-gallery.component';
+import { AddAwardsComponent } from '../awards/add-awards/add-awards.component';
 
 @Component({
   selector: 'app-activity-log',
@@ -72,7 +74,7 @@ export class ActivityLogComponent {
           ...res?.changes_data,
           previous_data: res?.previous_data,
           request_details: res?.request_details,
-          isViewOnly:true
+          isViewOnly: true,
         };
 
         switch (data.request_for) {
@@ -107,6 +109,34 @@ export class ActivityLogComponent {
           case 'clients':
             this.dialog
               .open(AddClienteleComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          
+          case 'galleries':
+            this.dialog
+              .open(AddGalleryComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+
+          case 'awards':
+            this.dialog
+              .open(AddAwardsComponent, {
                 data: dialogData,
                 disableClose: true,
               })

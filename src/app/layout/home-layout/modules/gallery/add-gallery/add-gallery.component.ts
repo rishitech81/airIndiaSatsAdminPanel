@@ -7,6 +7,7 @@ import {
 } from '@angular/forms';
 import {
   MAT_DIALOG_DATA,
+  MatDialog,
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
@@ -14,7 +15,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { SettingsService } from '../../../../../core/services/settings.service';
 import * as Global from '../../../../../global';
-import { NgIf } from '@angular/common';
+import { NgIf, TitleCasePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -22,6 +23,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MenuComponent } from '../../../includes/menu/menu.component';
 import { PageService } from '../../../../../core/services/page.service';
+import { ApproveContentComponent } from '../../content-approvals/approve-content/approve-content.component';
 @Component({
   selector: 'app-add-gallery',
   imports: [
@@ -33,7 +35,8 @@ import { PageService } from '../../../../../core/services/page.service';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    MenuComponent
+    MenuComponent,
+    TitleCasePipe
   ],
   templateUrl: './add-gallery.component.html',
   styleUrls: ['./add-gallery.component.css'],
@@ -47,20 +50,22 @@ export class AddGalleryComponent implements OnInit {
     private route: ActivatedRoute,
     private pageService: PageService,
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private dialogRef: MatDialogRef<AddGalleryComponent>
+    private dialogRef: MatDialogRef<AddGalleryComponent>,
+    private dialog: MatDialog
   ) {
     this.formGroup = this.fb.group({
-      title: [
-        this.data?.title ?? null,
-        Validators.compose([Validators.required]),
-      ],
-      status: [
-        this.data?.status ?? 'active',
-        Validators.compose([Validators.required]),
-      ],
-      file: [null],
-      file_preview: [this.data?.file_path?(Global.BACKEND_URL +this.data?.file_path):null],
+      title: [null, Validators.compose([Validators.required])],
+      status: ['active', Validators.compose([Validators.required])],
+      file: [null, Validators.required],
+      file_preview: [null],
     });
+    if (this.data?.id) {
+      this.patchValue(this.data);
+    }
+    if (this.data?.temp_id) {
+      this.patchValue(this.data);
+      this.formGroup.disable();
+    }
   }
   ngOnInit(): void {}
   onSubmit() {
@@ -78,14 +83,35 @@ export class AddGalleryComponent implements OnInit {
       this.pageService.addMedia(formData).subscribe({
         next: (res: any) => {
           this.dialogRef.close(res);
-          this.toastr.success(
-            `Media ${!formData.id ? 'added' : 'updated'} Successfully`
-          );
+          this.toastr.success(` ${res.message}`);
         },
         error: (err: any) => {
           this.formGroup.enable();
         },
       });
     }
+  }
+  patchValue(res: any) {
+    this.formGroup.patchValue({
+      title: res?.title ?? null,
+      status: res?.status ?? 'active',
+      file_preview: res?.file_path ? Global.BACKEND_URL + res?.file_path : null,
+    });
+    this.formGroup.get('file')?.clearValidators();
+    this.formGroup.get('file')?.updateValueAndValidity();
+  }
+  approveContent(content_status: string) {
+    this.dialog
+      .open(ApproveContentComponent, {
+        data: { content_status, ...this.data?.request_details },
+        width: '500px',
+        disableClose: true,
+      })
+      .afterClosed()
+      .subscribe((res: any) => {
+        if (res) {
+          this.dialogRef.close(res);
+        }
+      });
   }
 }

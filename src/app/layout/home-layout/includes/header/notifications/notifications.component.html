@@ -25,8 +25,7 @@
             </h2>
           </div>
           <div
-            style="height: calc(100vh - 250px); overflow-y: auto"
-            class="relative my-3 flex-1 px-4 sm:px-6"
+            class="add-wrapper relative my-3 flex-1 px-4 sm:px-6"
           >
             <ng-container *ngFor="let item of item_list">
               <div
@@ -76,7 +75,7 @@
               </div>
             </ng-container>
             <p *ngIf="!item_list?.length">No Items Found</p>
-            <div class="fixed bg-white bottom-0">
+            <div class="fixed w-fit bg-white bottom-0">
               <pagination
                 [pagination]="paginationOption"
                 (pageChange)="onPageChange($event)"

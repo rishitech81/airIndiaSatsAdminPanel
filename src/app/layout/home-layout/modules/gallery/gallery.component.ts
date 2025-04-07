@@ -1,4 +1,4 @@
-import { NgFor } from '@angular/common';
+import { NgFor, NgIf } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,7 +16,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { PaginationComponent } from '../../includes/pagination/pagination.component';
 
 @Component({
-  imports:[MatIconModule,MatFormFieldModule,MatInputModule,NgFor,MenuComponent,MatTooltipModule,PaginationComponent],
+  imports:[MatIconModule,NgIf,MatFormFieldModule,MatInputModule,NgFor,MenuComponent,MatTooltipModule,PaginationComponent],
   selector: 'app-gallery',
   templateUrl: './gallery.component.html',
   styleUrls: ['./gallery.component.css']

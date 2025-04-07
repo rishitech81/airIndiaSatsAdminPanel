@@ -89,8 +89,7 @@
         (change)="careerApplicationList()"
         [(ngModel)]="applicant_status"
         [clearable]="false"
-        style="min-width: 120px"
-        class="rounded-full"
+        class="rounded-full min-w-32"
       >
         <ng-option value="">All</ng-option>
         <ng-option [value]="item?.key" *ngFor="let item of statusList">{{

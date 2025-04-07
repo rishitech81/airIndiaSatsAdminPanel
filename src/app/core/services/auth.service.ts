@@ -91,7 +91,7 @@ export class AuthService {
   private encrypt(txt: string): string {
     return CryptoJS.AES.encrypt(
       txt.toString(),
-      environment.SECRET_KEY
+      environment.AES_KEY
     ).toString();
   }
 
@@ -104,7 +104,7 @@ export class AuthService {
     try {
       const decryptedBytes = CryptoJS.AES.decrypt(
         txtToDecrypt,
-        environment.SECRET_KEY
+        environment.AES_KEY
       );
       const decryptedText = decryptedBytes.toString(CryptoJS.enc.Utf8);
       return decryptedText ? decryptedText : null;

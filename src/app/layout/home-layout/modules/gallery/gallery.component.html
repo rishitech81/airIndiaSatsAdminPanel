@@ -1,6 +1,6 @@
 <div class="absolute flex justify-end right-5 top-14">
   <div class="flex">
-    <button
+    <button *ngIf="permissions.includes('add')"
       (click)="addItem()"
       type="button"
       class="px-2 py-1 outline-1 text-xs font-medium text-center inline-flex items-center border-red-500 text-red-500 border rounded-full"
@@ -15,7 +15,7 @@
     <ng-container *ngFor="let item of item_list">
       <div class="h-40 relative p-4 border rounded items-center flex">
         <span class="absolute top-0 right-0">
-          <app-menu [modalItem]="item" (initModal)="addItem($event)" [delete]="item" (deleteItem)="deleteItem($event)"></app-menu>
+          <app-menu [modalItem]="permissions.includes('edit') ? item : null" (initModal)="addItem($event)" [delete]="permissions.includes('delete') ? item : null" (deleteItem)="deleteItem($event)"></app-menu>
         </span>
         <img [matTooltip]="item?.title" class="block  bg-gray-200 object-cover" [src]="Global.BACKEND_URL +item?.file_path" [alt]="item?.title" />
       </div>

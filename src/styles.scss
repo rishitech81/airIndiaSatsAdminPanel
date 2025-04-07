@@ -197,10 +197,9 @@ span.inactive {
 }
 span.pending {
   background-color: #fef3c7;
-  color: #92400e
+  color: #92400e;
 }
-span.rejected
-{
+span.rejected {
   background-color: rgb(254 226 226 / var(--tw-bg-opacity, 1));
   color: rgb(153 27 27 / var(--tw-text-opacity, 1)) /* #991b1b */;
 }
@@ -299,16 +298,16 @@ div[innerHTML] ol {
 div.previous-image {
   height: 35px;
   width: 180px;
-  background-color: #9C1B21;
+  background-color: #9c1b21;
   position: absolute;
   top: 48px;
   right: -6px;
   text-align: center;
-  color: #FFF;
+  color: #fff;
   font-weight: 600;
   font-size: 24px;
   white-space: nowrap;
--webkit-transform: rotate(35deg);
+  -webkit-transform: rotate(35deg);
   -moz-transform: rotate(35deg);
   -ms-transform: rotate(35deg);
   -o-transform: rotate(35deg);
@@ -331,4 +330,9 @@ div.previous-image {
   border-bottom-color: #9c1b21;
   top: -2px;
   z-index: -1;
+}
+.add-wrapper {
+  height: calc(100vh - 250px) !important;
+  overflow-y: auto !important;
+  display: block;
 }

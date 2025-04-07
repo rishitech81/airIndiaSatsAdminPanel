@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-  SECRET_KEY: 'churmur_churmur_dhumdharakka_127131361926BYIBXIUBVSXIY',
+  AES_KEY: '3igcZhRdWq96m3GUmTAiv9',
   APP_NAME: 'Air India Sats Admin Control Panel',
   APP_URL: 'http://localhost:4200',
   API_URL: 'https://api-airindiasats.shyamfuture.in/dev/api/v1/',

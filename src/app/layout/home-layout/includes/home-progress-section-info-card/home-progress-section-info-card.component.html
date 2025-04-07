@@ -26,15 +26,11 @@
                     <ng-select  formControlName="gallery" [multiple]="true" 
                     (change)="onGalleryChange($event)"
                     placeholder="Select Gallery Items (up to 2)">
-                        <!-- <ng-template ng-option-tmp let-item="item">
-                            <div class="option-item">
-                              <img [src]="item.file_path" alt="{{ item.title }}" style="width: 30px; height: 30px; margin-right: 10px;" />
-                              {{ item.title }}
-                            </div>
-                          </ng-template> -->
+                       
                           <ng-option *ngFor="let item of galleryList" [value]="item.id">
                             <div class="option-item">
-                                <img [src]="Global.BACKEND_URL+ item.file_path" alt="{{ item.title }}" style="width: 30px; height: 30px; margin-right: 10px;" />
+                                <img [src]="Global.BACKEND_URL+ item.file_path" alt="{{ item.title }}" 
+                                class="w-8 h-8 mr-3" />
                                 {{ item.title }}
                               </div>
                           </ng-option>

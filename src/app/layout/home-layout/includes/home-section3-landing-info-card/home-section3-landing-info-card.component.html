@@ -1,31 +1,6 @@
 <div>
     <form [formGroup]="homeSec3Form">
-        <!-- <div class="flex gap-3"> -->
-        <!-- <div class="w-2/5 grow">
-                <div class="w-full bg-white p-5 h-full rounded flex items-center justify-center">
-                    <div class="flex flex-col items-center justify-center relative">
-                        <span class="absolute top-0 right-0" *ngIf="imagePreview">
-                            <app-menu  [delete]="'gg'" (deleteItem)="deleteItem($event)" ></app-menu>
-                            </span>
-                        <ng-container *ngIf="!imagePreview">
-                            <label class="flex flex-col items-center justify-center">
-                                <img src="assets/placeholder-image-outline.png" 
-                                alt="Upload Image" />
-                                <div style="text-align: left;">Upload Image Here</div>
-                                <div class="text-center text-red-600 font-normal italic">
-                                    Minimum size required: 1920 width x 640 height
-                                </div>
-                                    <input hidden type="file" class="d-none" 
-                                (change)="onFileSelected($event)" accept="image/*" />
-                                </label>
-                        </ng-container> 
-                        <div *ngIf="imagePreview" class="mt-3">
-                            <img [src]="imagePreview" alt="Image Preview" class="preview-image" />
-                        </div>
-                    </div> 
-                </div>
-            </div>   -->
-        <div class="w-[100%] bg-white p-3 rounded space-y-6">
+      <div class="w-[100%] bg-white p-3 rounded space-y-6">
             <!-- <div class="w-3/5 bg-white p-3 rounded space-y-6"> -->
             <div class="">
                 <input formControlName="sec3_main_heading" type="text" [placeholder]="'Heading*'"

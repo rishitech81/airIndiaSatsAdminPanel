@@ -10,15 +10,24 @@
               class="flex mb-0 justify-between items-center font-semibold text-white"
               id="slide-over-title"
             >
-              {{ data ? "Update" : "New" }} Gallery
+            {{
+              data?.id ? "Update " : data?.temp_id ? "" : "Add New"
+            }}
+            Gallery
+            {{
+              data?.request_details?.action_type
+                ? (data?.request_details?.action_type | titlecase) +
+                  " Details"
+                : ""
+            }} 
               <button color="warn" mat-dialog-close mat-icon-button>
                 <mat-icon class="text-red-700">close</mat-icon>
               </button>
             </h2>
           </div>
             <div
-            style="height: calc(100vh - 200px); overflow-y: auto"
-            class="relative my-3 flex-1 px-4 sm:px-6"
+            
+            class="add-wrapper relative my-3 flex-1 px-4 sm:px-6"
           >
             <form class="space-y-1" [formGroup]="formGroup">
               <div>
@@ -37,6 +46,16 @@
                   >
                 </label>
                 <div class="mt-2">
+                  <mat-error
+                    class="line-through"
+                    *ngIf="
+                      data?.previous_data &&
+                      data?.previous_data?.title &&
+                      data?.previous_data?.title != formGroup.value.title
+                    "
+                  >
+                    {{ data?.previous_data?.title }}
+                  </mat-error>
                   <mat-form-field>
                     <input
                       formControlName="title"
@@ -72,6 +91,18 @@
                   >
                 </label>
                 <div class="mt-2">
+                  <mat-error
+                  class="line-through"
+                  *ngIf="
+                    data?.previous_data &&
+                    data?.previous_data?.status &&
+                    data?.previous_data?.status != formGroup.value.status
+                  "
+                >
+                <span [class]="data?.previous_data?.status">{{
+                  data?.previous_data?.status
+                }}</span>
+                </mat-error>
                   <mat-form-field>
                     <mat-select
                       placeholder="Select"
@@ -98,6 +129,24 @@
                   </mat-form-field>
                 </div>
               </div>
+              <div
+                class="border h-60 rounded relative"
+                *ngIf="
+                  data?.previous_data &&
+                  data?.previous_data?.file_path &&
+                  Global.BACKEND_URL + data?.previous_data?.file_path !=
+                    formGroup.value.file_preview
+                "
+              >
+                <div class="previous-image">Previous Image</div>
+                <div class="">
+                  <img
+                    class="blur-xs grayscale opacity-50 object-cover"
+                    [src]="Global.BACKEND_URL + data?.previous_data?.file_path"
+                    alt="OLD File"
+                  />
+                </div>
+              </div>
               <div class="h-60 border rounded">
                 <div
                   class="w-full h-full rounded flex items-center justify-center relative"
@@ -107,8 +156,8 @@
                     class="absolute right-2 top-2"
                   >
                     <app-menu
-                      [modalItem]="true"
-                      (initModal)="mediaFile.click()"
+                    [modalItem]="!data?.temp_id ? true : false"
+                    (initModal)="mediaFile.click()"
                     ></app-menu>
                   </span>
                   <ng-container *ngIf="formGroup.value.file_preview">
@@ -131,7 +180,7 @@
                     </div>
                   </ng-container>
                 </div>
-                <div class="w-full text-sm pt-1" style="color: red"><b>Note:</b> Upload files in .png, .jpg, .jpeg formats only. 
+                <div class="w-full text-sm pt-1 text-red-500"><b>Note:</b> Upload files in .png, .jpg, .jpeg formats only. 
                   Recommended file size: 3970 pixels in width and 2109 pixels in height.
                 </div>
                 <input
@@ -152,13 +201,32 @@
               </div>
             </form>
           </div>
-          <div>
+          <div *ngIf="!data?.temp_id">
             <button
               (click)="onSubmit()"
               [disabled]="formGroup.disabled"
               class="flex border w-full justify-center px-3 py-3 text-green-500"
             >
               {{ formGroup.disabled ? "Please wait..." : "Save & Continue" }}
+            </button>
+          </div>
+          <div
+            class="flex"
+            *ngIf="
+              data?.request_details?.status === 'pending' && !data?.isViewOnly
+            "
+          >
+            <button
+              (click)="approveContent('approved')"
+              class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+            >
+              APPROVE
+            </button>
+            <button
+              (click)="approveContent('rejected')"
+              class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+            >
+              REJECT
             </button>
           </div>
         </div>

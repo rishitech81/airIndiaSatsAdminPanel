@@ -50,16 +50,17 @@ export const httpInterceptor: HttpInterceptorFn = (req, next) => {
         }
         else if (error?.error.error){
           errorMessage = error?.error.error;
-        } 
-        else {
-          let result = error.error;
-          for (const key in result) {
-            const element = result[key];
-            for (const errKey in element) {
-              errorMessage = element[errKey];
+          if(typeof errorMessage === 'object') {
+            let result = error.error;
+            for (const key in result) {
+              const element = result[key];
+              for (const errKey in element) {
+                errorMessage = element[errKey];
+              }
             }
           }
-        }
+        } 
+        
 
         toastr.error(errorMessage); // Show the specific validation message
       } else {

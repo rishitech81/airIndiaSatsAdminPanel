@@ -106,7 +106,6 @@ export class AddNewServicesComponent {
           this.dialogRef.close(response);
         },
         error: (error) => {
-          this.toastr.error(error?.message);
           console.error('Upload failed', error);
           this.formGroup.enable();
         },
@@ -121,7 +120,7 @@ export class AddNewServicesComponent {
       name: res?.name ?? null,
       description: res?.description ?? '',
       caption_text: res?.caption_text ?? null,
-      status: res ?? 'active',
+      status: res?.status ?? 'active',
       file_preview: res?.file_path ? Global.BACKEND_URL + res?.file_path : null,
     });
     this.formGroup.get('file')?.clearValidators();

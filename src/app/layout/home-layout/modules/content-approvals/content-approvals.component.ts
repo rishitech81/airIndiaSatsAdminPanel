@@ -15,6 +15,8 @@ import * as Global from 'app/global';
 import { AddTeamMemberComponent } from '../teams/teams/add-team-member/add-team-member.component';
 import { AddClienteleComponent } from '../clientele/add-clientele/add-clientele.component';
 import { AddNewServicesComponent } from '../services/add-new-services/add-new-services.component';
+import { AddGalleryComponent } from '../gallery/add-gallery/add-gallery.component';
+import { AddAwardsComponent } from '../awards/add-awards/add-awards.component';
 @Component({
   selector: 'app-content-approvals',
   imports: [
@@ -104,6 +106,32 @@ export class ContentApprovalsComponent {
           case 'clients':
             this.dialog
               .open(AddClienteleComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'galleries':
+            this.dialog
+              .open(AddGalleryComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'awards':
+            this.dialog
+              .open(AddAwardsComponent, {
                 data: dialogData,
                 disableClose: true,
               })

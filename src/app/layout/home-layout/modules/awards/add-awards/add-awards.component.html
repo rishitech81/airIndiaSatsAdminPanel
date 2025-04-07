@@ -10,17 +10,23 @@
               class="flex justify-between items-center font-semibold text-white"
               id="slide-over-title"
             >
-              {{ data ? "Update Award" : "Add Award" }}
+            {{
+              data?.id ? "Update " : data?.temp_id ? "" : "Add New"
+            }}
+            Award
+            {{
+              data?.request_details?.action_type
+                ? (data?.request_details?.action_type | titlecase) +
+                  " Details"
+                : ""
+            }} 
               <button color="warn" mat-dialog-close mat-icon-button>
                 <mat-icon class="text-red-700">close</mat-icon>
               </button>
             </h2>
           </div>
 
-          <div
-            style="height: calc(100vh - 200px); overflow-y: auto"
-            class="relative my-3 flex-1 px-4 sm:px-6"
-          >
+          <div class="add-wrapper relative my-3 flex-1 px-4 sm:px-6">
             <form class="space-y-2" [formGroup]="formGroup">
               <div>
                 <label class="block text-sm/6 font-medium text-gray-900"
@@ -38,6 +44,16 @@
                   >
                 </label>
                 <div class="mt-2">
+                  <mat-error
+                  class="line-through"
+                  *ngIf="
+                    data?.previous_data &&
+                    data?.previous_data?.title &&
+                    data?.previous_data?.title != formGroup.value.title
+                  "
+                >
+                  {{ data?.previous_data?.title }}
+                </mat-error>
                   <mat-form-field>
                     <input
                       formControlName="title"
@@ -76,7 +92,19 @@
                 <div
                   class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 text-area-sec terms-height"
                 >
-                  <ngx-editor-menu [editor]="editor" [toolbar]="Global.toolbar"> </ngx-editor-menu>
+                <mat-error
+                class="line-through"
+                *ngIf="
+                  data?.previous_data &&
+                  data?.previous_data?.description &&
+                  data?.previous_data?.description !=
+                    formGroup.value.description
+                "
+              >
+                <div [innerHTML]="data?.previous_data?.description"></div>
+              </mat-error>
+                  <ngx-editor-menu [editor]="editor" [disabled]="data?.temp_id" [toolbar]="Global.toolbar">
+                  </ngx-editor-menu>
                   <div class="inner-height" [formGroup]="formGroup">
                     <ngx-editor
                       [editor]="editor"
@@ -85,7 +113,8 @@
                     ></ngx-editor>
                   </div>
                 </div>
-                <mat-error class="mb-2"
+                <mat-error
+                  class="mb-2"
                   *ngIf="
                     !Global.isInputRuleValid(
                       formGroup,
@@ -154,6 +183,18 @@
                   >
                 </label>
                 <div class="mt-2">
+                  <mat-error
+                    class="line-through"
+                    *ngIf="
+                      data?.previous_data &&
+                      data?.previous_data?.status &&
+                      data?.previous_data?.status != formGroup.value.status
+                    "
+                  >
+                  <span [class]="data?.previous_data?.status">{{
+                    data?.previous_data?.status
+                  }}</span>
+                  </mat-error>
                   <mat-form-field>
                     <mat-select
                       placeholder="Select"
@@ -180,6 +221,24 @@
                   </mat-form-field>
                 </div>
               </div>
+              <div
+                class="border h-60 overflow-hidden rounded relative"
+                *ngIf="
+                  data?.previous_data &&
+                  data?.previous_data?.award_images?.length &&
+                  Global.BACKEND_URL + data?.previous_data?.award_images[0]?.file_path !=
+                    formGroup.value.file_preview
+                "
+              >
+                <div class="previous-image">Previous Image</div>
+                <div class="">
+                  <img
+                    class="blur-xs grayscale w-full opacity-50 object-cover"
+                    [src]="Global.BACKEND_URL + data?.previous_data?.award_images[0]?.file_path"
+                    alt="OLD File"
+                  />
+                </div>
+              </div>
               <div class="h-60 border rounded">
                 <div
                   class="w-full h-full rounded flex items-center justify-center relative"
@@ -189,7 +248,7 @@
                     class="absolute right-2 top-2 bg-white rounded-sm"
                   >
                     <app-menu
-                      [modalItem]="true"
+                      [modalItem]="data?.temp_id?false:true"
                       (initModal)="mediaFile.click()"
                     ></app-menu>
                   </span>
@@ -213,8 +272,10 @@
                     </div>
                   </ng-container>
                 </div>
-                <div class="w-full text-sm pt-1" style="color: red"><b>Note:</b> Upload files in .png, .jpg, .jpeg formats only. 
-                  Recommended file size: 4096 pixels in width and 2296 pixels in height.
+                <div class="w-full text-sm pt-1 text-red-500">
+                  <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
+                  Recommended file size: 4096 pixels in width and 2296 pixels in
+                  height.
                 </div>
                 <input
                   type="file"
@@ -233,19 +294,38 @@
                 />
               </div>
               <mat-error
-              *ngIf="!Global.isInputRuleValid(formGroup, 'file', 'required')"
-            >
-              Attachment is required.
-            </mat-error>
+                *ngIf="!Global.isInputRuleValid(formGroup, 'file', 'required')"
+              >
+                Attachment is required.
+              </mat-error>
             </form>
           </div>
-          <div>
+          <div *ngIf="!data?.temp_id">
             <button
               (click)="onSubmit()"
               [disabled]="formGroup.disabled"
               class="flex border w-full justify-center px-3 py-3 text-green-500"
             >
               {{ formGroup.disabled ? "Please wait..." : "Save & Continue" }}
+            </button>
+          </div>
+          <div
+            class="flex"
+            *ngIf="
+              data?.request_details?.status === 'pending' && !data?.isViewOnly
+            "
+          >
+            <button
+              (click)="approveContent('approved')"
+              class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+            >
+              APPROVE
+            </button>
+            <button
+              (click)="approveContent('rejected')"
+              class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+            >
+              REJECT
             </button>
           </div>
         </div>

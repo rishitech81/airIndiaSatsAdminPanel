@@ -19,8 +19,8 @@
             </h2>
           </div>
           <div
-            style="height: calc(100vh - 200px); overflow-y: auto"
-            class="relative my-3 flex-1 px-4 sm:px-6"
+            
+            class="add-wrapper relative my-3 flex-1 px-4 sm:px-6"
           >
             <form class="space-y-1" [formGroup]="homeHeroSecForm">
               <div>
@@ -159,15 +159,10 @@
                           class="text-center text-red-600 font-normal italic"
                         >
                           <!-- <div>Upload Image Here</div> -->
-                          <div style="color: red">
-                            <!-- Minimum size required: 1920 width x 640 height -->
-                            <!-- Recommended file size: 1920 pixels in width and 640 pixels in height. -->
-                          </div>
+                         
                           <div class="mb-3"></div>
                           <div class="mb-3"></div>
-                          <!-- <div style="color: red">
-                            Upload files in .png, .jpg, .jpeg formats only
-                          </div> -->
+                          
                         </div>
 
                         <div
@@ -216,7 +211,7 @@
                   </div>
                 </div>
               </div>
-              <div class="w-full text-sm pt-1" style="color: red"><b>Note:</b> Upload files in .png, .jpg, .jpeg formats only. 
+              <div class="w-full text-sm pt-1  text-red-500" ><b>Note:</b> Upload files in .png, .jpg, .jpeg formats only. 
                 Recommended file size: 1920 pixels in width and 640 pixels in height.
               </div>
               <mat-error
