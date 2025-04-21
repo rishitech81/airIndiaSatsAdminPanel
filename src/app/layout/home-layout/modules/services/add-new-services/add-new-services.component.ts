@@ -4,6 +4,7 @@ import {
   FormBuilder,
   ReactiveFormsModule,
   Validators,
+  FormArray,
 } from '@angular/forms';
 import {
   MatDialogRef,
@@ -15,7 +16,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { HttpService } from '../../../../../core/services/http.service';
-import { NgIf, TitleCasePipe, UpperCasePipe } from '@angular/common';
+import { NgFor, NgIf, TitleCasePipe, UpperCasePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MenuComponent } from '../../../includes/menu/menu.component';
@@ -42,6 +43,7 @@ import { ApproveContentComponent } from '../../content-approvals/approve-content
     MatSelectModule,
     NgxEditorModule,
     TitleCasePipe,
+    NgFor,
   ],
   templateUrl: './add-new-services.component.html',
   styleUrl: './add-new-services.component.scss',
@@ -51,6 +53,7 @@ export class AddNewServicesComponent {
   addUrl: string = 'admin/service/add';
   editUrl: string = 'admin/service/edit';
   editor!: Editor;
+  why_editor!: Editor;
   formGroup!: FormGroup;
   constructor(
     private fb: FormBuilder,
@@ -63,6 +66,7 @@ export class AddNewServicesComponent {
     private dialog: MatDialog
   ) {
     this.editor = new Editor();
+    this.why_editor = new Editor();
     this.formGroup = this.fb.group({
       name: [null, Validators.required],
       description: ['', Validators.required],
@@ -70,6 +74,14 @@ export class AddNewServicesComponent {
       status: [null, Validators.required],
       file: [null, Validators.required], // Form control for the image
       file_preview: [null], // Form control for the image
+      why_caption: [null], // Form control for the image
+      why_introduction: [null], // Form control for the image
+      why_description: [null], // Form control for the image
+      detail_file: [null], // Form control for the image
+      detail_file_preview: [null], // Form control for the image
+      why_file: [null], // Form control for the image
+      why_file_preview: [null], // Form control for the image
+      why_reason_list: this.fb.array([]), // Form control for the image
     });
     if (this.data?.id) {
       this.patchValue(this.data);
@@ -81,7 +93,25 @@ export class AddNewServicesComponent {
   }
 
   ngOnInit(): void {}
-
+  newReason(item: any = {}) {
+    return this.fb.group({
+      title: [item?.title??null, Validators.required],
+      description: [item?.description??null, Validators.required],
+    });
+  }
+  get why_reason_list(): FormArray {
+    return this.formGroup.get('why_reason_list') as FormArray;
+  }
+  addRow(index: number) {
+    let formGroup = this.why_reason_list.at(index);
+    // formGroup.markAllAsTouched();
+    // if (formGroup.valid) {
+    this.why_reason_list.push(this.newReason());
+    // }
+  }
+  deleteRow(index: number) {
+    this.why_reason_list.removeAt(index);
+  }
   onSubmit() {
     // this.isSubmitted = true;
     this.formGroup.markAllAsTouched();
@@ -92,13 +122,35 @@ export class AddNewServicesComponent {
       if (this.data?.id) {
         formData.id = this.data.id;
       }
+      delete formData.why_reason_list;
       delete formData.file_preview;
       if (!formData.file) {
         delete formData.file;
       }
+      delete formData.why_file_preview;
+      if (!formData.why_file) {
+        delete formData.why_file;
+      }
+      delete formData.detail_file_preview;
+      if (!formData.detail_file) {
+        delete formData.detail_file;
+      }
+      let formatdata: FormData = new FormData();
+      for (let key in formData) {
+        formatdata.append(key, formData[key]);
+      }
+      // this.why_reason_list.value.forEach((value: any, index: number) => {
+      //   formatdata.append(`why_reason_list[]`, JSON.stringify(value));
+      //   // formatdata.append(
+      //   //   `why_reason_list[${index}].description`,
+      //   //   value?.description
+      //   // );
+      // });
+      formatdata.append(`why_reason_list`, JSON.stringify(this.why_reason_list.value));
+
       let apiUrl = this.data
-        ? this.httpService.postFormData(this.editUrl, formData)
-        : this.httpService.postFormData(this.addUrl, formData);
+        ? this.httpService.post(this.editUrl, formatdata)
+        : this.httpService.post(this.addUrl, formatdata);
 
       apiUrl.subscribe({
         next: (response) => {
@@ -120,9 +172,23 @@ export class AddNewServicesComponent {
       name: res?.name ?? null,
       description: res?.description ?? '',
       caption_text: res?.caption_text ?? null,
+      why_caption: res?.why_caption ?? null,
+      why_introduction: res?.why_introduction ?? null,
+      why_description: res?.why_description ?? null,
       status: res?.status ?? 'active',
       file_preview: res?.file_path ? Global.BACKEND_URL + res?.file_path : null,
+      detail_file_preview: res?.detail_file_path ? Global.BACKEND_URL + res?.detail_file_path : null,
+      why_file_preview: res?.why_file_path ? Global.BACKEND_URL + res?.why_file_path : null,
     });
+    if (this.data?.temp_id && res?.why_reason_list) {
+      res.why_reason_list = JSON.parse(res.why_reason_list);
+    }
+    this.why_reason_list.clear()
+    if (res?.why_reason_list?.length) {
+      res?.why_reason_list.forEach((element:any) => {
+        this.why_reason_list.push(this.newReason(element))
+      });
+    }
     this.formGroup.get('file')?.clearValidators();
     this.formGroup.get('file')?.updateValueAndValidity();
   }

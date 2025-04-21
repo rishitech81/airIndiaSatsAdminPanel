@@ -1,33 +1,88 @@
-<div class="absolute flex justify-end right-5 top-14">
-  <button
-    *ngIf="permissions.includes('add') || permissions.includes('edit')"
-    (click)="updateData()"
-    type="button"
-    class="px-2 py-1 outline-1 text-xs font-medium text-center inline-flex items-center border-red-500 text-red-500 border rounded-full"
-  >
-    <mat-icon class="text-xs font-medium">{{
-      editInfo ? "save" : "edit"
-    }}</mat-icon>
-    {{ editInfo ? "Update" : "Edit" }} Template
-  </button>
-</div>
-<div class="flex gap-3">
-  <div class="w-full bg-white p-3 rounded">
-    <form class="space-y-6">
-      <div
-        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 text-area-sec terms-height"
+<ng-container *ngIf="dialogData; else routerOutlet">
+  <h2 mat-dialog-title class="bg-white">
+    {{ dialogData?.page_title }}
+    {{
+      dialogData?.request_details?.action_type
+        ? (dialogData?.request_details?.action_type | titlecase) + " Details"
+        : ""
+    }}
+    <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
+      <mat-icon class="text-red-700">close</mat-icon>
+    </button>
+  </h2>
+  <mat-dialog-content class="bg-white">
+    <ng-container [formGroup]="formGroup">
+      <ngx-editor
+        [disabled]="!editInfo"
+        [editor]="editor"
+        formControlName="content"
+        [placeholder]="'Add content'"
+      ></ngx-editor>
+    </ng-container>
+  </mat-dialog-content>
+  <mat-dialog-actions class="bg-white" align="end">
+    <div
+      class="flex w-full"
+      *ngIf="
+        dialogData?.request_details?.status === 'pending' &&
+        !dialogData?.isViewOnly
+      "
+    >
+      <button
+        (click)="approveContent('approved')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
       >
-        <ngx-editor-menu [disabled]="!editInfo" [toolbar]="Global.toolbar" [editor]="editor">
-        </ngx-editor-menu>
-        <div class="inner-height" [formGroup]="formGroup">
-          <ngx-editor
-            [disabled]="!editInfo"
-            [editor]="editor"
-            formControlName="content"
-            [placeholder]="'Add content'"
-          ></ngx-editor>
-        </div>
-      </div>
-    </form>
+        APPROVE
+      </button>
+      <button
+        (click)="approveContent('rejected')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+      >
+        REJECT
+      </button>
+    </div>
+  </mat-dialog-actions>
+</ng-container>
+
+<ng-template #routerOutlet>
+  <div class="absolute flex justify-end right-5 top-14">
+    <button
+      *ngIf="permissions.includes('add') || permissions.includes('edit')"
+      (click)="updateData()"
+      type="button"
+      class="px-2 py-1 outline-1 text-xs font-medium text-center inline-flex items-center border-red-500 text-red-500 border rounded-full"
+    >
+      <mat-icon class="text-xs font-medium">{{
+        editInfo ? "save" : "edit"
+      }}</mat-icon>
+      {{ editInfo ? "Update" : "Edit" }} Template
+    </button>
   </div>
-</div>
+  <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+</ng-template>
+<ng-template #addFormTemplate>
+  <div class="flex gap-3">
+    <div class="w-full bg-white p-3 rounded">
+      <form class="space-y-6">
+        <div
+          class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 text-area-sec terms-height"
+        >
+          <ngx-editor-menu
+            [disabled]="!editInfo"
+            [toolbar]="Global.toolbar"
+            [editor]="editor"
+          >
+          </ngx-editor-menu>
+          <div class="inner-height" [formGroup]="formGroup">
+            <ngx-editor
+              [disabled]="!editInfo"
+              [editor]="editor"
+              formControlName="content"
+              [placeholder]="'Add content'"
+            ></ngx-editor>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</ng-template>

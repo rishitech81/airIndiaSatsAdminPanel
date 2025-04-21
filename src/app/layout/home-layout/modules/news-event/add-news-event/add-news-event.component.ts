@@ -9,13 +9,14 @@ import {
   MatDialogRef,
   MAT_DIALOG_DATA,
   MatDialogModule,
+  MatDialog,
 } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { HttpService } from '../../../../../core/services/http.service';
 import { AddAwardsComponent } from '../../awards/add-awards/add-awards.component';
-import { NgFor, NgIf } from '@angular/common';
+import { DatePipe, NgFor, NgIf, TitleCasePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MenuComponent } from '../../../includes/menu/menu.component';
@@ -28,6 +29,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import moment from 'moment';
 import { Editor, NgxEditorModule } from 'ngx-editor';
 import { MasterService } from '../../../../../core/services/master.service';
+import { ApproveContentComponent } from '../../content-approvals/approve-content/approve-content.component';
 @Component({
   selector: 'app-add-news-event',
   templateUrl: './add-news-event.component.html',
@@ -44,7 +46,9 @@ import { MasterService } from '../../../../../core/services/master.service';
     MatSelectModule,
     MatDatepickerModule,
     NgxEditorModule,
-    NgFor
+    NgFor,
+    TitleCasePipe,
+    DatePipe
   ],
 })
 export class AddNewsEventComponent implements OnInit {
@@ -61,15 +65,16 @@ export class AddNewsEventComponent implements OnInit {
     private route: ActivatedRoute,
     private masterService: MasterService,
     private httpService: HttpService,
-    public dialogRef: MatDialogRef<AddAwardsComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any
+    public dialogRef: MatDialogRef<AddNewsEventComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private dialog: MatDialog
   ) {
     this.editor = new Editor();
 
     this.formGroup = this.fb.group({
       title: [null, Validators.required],
       type: [null, Validators.required],
-      short_description: [null,Validators.required],
+      short_description: [null, Validators.required],
       description: ['', Validators.required],
       website_link: [null],
       published_at: [null, Validators.required],
@@ -93,8 +98,8 @@ export class AddNewsEventComponent implements OnInit {
       this.formGroup.get('file')?.clearValidators();
       this.formGroup.get('file')?.updateValueAndValidity();
     }
-    if (data?.action=='view') {
-      this.formGroup.disable()
+    if (data?.action == 'view') {
+      this.formGroup.disable();
     }
   }
   type_list: any = [];
@@ -128,7 +133,7 @@ export class AddNewsEventComponent implements OnInit {
 
       apiUrl.subscribe({
         next: (response) => {
-          this.toastr.success('Data Saved Successfully!', '', {
+          this.toastr.success(response?.message, '', {
             timeOut: 1000, // Display for 1 seconds
           });
           this.dialogRef.close(response);
@@ -142,5 +147,19 @@ export class AddNewsEventComponent implements OnInit {
         },
       });
     }
+  }
+  approveContent(content_status: string) {
+    this.dialog
+      .open(ApproveContentComponent, {
+        data: { content_status, ...this.data?.request_details },
+        width: '500px',
+        disableClose: true,
+      })
+      .afterClosed()
+      .subscribe((res: any) => {
+        if (res) {
+          this.dialogRef.close(res);
+        }
+      });
   }
 }

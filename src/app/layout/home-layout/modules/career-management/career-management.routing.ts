@@ -27,6 +27,11 @@ const routes: Routes = [
         data: { pageTitle: 'Update Opening', breadcrumb: 'UPDATE OPENING' },
       },
       {
+        path: 'update-status/:id',
+        component: AddCareerManagementComponent,
+        data: { pageTitle: 'Approve/Reject Opening', breadcrumb: 'APPROVE/REJECT OPENING' },
+      },
+      {
         path: 'details/:id',
         component: CareerDetailsComponent,
         data: { pageTitle: 'Job Details', breadcrumb: 'Job Details' },

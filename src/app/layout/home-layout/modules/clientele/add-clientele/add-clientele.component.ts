@@ -101,7 +101,7 @@ export class AddClienteleComponent implements OnInit {
 
       apiUrl.subscribe({
         next: (response) => {
-          this.toastr.success('Data Saved Successfully!', '', {
+          this.toastr.success(response?.message, '', {
             timeOut: 1000, // Display for 1 seconds
           });
           this.dialogRef.close(response);

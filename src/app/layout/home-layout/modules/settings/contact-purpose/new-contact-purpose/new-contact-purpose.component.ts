@@ -1,12 +1,18 @@
 import { Component, Inject } from '@angular/core';
 import * as Global from '../../../../../../global';
-import { NgIf } from '@angular/common';
-import { ReactiveFormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { NgIf, TitleCasePipe } from '@angular/common';
+import {
+  ReactiveFormsModule,
+  FormGroup,
+  FormBuilder,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import {
   MatDialogModule,
   MAT_DIALOG_DATA,
   MatDialogRef,
+  MatDialog,
 } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,6 +22,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { SettingsService } from '../../../../../../core/services/settings.service';
 import { NewFaqCategoryComponent } from '../../faqs/faqs-category/new-faq-category/new-faq-category.component';
+import { ApproveContentComponent } from '../../../content-approvals/approve-content/approve-content.component';
 
 @Component({
   selector: 'app-new-contact-purpose',
@@ -28,6 +35,7 @@ import { NewFaqCategoryComponent } from '../../faqs/faqs-category/new-faq-catego
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    TitleCasePipe
   ],
   templateUrl: './new-contact-purpose.component.html',
   styleUrl: './new-contact-purpose.component.scss',
@@ -41,18 +49,20 @@ export class NewContactPurposeComponent {
     private route: ActivatedRoute,
     private settingService: SettingsService,
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private dialogRef: MatDialogRef<NewFaqCategoryComponent>
+    private dialogRef: MatDialogRef<NewFaqCategoryComponent>,
+    private dialog: MatDialog
   ) {
     this.formGroup = this.fb.group({
-      name: [
-        this.data?.name ?? null,
-        Validators.compose([Validators.required]),
-      ],
-      status: [
-        this.data?.status ?? 'active',
-        Validators.compose([Validators.required]),
-      ],
+      name: [null, Validators.compose([Validators.required])],
+      status: ['active', Validators.compose([Validators.required])],
     });
+    if (data.id) {
+      this.patchValue(data);
+    }
+    if (data?.temp_id) {
+      this.patchValue(data);
+      this.formGroup.disable();
+    }
   }
   onSubmit() {
     this.formGroup.markAllAsTouched();
@@ -65,14 +75,33 @@ export class NewContactPurposeComponent {
       this.settingService.submitContactPurpose(formData).subscribe({
         next: (res: any) => {
           this.dialogRef.close(res);
-          this.toastr.success(
-            `Purpose ${!formData.id ? 'added' : 'updated'} Successfully`
-          );
+          this.toastr.success(` ${res.message} `);
+          this.formGroup.enable();
         },
         error: (err: any) => {
           this.formGroup.enable();
         },
       });
     }
+  }
+  patchValue(res: any) {
+    this.formGroup.patchValue({
+      name: res?.name ?? null,
+      status: res?.status ?? 'active',
+    });
+  }
+  approveContent(content_status: string) {
+    this.dialog
+      .open(ApproveContentComponent, {
+        data: { content_status, ...this.data?.request_details },
+        width: '500px',
+        disableClose: true,
+      })
+      .afterClosed()
+      .subscribe((res: any) => {
+        if (res) {
+          this.dialogRef.close(res);
+        }
+      });
   }
 }

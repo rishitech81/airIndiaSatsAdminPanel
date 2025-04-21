@@ -8,6 +8,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
+  MatDialog,
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
@@ -19,10 +20,11 @@ import { ThumbnailComponent } from '../../../../../includes/thumbnail/thumbnail.
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import * as Global from '../../../../../../../global';
-import { NgFor, NgIf } from '@angular/common';
+import { NgFor, NgIf, TitleCasePipe } from '@angular/common';
 import { MatSelectModule } from '@angular/material/select';
 import { SettingsService } from '../../../../../../../core/services/settings.service';
 import { MenuComponent } from '../../../../../includes/menu/menu.component';
+import { ApproveContentComponent } from 'app/layout/home-layout/modules/content-approvals/approve-content/approve-content.component';
 
 @Component({
   selector: 'app-new-credentials',
@@ -38,7 +40,8 @@ import { MenuComponent } from '../../../../../includes/menu/menu.component';
     MatFormFieldModule,
     MatInputModule,
     NgFor,
-    MenuComponent
+    MenuComponent,
+    TitleCasePipe,
   ],
   templateUrl: './new-credentials.component.html',
   styleUrl: './new-credentials.component.scss',
@@ -54,7 +57,8 @@ export class NewCredentialsComponent {
     private authService: AuthService,
     private dialogRef: MatDialogRef<NewCredentialsComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private settingService: SettingsService
+    private settingService: SettingsService,
+    private dialog: MatDialog
   ) {
     this.fetchFaqCategoryList();
     this.formGroup = this.fb.group({
@@ -64,9 +68,13 @@ export class NewCredentialsComponent {
       file_preview: [null],
       status: [data?.status ?? 'active', Validators.required],
     });
-    if (data) {
-      this.formGroup.get('file')?.clearValidators();
-      this.formGroup.get('file')?.updateValueAndValidity();
+    if (data.id) {
+      this.patchValue(data);
+  
+    }
+    if (data?.temp_id) {
+      this.patchValue(data);
+      this.formGroup.disable();
     }
   }
   fetchFaqCategoryList() {
@@ -96,14 +104,37 @@ export class NewCredentialsComponent {
       this.settingService.submitCredential(formData).subscribe({
         next: (res: any) => {
           this.dialogRef.close(res);
-          this.toastr.success(
-            `Credentials ${!formData.id ? 'added' : 'updated'} Successfully`
-          );
+          this.toastr.success(` ${res.message} `);
+          this.formGroup.enable();
         },
         error: (err: any) => {
           this.formGroup.enable();
         },
       });
     }
+  }
+  patchValue(res: any) {
+    this.formGroup.patchValue({
+      category_id: res?.credential_category_id ?? null,
+      title: res?.title ?? null,
+      status: res?.status ?? 'active',
+      file_preview: res?.file_path ? Global.BACKEND_URL + res?.file_path : null,
+    });
+    this.formGroup.get('file')?.clearValidators();
+    this.formGroup.get('file')?.updateValueAndValidity();
+  }
+  approveContent(content_status: string) {
+    this.dialog
+      .open(ApproveContentComponent, {
+        data: { content_status, ...this.data?.request_details },
+        width: '500px',
+        disableClose: true,
+      })
+      .afterClosed()
+      .subscribe((res: any) => {
+        if (res) {
+          this.dialogRef.close(res);
+        }
+      });
   }
 }

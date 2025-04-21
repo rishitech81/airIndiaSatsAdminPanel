@@ -1,65 +1,1495 @@
-<!-- <div class="absolute flex justify-end right-5 top-14">
-  <button
-    (click)="updateData()"
-    type="button"
-    class="px-2 py-1 outline-1 text-xs font-medium text-center inline-flex items-center border-red-500 text-red-500 border rounded-full"
-  >
-    <mat-icon class="text-xs font-medium">{{
-      editInfo ? "save" : "edit"
-    }}</mat-icon>
-    {{ editInfo ? "Update" : "Edit" }} Template
-  </button>
-</div> -->
-<div class="flex gap-3">
-  <div class="w-full bg-white p-3 rounded">
-    <form class="space-y-1" [formGroup]="formGroup">
-      <div>
+<ng-container *ngIf="dialogData; else routerOutlet">
+  <h2 mat-dialog-title class="bg-white">
+    Custom Page
+    {{
+      dialogData?.request_details?.action_type
+        ? (dialogData?.request_details?.action_type | titlecase) + " Details"
+        : ""
+    }}
+    <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
+      <mat-icon class="text-red-700">close</mat-icon>
+    </button>
+  </h2>
+  <mat-dialog-content class="bg-white">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </mat-dialog-content>
+  <mat-dialog-actions class="bg-white" align="end">
+    <div
+      class="flex w-full"
+      *ngIf="
+        dialogData?.request_details?.status === 'pending' &&
+        !dialogData?.isViewOnly
+      "
+    >
+      <button
+        (click)="approveContent('approved')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+      >
+        APPROVE
+      </button>
+      <button
+        (click)="approveContent('rejected')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+      >
+        REJECT
+      </button>
+    </div>
+  </mat-dialog-actions>
+</ng-container>
+
+<ng-template #routerOutlet>
+  <div class="career-add-wrapper">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </div>
+</ng-template>
+<ng-template #addFormTemplate>
+  <div class="flex gap-3">
+    <div class="w-full bg-white p-3 rounded">
+      <form class="space-y-1" [formGroup]="formGroup">
+        <div>
+          <label class="block text-sm/6 font-medium text-gray-900"
+            >Menu Name
+            <span
+              class="text-red-500"
+              *ngIf="
+                Global.isInputRuleAvailable(formGroup, 'page_menu', 'required')
+              "
+              >*</span
+            >
+          </label>
+          <div class="mt-2">
+            <mat-error
+              class="line-through"
+              *ngIf="
+                dialogData?.previous_data &&
+                dialogData?.previous_data?.page_menu &&
+                dialogData?.previous_data?.page_menu !=
+                  formGroup.value.page_menu
+              "
+            >
+              <span>{{ dialogData?.previous_data?.page_menu }}</span>
+            </mat-error>
+            <mat-form-field>
+              <input
+                formControlName="page_menu"
+                matInput
+                [class.is-invalid]="
+                  !Global.isInputValid(formGroup, 'page_menu')
+                "
+                placeholder="Type Here"
+              />
+              <mat-error
+                *ngIf="
+                  !Global.isInputRuleValid(formGroup, 'page_menu', 'required')
+                "
+              >
+                This field is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm/6 font-medium text-gray-900"
+            >Page Title
+            <span
+              class="text-red-500"
+              *ngIf="
+                Global.isInputRuleAvailable(formGroup, 'page_title', 'required')
+              "
+              >*</span
+            >
+          </label>
+          <div class="mt-2">
+            <mat-error
+              class="line-through"
+              *ngIf="
+                dialogData?.previous_data &&
+                dialogData?.previous_data?.page_title &&
+                dialogData?.previous_data?.page_title !=
+                  formGroup.value.page_title
+              "
+            >
+              <span>{{ dialogData?.previous_data?.page_title }}</span>
+            </mat-error>
+            <mat-form-field>
+              <input
+                formControlName="page_title"
+                matInput
+                [class.is-invalid]="
+                  !Global.isInputValid(formGroup, 'page_title')
+                "
+                placeholder="Type Here"
+              />
+              <mat-error
+                *ngIf="
+                  !Global.isInputRuleValid(formGroup, 'page_title', 'required')
+                "
+              >
+                This field is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm/6 font-medium text-gray-900"
+            >Banner Text
+            <span
+              class="text-red-500"
+              *ngIf="
+                Global.isInputRuleAvailable(
+                  formGroup,
+                  'display_text',
+                  'required'
+                )
+              "
+            >
+              *</span
+            >
+          </label>
+          <div class="mt-2">
+            <mat-error
+              class="line-through"
+              *ngIf="
+                dialogData?.previous_data &&
+                dialogData?.previous_data?.display_text &&
+                dialogData?.previous_data?.display_text !=
+                  formGroup.value.display_text
+              "
+            >
+              <span>{{ dialogData?.previous_data?.display_text }}</span>
+            </mat-error>
+            <mat-form-field>
+              <input
+                formControlName="display_text"
+                matInput
+                [class.is-invalid]="
+                  !Global.isInputValid(formGroup, 'display_text')
+                "
+                placeholder="Type Here"
+              />
+              <mat-error
+                *ngIf="
+                  !Global.isInputRuleValid(
+                    formGroup,
+                    'display_text',
+                    'required'
+                  )
+                "
+              >
+                This field is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
         <label class="block text-sm/6 font-medium text-gray-900"
-          >Page Title
+          >Banner File
           <span
             class="text-red-500"
-            *ngIf="Global.isInputRuleAvailable(formGroup, 'title', 'required')"
-            >*</span
+            *ngIf="Global.isInputRuleAvailable(formGroup, 'file', 'required')"
+          >
+            *</span
           >
         </label>
-        <div class="mt-2">
-          <mat-form-field>
-            <input
-              formControlName="title"
-              matInput
-              [class.is-invalid]="!Global.isInputValid(formGroup, 'title')"
-              placeholder="Type Here"
-            />
-            <mat-error
-              *ngIf="!Global.isInputRuleValid(formGroup, 'title', 'required')"
-            >
-              This field is required
-            </mat-error>
-          </mat-form-field>
-        </div>
-      </div>
-      <div
-        class="block w-full mb-3 rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 text-area-sec terms-height"
-      >
-        <ngx-editor-menu [editor]="editor" [toolbar]="Global.toolbar">
-        </ngx-editor-menu>
-        <div class="inner-height">
-          <ngx-editor
-            [editor]="editor"
-            formControlName="content"
-            [placeholder]="'Add content'"
-          ></ngx-editor>
-        </div>
-      </div>
-      <div class="flex mt-3  justify-end">
-        <button
-          (click)="onSubmit()"
-          [disabled]="formGroup.disabled"
-          class="ai-button"
+        <div
+          class="border h-60 overflow-hidden rounded relative"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.file_path &&
+            Global.BACKEND_URL + dialogData?.previous_data?.file_path !=
+              formGroup.value.file_preview
+          "
         >
-          {{ formGroup.disabled ? "Please wait..." : "Save & Continue" }}
-        </button>
-      </div>
-    </form>
+          <div class="previous-image">Previous Image</div>
+          <div class="">
+            <img
+              class="blur-xs grayscale w-full opacity-50 object-fit"
+              [src]="Global.BACKEND_URL + dialogData?.previous_data?.file_path"
+              alt="OLD File"
+            />
+          </div>
+        </div>
+        <div class="border">
+          <div
+            class="w-full h-full rounded flex items-center justify-center relative"
+          >
+            <span
+              *ngIf="formGroup.value.file_preview"
+              class="absolute right-2 top-2 bg-white rounded-sm"
+            >
+              <app-menu
+                [modalItem]="dialogData ? false : true"
+                (initModal)="bannerFile.click()"
+              ></app-menu>
+            </span>
+            <ng-container *ngIf="formGroup.value.file_preview">
+              <img
+                class="rounded-md w-full bg-gray-200 object-cover h-60"
+                [src]="formGroup.value.file_preview"
+                alt="Banner Image"
+              />
+            </ng-container>
+            <ng-container *ngIf="!formGroup.value.file_preview">
+              <div
+                class="flex flex-col pt-5 items-center justify-center"
+                (click)="bannerFile.click()"
+              >
+                <img src="assets/placeholder-image-outline.png" alt="" />
+                <div>Upload Banner Image Here</div>
+                <div class="text-center text-red-600 font-normal italic"></div>
+              </div>
+            </ng-container>
+          </div>
+          <div class="w-full text-sm p-1 text-center text-red-500">
+            <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
+            Recommended file size: 1440 pixels in width and 440 pixels in
+            height.
+          </div>
+          <input
+            type="file"
+            #bannerFile
+            hidden
+            (change)="
+              Global.onFileSelected(
+                formGroup,
+                $event,
+                'file',
+                toastr,
+                ['image/jpeg', 'image/png'],
+                'file_preview'
+              )
+            "
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2 border">
+            <h3>Image Block</h3>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="p-2 border">
+                <label class="block text-sm/6 font-medium text-gray-900">
+                  File One
+                  <span
+                    class="text-red-500"
+                    *ngIf="
+                      Global.isInputRuleAvailable(
+                        formGroup,
+                        'blone_file_rec',
+                        'required'
+                      )
+                    "
+                  >
+                    *</span
+                  >
+                </label>
+                <div
+                  class="border h-60 overflow-hidden rounded relative"
+                  *ngIf="
+                    dialogData?.previous_data &&
+                    dialogData?.previous_data?.blone_file_rec &&
+                    Global.BACKEND_URL +
+                      dialogData?.previous_data?.blone_file_rec !=
+                      formGroup.value.blone_file_rec_preview
+                  "
+                >
+                  <div class="previous-image">Previous Image</div>
+                  <div class="">
+                    <img
+                      class="blur-xs grayscale w-full opacity-50 object-cover"
+                      [src]="
+                        Global.BACKEND_URL +
+                        dialogData?.previous_data?.blone_file_rec
+                      "
+                      alt="OLD File"
+                    />
+                  </div>
+                </div>
+                <div class="border">
+                  <div
+                    class="w-full h-full rounded flex items-center justify-center relative"
+                  >
+                    <span
+                      *ngIf="formGroup.value.blone_file_rec_preview"
+                      class="absolute right-2 top-2 bg-white rounded-sm"
+                    >
+                      <app-menu
+                        [modalItem]="dialogData ? false : true"
+                        (initModal)="bloneFileRec.click()"
+                      ></app-menu>
+                    </span>
+                    <ng-container
+                      *ngIf="formGroup.value.blone_file_rec_preview"
+                    >
+                      <img
+                        class="rounded-md w-full bg-gray-200 object-cover h-60"
+                        [src]="formGroup.value.blone_file_rec_preview"
+                        alt="Image"
+                      />
+                    </ng-container>
+                    <ng-container
+                      *ngIf="!formGroup.value.blone_file_rec_preview"
+                    >
+                      <div
+                        class="flex flex-col pt-5 items-center justify-center"
+                        (click)="bloneFileRec.click()"
+                      >
+                        <img
+                          src="assets/placeholder-image-outline.png"
+                          alt=""
+                        />
+                        <div>Upload Image Here</div>
+                      </div>
+                    </ng-container>
+                  </div>
+                  <div class="w-full text-sm p-1 text-center text-red-500">
+                    <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
+                    Recommended file size: 1440 pixels in width and 440 pixels
+                    in height.
+                  </div>
+                  <input
+                    type="file"
+                    #bloneFileRec
+                    hidden
+                    (change)="
+                      Global.onFileSelected(
+                        formGroup,
+                        $event,
+                        'blone_file_rec',
+                        toastr,
+                        ['image/jpeg', 'image/png'],
+                        'blone_file_rec_preview'
+                      )
+                    "
+                  />
+                </div>
+              </div>
+              <div class="p-2 border">
+                <label class="block text-sm/6 font-medium text-gray-900">
+                  File Two
+                  <span
+                    class="text-red-500"
+                    *ngIf="
+                      Global.isInputRuleAvailable(
+                        formGroup,
+                        'blone_file_sqa_up',
+                        'required'
+                      )
+                    "
+                  >
+                    *</span
+                  >
+                </label>
+                <div
+                  class="border h-60 overflow-hidden rounded relative"
+                  *ngIf="
+                    dialogData?.previous_data &&
+                    dialogData?.previous_data?.blone_file_sqa_up &&
+                    Global.BACKEND_URL +
+                      dialogData?.previous_data?.blone_file_sqa_up !=
+                      formGroup.value.blone_file_sqa_up_preview
+                  "
+                >
+                  <div class="previous-image">Previous Image</div>
+                  <div class="">
+                    <img
+                      class="blur-xs grayscale w-full opacity-50 object-fit"
+                      [src]="
+                        Global.BACKEND_URL +
+                        dialogData?.previous_data?.blone_file_sqa_up
+                      "
+                      alt="OLD File"
+                    />
+                  </div>
+                </div>
+                <div class="border">
+                  <div
+                    class="w-full h-full rounded flex items-center justify-center relative"
+                  >
+                    <span
+                      *ngIf="formGroup.value.blone_file_sqa_up_preview"
+                      class="absolute right-2 top-2 bg-white rounded-sm"
+                    >
+                      <app-menu
+                        [modalItem]="dialogData ? false : true"
+                        (initModal)="bloneFileSqaUp.click()"
+                      ></app-menu>
+                    </span>
+                    <ng-container
+                      *ngIf="formGroup.value.blone_file_sqa_up_preview"
+                    >
+                      <img
+                        class="rounded-md w-full bg-gray-200 object-cover h-60"
+                        [src]="formGroup.value.blone_file_sqa_up_preview"
+                        alt="Image"
+                      />
+                    </ng-container>
+                    <ng-container
+                      *ngIf="!formGroup.value.blone_file_sqa_up_preview"
+                    >
+                      <div
+                        class="flex flex-col pt-5 items-center justify-center"
+                        (click)="bloneFileSqaUp.click()"
+                      >
+                        <img
+                          src="assets/placeholder-image-outline.png"
+                          alt=""
+                        />
+                        <div>Upload Image Here</div>
+                      </div>
+                    </ng-container>
+                  </div>
+                  <div class="w-full text-sm p-1 text-center text-red-500">
+                    <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
+                    Recommended file size: 1440 pixels in width and 440 pixels
+                    in height.
+                  </div>
+                  <input
+                    type="file"
+                    #bloneFileSqaUp
+                    hidden
+                    (change)="
+                      Global.onFileSelected(
+                        formGroup,
+                        $event,
+                        'blone_file_sqa_up',
+                        toastr,
+                        ['image/jpeg', 'image/png'],
+                        'blone_file_sqa_up_preview'
+                      )
+                    "
+                  />
+                </div>
+              </div>
+              <div class="p-2 border bg-red-300">
+                <label class="block text-sm/6 font-medium text-gray-900"
+                  >Short Quotes
+                  <span
+                    class="text-red-500"
+                    *ngIf="
+                      Global.isInputRuleAvailable(
+                        formGroup,
+                        'blone_short_quotes',
+                        'required'
+                      )
+                    "
+                    >*</span
+                  >
+                </label>
+                <div class="mt-2">
+                  <mat-error
+                    class="line-through"
+                    *ngIf="
+                      dialogData?.previous_data &&
+                      dialogData?.previous_data?.blone_short_quotes &&
+                      dialogData?.previous_data?.blone_short_quotes !=
+                        formGroup.value.blone_short_quotes
+                    "
+                  >
+                    <span>{{
+                      dialogData?.previous_data?.blone_short_quotes
+                    }}</span>
+                  </mat-error>
+                  <mat-form-field>
+                    <textarea
+                      formControlName="blone_short_quotes"
+                      matInput
+                      [class.is-invalid]="
+                        !Global.isInputValid(formGroup, 'blone_short_quotes')
+                      "
+                      placeholder="Type Here"
+                    ></textarea>
+                    <mat-error
+                      *ngIf="
+                        !Global.isInputRuleValid(
+                          formGroup,
+                          'blone_short_quotes',
+                          'required'
+                        )
+                      "
+                    >
+                      This field is required
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+              <div class="p-2 border">
+                <label class="block text-sm/6 font-medium text-gray-900">
+                  File Three
+                  <span
+                    class="text-red-500"
+                    *ngIf="
+                      Global.isInputRuleAvailable(
+                        formGroup,
+                        'blone_file_sqa_dn',
+                        'required'
+                      )
+                    "
+                  >
+                    *</span
+                  >
+                </label>
+                <div
+                  class="border h-60 overflow-hidden rounded relative"
+                  *ngIf="
+                    dialogData?.previous_data &&
+                    dialogData?.previous_data?.blone_file_sqa_dn &&
+                    Global.BACKEND_URL +
+                      dialogData?.previous_data?.blone_file_sqa_dn !=
+                      formGroup.value.blone_file_sqa_dn_preview
+                  "
+                >
+                  <div class="previous-image">Previous Image</div>
+                  <div class="">
+                    <img
+                      class="blur-xs grayscale w-full opacity-50 object-cover"
+                      [src]="
+                        Global.BACKEND_URL +
+                        dialogData?.previous_data?.blone_file_sqa_dn
+                      "
+                      alt="OLD File"
+                    />
+                  </div>
+                </div>
+                <div class="border">
+                  <div
+                    class="w-full h-full rounded flex items-center justify-center relative"
+                  >
+                    <span
+                      *ngIf="formGroup.value.blone_file_sqa_dn_preview"
+                      class="absolute right-2 top-2 bg-white rounded-sm"
+                    >
+                      <app-menu
+                        [modalItem]="dialogData ? false : true"
+                        (initModal)="bloneFileSqaDown.click()"
+                      ></app-menu>
+                    </span>
+                    <ng-container
+                      *ngIf="formGroup.value.blone_file_sqa_dn_preview"
+                    >
+                      <img
+                        class="rounded-md w-full bg-gray-200 object-cover h-60"
+                        [src]="formGroup.value.blone_file_sqa_dn_preview"
+                        alt="Image"
+                      />
+                    </ng-container>
+                    <ng-container
+                      *ngIf="!formGroup.value.blone_file_sqa_dn_preview"
+                    >
+                      <div
+                        class="flex flex-col pt-5 items-center justify-center"
+                        (click)="bloneFileSqaDown.click()"
+                      >
+                        <img
+                          src="assets/placeholder-image-outline.png"
+                          alt=""
+                        />
+                        <div>Upload Image Here</div>
+                      </div>
+                    </ng-container>
+                  </div>
+                  <div class="w-full text-sm p-1 text-center text-red-500">
+                    <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
+                    Recommended file size: 1440 pixels in width and 440 pixels
+                    in height.
+                  </div>
+                  <input
+                    type="file"
+                    #bloneFileSqaDown
+                    hidden
+                    (change)="
+                      Global.onFileSelected(
+                        formGroup,
+                        $event,
+                        'blone_file_sqa_dn',
+                        toastr,
+                        ['image/jpeg', 'image/png'],
+                        'blone_file_sqa_dn_preview'
+                      )
+                    "
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="p-2 border">
+            <h3>Block One</h3>
+            <div>
+              <label class="block text-sm/6 font-medium text-gray-900"
+                >Caption Text
+                <span
+                  class="text-red-500"
+                  *ngIf="
+                    Global.isInputRuleAvailable(
+                      formGroup,
+                      'blone_caption_text',
+                      'required'
+                    )
+                  "
+                  >*</span
+                >
+              </label>
+              <div class="mt-2">
+                <mat-error
+                  class="line-through"
+                  *ngIf="
+                    dialogData?.previous_data &&
+                    dialogData?.previous_data?.blone_caption_text &&
+                    dialogData?.previous_data?.blone_caption_text !=
+                      formGroup.value.blone_caption_text
+                  "
+                >
+                  <span>{{
+                    dialogData?.previous_data?.blone_caption_text
+                  }}</span>
+                </mat-error>
+                <mat-form-field>
+                  <input
+                    formControlName="blone_caption_text"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(formGroup, 'blone_caption_text')
+                    "
+                    placeholder="Type Here"
+                  />
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(
+                        formGroup,
+                        'blone_caption_text',
+                        'required'
+                      )
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm/6 font-medium text-gray-900"
+                >Title
+                <span
+                  class="text-red-500"
+                  *ngIf="
+                    Global.isInputRuleAvailable(
+                      formGroup,
+                      'blone_title',
+                      'required'
+                    )
+                  "
+                  >*</span
+                >
+              </label>
+              <div class="mt-2">
+                <mat-error
+                  class="line-through"
+                  *ngIf="
+                    dialogData?.previous_data &&
+                    dialogData?.previous_data?.blone_title &&
+                    dialogData?.previous_data?.blone_title !=
+                      formGroup.value.blone_title
+                  "
+                >
+                  <span>{{ dialogData?.previous_data?.blone_title }}</span>
+                </mat-error>
+                <mat-form-field>
+                  <input
+                    formControlName="blone_title"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(formGroup, 'blone_title')
+                    "
+                    placeholder="Type Here"
+                  />
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(
+                        formGroup,
+                        'blone_title',
+                        'required'
+                      )
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm/6 font-medium text-gray-900"
+                >Description
+                <span
+                  class="text-red-500"
+                  *ngIf="
+                    Global.isInputRuleAvailable(
+                      formGroup,
+                      'blone_description',
+                      'required'
+                    )
+                  "
+                  >*</span
+                >
+              </label>
+              <div class="mt-2">
+                <mat-error
+                  class="line-through"
+                  *ngIf="
+                    dialogData?.previous_data &&
+                    dialogData?.previous_data?.blone_description &&
+                    dialogData?.previous_data?.blone_description !=
+                      formGroup.value.blone_description
+                  "
+                >
+                  <span>{{
+                    dialogData?.previous_data?.blone_description
+                  }}</span>
+                </mat-error>
+                <mat-form-field>
+                  <textarea
+                    formControlName="blone_description"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(formGroup, 'blone_description')
+                    "
+                    placeholder="Type Here"
+                  ></textarea>
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(
+                        formGroup,
+                        'blone_description',
+                        'required'
+                      )
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="block relative mb-2" formArrayName="blone_feature_list">
+              <label
+                class="flex justify-between items-center my-2 text-sm/6 font-medium text-gray-900"
+              >
+                Feature List
+                <button
+                  *ngIf="blone_feature_list.value.length == 0 && !dialogData"
+                  class="float-right flex border justify-center text-sm px-3 py-1 text-white bg-red-600 rounded-full hover:bg-red-700"
+                  (click)="addBlOneNewFeature(0)"
+                >
+                  Add Feature
+                </button>
+              </label>
+              <ng-container
+                *ngFor="
+                  let item of blone_feature_list.controls;
+                  let index = index;
+                  let last = last;
+                  let first = first
+                "
+              >
+                <ng-container [formGroupName]="index">
+                  <div class="w-full relative border p-3 mb-2">
+                    <div
+                      class="absolute -left-3 -top-3 bg-red-500 text-white px-2 py-0.5"
+                    >
+                      {{ index + 1 }}
+                    </div>
+                    <mat-form-field>
+                      <mat-label>Title</mat-label>
+                      <input
+                        formControlName="title"
+                        matInput
+                        [class.is-invalid]="
+                          blone_feature_list.at(index).get('title')?.errors &&
+                          blone_feature_list.at(index).get('title')?.touched
+                        "
+                        placeholder="Type Title Here"
+                      />
+                    </mat-form-field>
+
+                    <button
+                      *ngIf="!dialogData"
+                      class="absolute left-0 bottom-0 text-sm/6"
+                      (click)="deleteBlOneNewFeature(index)"
+                    >
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                    <button
+                      *ngIf="last && !dialogData"
+                      class="absolute m-1 right-0 bottom-0 border justify-center text-sm px-3 py-1 text-white bg-red-600 rounded-full hover:bg-red-700"
+                      (click)="addBlOneNewFeature(0)"
+                    >
+                      Add More
+                    </button>
+                  </div>
+                </ng-container>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+        <div class="p-2 border">
+          <label class="block text-sm/6 font-medium text-gray-900">
+            Image File
+            <span
+              class="text-red-500"
+              *ngIf="
+                Global.isInputRuleAvailable(
+                  formGroup,
+                  'bltwo_strip_file',
+                  'required'
+                )
+              "
+            >
+              *</span
+            >
+          </label>
+          <div
+            class="border h-60 overflow-hidden rounded relative"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.bltwo_strip_file &&
+              Global.BACKEND_URL +
+                dialogData?.previous_data?.bltwo_strip_file !=
+                formGroup.value.bltwo_strip_file_preview
+            "
+          >
+            <div class="previous-image">Previous Image</div>
+            <div class="">
+              <img
+                class="blur-xs grayscale w-full opacity-50 object-cover"
+                [src]="
+                  Global.BACKEND_URL +
+                  dialogData?.previous_data?.bltwo_strip_file
+                "
+                alt="OLD File"
+              />
+            </div>
+          </div>
+          <div class="border">
+            <div
+              class="w-full h-full rounded flex items-center justify-center relative"
+            >
+              <span
+                *ngIf="formGroup.value.bltwo_strip_file_preview"
+                class="absolute right-2 top-2 bg-white rounded-sm"
+              >
+                <app-menu
+                  [modalItem]="dialogData ? false : true"
+                  (initModal)="bltwoStripFile.click()"
+                ></app-menu>
+              </span>
+              <ng-container *ngIf="formGroup.value.bltwo_strip_file_preview">
+                <img
+                  class="rounded-md w-full bg-gray-200 object-cover h-60"
+                  [src]="formGroup.value.bltwo_strip_file_preview"
+                  alt="Image"
+                />
+              </ng-container>
+              <ng-container *ngIf="!formGroup.value.bltwo_strip_file_preview">
+                <div
+                  class="flex flex-col pt-5 items-center justify-center"
+                  (click)="bltwoStripFile.click()"
+                >
+                  <img src="assets/placeholder-image-outline.png" alt="" />
+                  <div>Upload Image Here</div>
+                </div>
+              </ng-container>
+            </div>
+            <div class="w-full text-sm p-1 text-center text-red-500">
+              <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
+              Recommended file size: 1440 pixels in width and 440 pixels in
+              height.
+            </div>
+            <input
+              type="file"
+              #bltwoStripFile
+              hidden
+              (change)="
+                Global.onFileSelected(
+                  formGroup,
+                  $event,
+                  'bltwo_strip_file',
+                  toastr,
+                  ['image/jpeg', 'image/png'],
+                  'bltwo_strip_file_preview'
+                )
+              "
+            />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-2">
+          <div class="p-2 border">
+            <h3>Block Three</h3>
+
+            <div>
+              <label class="block text-sm/6 font-medium text-gray-900"
+                >Caption Text
+                <span
+                  class="text-red-500"
+                  *ngIf="
+                    Global.isInputRuleAvailable(
+                      formGroup,
+                      'blthree_caption_text',
+                      'required'
+                    )
+                  "
+                  >*</span
+                >
+              </label>
+              <div class="mt-2">
+                <mat-error
+                  class="line-through"
+                  *ngIf="
+                    dialogData?.previous_data &&
+                    dialogData?.previous_data?.blthree_caption_text &&
+                    dialogData?.previous_data?.blthree_caption_text !=
+                      formGroup.value.blthree_caption_text
+                  "
+                >
+                  <span>{{
+                    dialogData?.previous_data?.blthree_caption_text
+                  }}</span>
+                </mat-error>
+                <mat-form-field>
+                  <input
+                    formControlName="blthree_caption_text"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(formGroup, 'blthree_caption_text')
+                    "
+                    placeholder="Type Here"
+                  />
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(
+                        formGroup,
+                        'blthree_caption_text',
+                        'required'
+                      )
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm/6 font-medium text-gray-900"
+                >Title
+                <span
+                  class="text-red-500"
+                  *ngIf="
+                    Global.isInputRuleAvailable(
+                      formGroup,
+                      'blthree_title',
+                      'required'
+                    )
+                  "
+                  >*</span
+                >
+              </label>
+              <div class="mt-2">
+                <mat-error
+                  class="line-through"
+                  *ngIf="
+                    dialogData?.previous_data &&
+                    dialogData?.previous_data?.blthree_title &&
+                    dialogData?.previous_data?.blthree_title !=
+                      formGroup.value.blthree_title
+                  "
+                >
+                  <span>{{ dialogData?.previous_data?.blthree_title }}</span>
+                </mat-error>
+                <mat-form-field>
+                  <input
+                    formControlName="blthree_title"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(formGroup, 'blthree_title')
+                    "
+                    placeholder="Type Here"
+                  />
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(
+                        formGroup,
+                        'blthree_title',
+                        'required'
+                      )
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm/6 font-medium text-gray-900"
+                >Description
+                <span
+                  class="text-red-500"
+                  *ngIf="
+                    Global.isInputRuleAvailable(
+                      formGroup,
+                      'blthree_description',
+                      'required'
+                    )
+                  "
+                  >*</span
+                >
+              </label>
+              <div class="mt-2">
+                <mat-error
+                  class="line-through"
+                  *ngIf="
+                    dialogData?.previous_data &&
+                    dialogData?.previous_data?.blthree_description &&
+                    dialogData?.previous_data?.blthree_description !=
+                      formGroup.value.blthree_description
+                  "
+                >
+                  <span>{{
+                    dialogData?.previous_data?.blthree_description
+                  }}</span>
+                </mat-error>
+                <mat-form-field>
+                  <textarea
+                    formControlName="blthree_description"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(formGroup, 'blthree_description')
+                    "
+                    placeholder="Type Here"
+                  ></textarea>
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(
+                        formGroup,
+                        'blthree_description',
+                        'required'
+                      )
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+            <div
+              class="block relative mb-2"
+              formArrayName="blthree_feature_list"
+            >
+              <label
+                class="flex justify-between items-center my-2 text-sm/6 font-medium text-gray-900"
+              >
+                Feature List
+                <button
+                  *ngIf="blthree_feature_list.value.length == 0 && !dialogData"
+                  class="float-right flex border justify-center text-sm px-3 py-1 text-white bg-red-600 rounded-full hover:bg-red-700"
+                  (click)="addBlThreeNewFeature(0)"
+                >
+                  Add Feature
+                </button>
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <ng-container
+                  *ngFor="
+                    let item of blthree_feature_list.controls;
+                    let index = index;
+                    let last = last;
+                    let first = first
+                  "
+                >
+                  <ng-container [formGroupName]="index">
+                    <div class="w-full relative border p-3 mb-2">
+                      <div
+                        class="absolute -left-3 -top-3 bg-red-500 text-white px-2 py-0.5"
+                      >
+                        {{ index + 1 }}
+                      </div>
+                      <mat-form-field>
+                        <mat-label>Title</mat-label>
+                        <input
+                          formControlName="title"
+                          matInput
+                          [class.is-invalid]="
+                            blthree_feature_list.at(index).get('title')
+                              ?.errors &&
+                            blthree_feature_list.at(index).get('title')?.touched
+                          "
+                          placeholder="Type Title Here"
+                        />
+                      </mat-form-field>
+                      <mat-form-field>
+                        <mat-label>Description</mat-label>
+                        <textarea
+                          formControlName="description"
+                          matInput
+                          [class.is-invalid]="
+                            blthree_feature_list.at(index).get('description')
+                              ?.errors &&
+                            blthree_feature_list.at(index).get('description')
+                              ?.touched
+                          "
+                          placeholder="Type Description Here"
+                        ></textarea>
+                      </mat-form-field>
+
+                      <button
+                        *ngIf="!dialogData"
+                        class="absolute left-0 bottom-0 text-sm/6"
+                        (click)="deleteBlThreeNewFeature(index)"
+                      >
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                      <button
+                        *ngIf="last && !dialogData"
+                        class="absolute m-1 right-0 bottom-0 border justify-center text-sm px-3 py-1 text-white bg-red-600 rounded-full hover:bg-red-700"
+                        (click)="addBlThreeNewFeature(0)"
+                      >
+                        Add More
+                      </button>
+                    </div>
+                  </ng-container>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-2">
+          <div class="p-2 border">
+            <h3>Block Four</h3>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div
+                class="border h-60 overflow-hidden rounded relative"
+                *ngIf="
+                  dialogData?.previous_data &&
+                  dialogData?.previous_data?.blfour_file &&
+                  Global.BACKEND_URL + dialogData?.previous_data?.blfour_file !=
+                    formGroup.value.blfour_file_preview
+                "
+              >
+                <div class="previous-image">Previous Image</div>
+                <div class="">
+                  <img
+                    class="blur-xs grayscale w-full opacity-50 object-cover"
+                    [src]="
+                      Global.BACKEND_URL +
+                      dialogData?.previous_data?.blfour_file
+                    "
+                    alt="OLD File"
+                  />
+                </div>
+              </div>
+              <div class="border">
+                <div
+                  class="w-full h-full rounded flex flex-col items-center justify-center relative"
+                >
+                  <span
+                    *ngIf="formGroup.value.blfour_file_preview"
+                    class="absolute right-2 top-2 bg-white rounded-sm"
+                  >
+                    <app-menu
+                      [modalItem]="dialogData ? false : true"
+                      (initModal)="blfourFile.click()"
+                    ></app-menu>
+                  </span>
+                  <ng-container *ngIf="formGroup.value.blfour_file_preview">
+                    <img
+                      class="rounded-md w-full bg-gray-200 object-cover h-60"
+                      [src]="formGroup.value.blfour_file_preview"
+                      alt="Image"
+                    />
+                  </ng-container>
+                  <ng-container *ngIf="!formGroup.value.blfour_file_preview">
+                    <div
+                      class="flex flex-col pt-5 items-center justify-center"
+                      (click)="blfourFile.click()"
+                    >
+                      <img src="assets/placeholder-image-outline.png" alt="" />
+                      <div>Upload Image Here</div>
+                    </div>
+                  </ng-container>
+                  <div class="w-full text-sm p-1 text-center text-red-500">
+                    <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
+                    Recommended file size: 1440 pixels in width and 440 pixels
+                    in height.
+                  </div>
+                </div>
+
+                <input
+                  type="file"
+                  #blfourFile
+                  hidden
+                  (change)="
+                    Global.onFileSelected(
+                      formGroup,
+                      $event,
+                      'blfour_file',
+                      toastr,
+                      ['image/jpeg', 'image/png'],
+                      'blfour_file_preview'
+                    )
+                  "
+                />
+              </div>
+              <div class="p-2 border">
+                <div>
+                  <label class="block text-sm/6 font-medium text-gray-900"
+                    >Caption Text
+                    <span
+                      class="text-red-500"
+                      *ngIf="
+                        Global.isInputRuleAvailable(
+                          formGroup,
+                          'blfour_caption_text',
+                          'required'
+                        )
+                      "
+                      >*</span
+                    >
+                  </label>
+                  <div class="mt-2">
+                    <mat-error
+                      class="line-through"
+                      *ngIf="
+                        dialogData?.previous_data &&
+                        dialogData?.previous_data?.blfour_caption_text &&
+                        dialogData?.previous_data?.blfour_caption_text !=
+                          formGroup.value.blfour_caption_text
+                      "
+                    >
+                      <span>{{
+                        dialogData?.previous_data?.blfour_caption_text
+                      }}</span>
+                    </mat-error>
+                    <mat-form-field>
+                      <input
+                        formControlName="blthree_caption_text"
+                        matInput
+                        [class.is-invalid]="
+                          !Global.isInputValid(
+                            formGroup,
+                            'blthree_caption_text'
+                          )
+                        "
+                        placeholder="Type Here"
+                      />
+                      <mat-error
+                        *ngIf="
+                          !Global.isInputRuleValid(
+                            formGroup,
+                            'blthree_caption_text',
+                            'required'
+                          )
+                        "
+                      >
+                        This field is required
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm/6 font-medium text-gray-900"
+                    >Title
+                    <span
+                      class="text-red-500"
+                      *ngIf="
+                        Global.isInputRuleAvailable(
+                          formGroup,
+                          'blfour_title',
+                          'required'
+                        )
+                      "
+                      >*</span
+                    >
+                  </label>
+                  <div class="mt-2">
+                    <mat-error
+                      class="line-through"
+                      *ngIf="
+                        dialogData?.previous_data &&
+                        dialogData?.previous_data?.blfour_title &&
+                        dialogData?.previous_data?.blfour_title !=
+                          formGroup.value.blfour_title
+                      "
+                    >
+                      <span>{{ dialogData?.previous_data?.blfour_title }}</span>
+                    </mat-error>
+                    <mat-form-field>
+                      <input
+                        formControlName="blfour_title"
+                        matInput
+                        [class.is-invalid]="
+                          !Global.isInputValid(formGroup, 'blfour_title')
+                        "
+                        placeholder="Type Here"
+                      />
+                      <mat-error
+                        *ngIf="
+                          !Global.isInputRuleValid(
+                            formGroup,
+                            'blfour_title',
+                            'required'
+                          )
+                        "
+                      >
+                        This field is required
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-sm/6 font-medium text-gray-900"
+                    >Description
+                    <span
+                      class="text-red-500"
+                      *ngIf="
+                        Global.isInputRuleAvailable(
+                          formGroup,
+                          'blfour_description',
+                          'required'
+                        )
+                      "
+                      >*</span
+                    >
+                  </label>
+                  <div class="mt-2">
+                    <mat-error
+                      class="line-through"
+                      *ngIf="
+                        dialogData?.previous_data &&
+                        dialogData?.previous_data?.blfour_description &&
+                        dialogData?.previous_data?.blfour_description !=
+                          formGroup.value.blfour_description
+                      "
+                    >
+                      <span>{{
+                        dialogData?.previous_data?.blfour_description
+                      }}</span>
+                    </mat-error>
+                    <mat-form-field>
+                      <textarea
+                        formControlName="blfour_description"
+                        matInput
+                        [class.is-invalid]="
+                          !Global.isInputValid(formGroup, 'blfour_description')
+                        "
+                        placeholder="Type Here"
+                      ></textarea>
+                      <mat-error
+                        *ngIf="
+                          !Global.isInputRuleValid(
+                            formGroup,
+                            'blfour_description',
+                            'required'
+                          )
+                        "
+                      >
+                        This field is required
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="block relative mb-2"
+              formArrayName="blfour_feature_list"
+            >
+              <label
+                class="flex justify-between items-center my-2 text-sm/6 font-medium text-gray-900"
+              >
+                Feature List
+                <button
+                  *ngIf="blfour_feature_list.value.length == 0 && !dialogData"
+                  class="float-right flex border justify-center text-sm px-3 py-1 text-white bg-red-600 rounded-full hover:bg-red-700"
+                  (click)="addBlFourNewFeature(0)"
+                >
+                  Add Feature
+                </button>
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <ng-container
+                  *ngFor="
+                    let item of blfour_feature_list.controls;
+                    let index = index;
+                    let last = last;
+                    let first = first
+                  "
+                >
+                  <ng-container [formGroupName]="index">
+                    <div class="w-full relative border p-3 mb-2">
+                      <div
+                        class="absolute -left-3 -top-3 bg-red-500 text-white px-2 py-0.5"
+                      >
+                        {{ index + 1 }}
+                      </div>
+                      <mat-form-field>
+                        <mat-label>Title</mat-label>
+                        <input
+                          formControlName="title"
+                          matInput
+                          [class.is-invalid]="
+                            blfour_feature_list.at(index).get('title')
+                              ?.errors &&
+                            blfour_feature_list.at(index).get('title')?.touched
+                          "
+                          placeholder="Type Title Here"
+                        />
+                      </mat-form-field>
+                      <mat-form-field>
+                        <mat-label>Description</mat-label>
+                        <textarea
+                          formControlName="description"
+                          matInput
+                          [class.is-invalid]="
+                            blfour_feature_list.at(index).get('description')
+                              ?.errors &&
+                            blfour_feature_list.at(index).get('description')
+                              ?.touched
+                          "
+                          placeholder="Type Description Here"
+                        ></textarea>
+                      </mat-form-field>
+
+                      <button
+                        *ngIf="!dialogData"
+                        class="absolute left-0 bottom-0 text-sm/6"
+                        (click)="deleteBlFourNewFeature(index)"
+                      >
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                      <button
+                        *ngIf="last && !dialogData"
+                        class="absolute m-1 right-0 bottom-0 border justify-center text-sm px-3 py-1 text-white bg-red-600 rounded-full hover:bg-red-700"
+                        (click)="addBlFourNewFeature(0)"
+                      >
+                        Add More
+                      </button>
+                    </div>
+                  </ng-container>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex mt-3 justify-end" *ngIf="!dialogData">
+          <button
+            (click)="onSubmit()"
+            [disabled]="formGroup.disabled"
+            class="ai-button"
+          >
+            {{ formGroup.disabled ? "Please wait..." : "Save & Continue" }}
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
-</div>
+</ng-template>

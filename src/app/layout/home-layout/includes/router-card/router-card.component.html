@@ -1,5 +1,5 @@
 <a
-  [routerLink]="[item?.router_path]"
+  [routerLink]="[item?.router_path||item?.url]"
   class="relative flex items-end p-4 border rounded bg-white overflow-hidden"
 >
   <div class="settings-bg-card"></div>

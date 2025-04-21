@@ -336,3 +336,33 @@ div.previous-image {
   overflow-y: auto !important;
   display: block;
 }
+.dialog-close{
+  position: absolute !important;
+  top: 6px;
+  right: 0;
+  margin: 10px;
+  cursor: pointer;
+  color: #000;
+  font-size: 20px;
+  font-weight: bold;
+  background: transparent;
+  border: none;
+  padding: 0;
+  transition: color 0.3s;
+  &:hover {
+    color: #f05423;
+  }
+  &:focus {
+    outline: none;
+  }
+  &:active {
+    transform: scale(0.9);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    color: #ccc;
+  }
+  &:disabled:hover {
+    color: #ccc;
+  }
+}

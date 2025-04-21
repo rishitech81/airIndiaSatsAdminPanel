@@ -10,7 +10,14 @@
               class="flex mb-0 justify-between items-center font-semibold text-white"
               id="slide-over-title"
             >
-              {{ data ? "Update" : "New" }} FAQ Category
+              {{ data?.id ? "Update " : data?.temp_id ? "" : "Add New" }}
+              FAQ Category
+              {{
+                data?.request_details?.action_type
+                  ? (data?.request_details?.action_type | titlecase) +
+                    " Details"
+                  : ""
+              }}
               <button color="warn" mat-dialog-close mat-icon-button>
                 <mat-icon class="text-red-700">close</mat-icon>
               </button>
@@ -34,6 +41,17 @@
                   >
                 </label>
                 <div class="mt-2">
+                  <mat-error
+                    class="line-through"
+                    *ngIf="
+                      data?.previous_data &&
+                      data?.previous_data?.name &&
+                      data?.previous_data?.name !=
+                        formGroup.value.category_name
+                    "
+                  >
+                    <span>{{ data?.previous_data?.name }}</span>
+                  </mat-error>
                   <mat-form-field>
                     <input
                       formControlName="category_name"
@@ -52,7 +70,7 @@
                         )
                       "
                     >
-                    Category Name is required
+                      Category Name is required
                     </mat-error>
                   </mat-form-field>
                 </div>
@@ -73,6 +91,18 @@
                   >
                 </label>
                 <div class="mt-2">
+                  <mat-error
+                    class="line-through"
+                    *ngIf="
+                      data?.previous_data &&
+                      data?.previous_data?.status &&
+                      data?.previous_data?.status != formGroup.value.status
+                    "
+                  >
+                    <span class="{{ data?.previous_data?.status }}">{{
+                      data?.previous_data?.status
+                    }}</span>
+                  </mat-error>
                   <mat-form-field>
                     <mat-select
                       placeholder="Select"
@@ -101,13 +131,34 @@
               </div>
             </form>
           </div>
-          <button
-            (click)="onSubmit()"
-            [disabled]="formGroup.disabled"
-            class="save-button"
+          <div *ngIf="!data?.temp_id">
+            <button
+              (click)="onSubmit()"
+              [disabled]="formGroup.disabled"
+              class="flex border w-full justify-center px-3 py-3 text-green-500"
+            >
+              {{ formGroup.disabled ? "Please wait..." : "Save & Continue" }}
+            </button>
+          </div>
+          <div
+            class="flex"
+            *ngIf="
+              data?.request_details?.status === 'pending' && !data?.isViewOnly
+            "
           >
-            {{ formGroup.disabled ? "Please wait..." : "Save & Continue" }}
-          </button>
+            <button
+              (click)="approveContent('approved')"
+              class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+            >
+              APPROVE
+            </button>
+            <button
+              (click)="approveContent('rejected')"
+              class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+            >
+              REJECT
+            </button>
+          </div>
         </div>
       </div>
     </div>

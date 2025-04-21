@@ -1,4 +1,48 @@
-<div class="add-wrapper">
+<ng-container *ngIf="dialogData; else routerOutlet">
+  <h2 mat-dialog-title class="bg-white">
+    Tender
+    {{
+      dialogData?.request_details?.action_type
+        ? (dialogData?.request_details?.action_type | titlecase) + " Details"
+        : ""
+    }}
+        <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
+          <mat-icon class="text-red-700">close</mat-icon>
+        </button>
+  </h2>
+  <mat-dialog-content class="bg-white">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </mat-dialog-content>
+  <mat-dialog-actions class="bg-white" align="end">
+    <div
+      class="flex w-full"
+      *ngIf="
+        dialogData?.request_details?.status === 'pending' &&
+        !dialogData?.isViewOnly
+      "
+    >
+      <button
+        (click)="approveContent('approved')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+      >
+        APPROVE
+      </button>
+      <button
+        (click)="approveContent('rejected')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+      >
+        REJECT
+      </button>
+    </div>
+  </mat-dialog-actions>
+</ng-container>
+
+<ng-template #routerOutlet>
+  <div class="career-add-wrapper">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </div>
+</ng-template>
+<ng-template #addFormTemplate>
   <form class="space-y-0 p-3" [formGroup]="formGroup">
     <div class="grid grid-cols-4 gap-4">
       <div>
@@ -17,6 +61,17 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.tender_category_id &&
+              dialogData?.previous_data?.tender_category_id !=
+                formGroup.value.tender_category_id
+            "
+          >
+            <span>{{ dialogData?.previous_data?.tender_category_id }}</span>
+          </mat-error>
           <mat-form-field>
             <mat-select
               placeholder="Select"
@@ -58,6 +113,16 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.tender_no &&
+              dialogData?.previous_data?.tender_no != formGroup.value.tender_no
+            "
+          >
+            <span>{{ dialogData?.previous_data?.tender_no }}</span>
+          </mat-error>
           <mat-form-field>
             <input
               formControlName="tender_no"
@@ -91,6 +156,17 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.tender_status &&
+              dialogData?.previous_data?.tender_status !=
+                formGroup.value.tender_status
+            "
+          >
+            <span>{{ dialogData?.previous_data?.tender_status }}</span>
+          </mat-error>
           <mat-form-field>
             <mat-select
               placeholder="Select"
@@ -123,6 +199,16 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.status &&
+              dialogData?.previous_data?.status != formGroup.value.status
+            "
+          >
+            <span>{{ dialogData?.previous_data?.status }}</span>
+          </mat-error>
           <mat-form-field>
             <mat-select
               placeholder="Select"
@@ -154,6 +240,17 @@
         >
       </label>
       <div class="mt-2">
+        <mat-error
+          class="line-through"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.name &&
+            dialogData?.previous_data?.name !=
+              formGroup.value.tender_name
+          "
+        >
+          <span>{{ dialogData?.previous_data?.name }}</span>
+        </mat-error>
         <mat-form-field>
           <input
             formControlName="tender_name"
@@ -183,6 +280,17 @@
         >
       </label>
       <div class="mt-2">
+        <mat-error
+          class="line-through"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.description &&
+            dialogData?.previous_data?.description !=
+              formGroup.value.description
+          "
+        >
+          <span>{{ dialogData?.previous_data?.description }}</span>
+        </mat-error>
         <mat-form-field>
           <textarea
             formControlName="description"
@@ -213,6 +321,18 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.start_at &&
+              dialogData?.previous_data?.start_at != formGroup.value.start_at
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.start_at | date : "dd/MM/YYYY"
+            }}</span>
+          </mat-error>
           <mat-form-field>
             <input
               matInput
@@ -245,6 +365,18 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.end_at &&
+              dialogData?.previous_data?.end_at != formGroup.value.end_at
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.end_at | date : "dd/MM/YYYY"
+            }}</span>
+          </mat-error>
           <mat-form-field>
             <input
               [min]="formGroup.value.start_at"
@@ -276,7 +408,7 @@
             class="absolute right-2 top-2"
           >
             <app-menu
-              [modalItem]="true"
+              [modalItem]="!dialogData"
               (initModal)="fileChoose.click()"
             ></app-menu>
           </span>
@@ -322,7 +454,8 @@
     </div>
     <div class="flex items-center">
       <span>Corrigendum Tender?</span>
-      <mat-radio-group (change)="onCorrigendumTenderToogle()"
+      <mat-radio-group
+        (change)="onCorrigendumTenderToogle()"
         formControlName="corrigendum_tender"
         class="mx-2"
         aria-label="Select an option"
@@ -431,7 +564,7 @@
             class="absolute right-2 top-2"
           >
             <app-menu
-              [modalItem]="true"
+              [modalItem]="!dialogData"
               (initModal)="fileCoChoose.click()"
             ></app-menu>
           </span>
@@ -471,7 +604,7 @@
       </div>
     </div>
 
-    <div class="flex mt-3 justify-end">
+    <div class="flex mt-3 justify-end" *ngIf="!dialogData">
       <button
         (click)="onSubmit()"
         [disabled]="formGroup.disabled"
@@ -481,4 +614,4 @@
       </button>
     </div>
   </form>
-</div>
+</ng-template>

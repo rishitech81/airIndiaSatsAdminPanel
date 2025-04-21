@@ -3,16 +3,14 @@
     <div
       class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10"
     >
-      <div class="pointer-events-auto relative w-screen max-w-md">
+      <div class="pointer-events-auto relative w-screen max-w-2xl">
         <div class="flex h-full flex-col overflow-y-scroll bg-white shadow-xl">
           <div class="p-1 add-new-title sm:px-6">
             <h2
               class="flex justify-between items-center font-semibold text-white"
               id="slide-over-title"
             >
-              {{
-                data?.id ? "Update " : data?.temp_id ? "" : "Add New"
-              }}
+              {{ data?.id ? "Update " : data?.temp_id ? "" : "Add New" }}
               Service
               {{
                 data?.request_details?.action_type
@@ -26,10 +24,7 @@
             </h2>
           </div>
 
-          <div
-            
-            class="add-wrapper relative my-3 flex-1 px-4 sm:px-6"
-          >
+          <div class="add-wrapper relative my-3 flex-1 px-4 sm:px-6">
             <form class="space-y-1" [formGroup]="formGroup">
               <div>
                 <label class="block text-sm/6 font-medium text-gray-900"
@@ -180,8 +175,244 @@
                   </mat-form-field>
                 </div>
               </div>
+              <div class="mb-2 p-1 border">
+                <h3 class="text-center mb-0">Why Section</h3>
+                <div>
+                  <label class="block text-sm/6 font-medium text-gray-900">
+                    Caption
+                    <span
+                      class="text-red-500"
+                      *ngIf="
+                        Global.isInputRuleAvailable(
+                          formGroup,
+                          'why_caption',
+                          'required'
+                        )
+                      "
+                      >*</span
+                    >
+                  </label>
+                  <div class="mt-2">
+                    <mat-error
+                      class="line-through"
+                      *ngIf="
+                        data?.previous_data &&
+                        data?.previous_data?.why_caption &&
+                        data?.previous_data?.why_caption !=
+                          formGroup.value.why_caption
+                      "
+                    >
+                      {{ data?.previous_data?.why_caption }}
+                    </mat-error>
+                    <mat-form-field>
+                      <input
+                        formControlName="why_caption"
+                        matInput
+                        [class.is-invalid]="
+                          !Global.isInputValid(formGroup, 'why_caption')
+                        "
+                        placeholder="Type Here"
+                      />
+                      <mat-error
+                        *ngIf="
+                          !Global.isInputRuleValid(
+                            formGroup,
+                            'why_caption',
+                            'required'
+                          )
+                        "
+                      >
+                        This field is required
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm/6 font-medium text-gray-900"
+                    >Introduction
+                    <span
+                      class="text-red-500"
+                      *ngIf="
+                        Global.isInputRuleAvailable(
+                          formGroup,
+                          'why_introduction',
+                          'required'
+                        )
+                      "
+                      >*</span
+                    >
+                  </label>
+                  <div class="mt-2">
+                    <mat-error
+                      class="line-through"
+                      *ngIf="
+                        data?.previous_data &&
+                        data?.previous_data?.why_introduction &&
+                        data?.previous_data?.why_introduction !=
+                          formGroup.value.why_introduction
+                      "
+                    >
+                      {{ data?.previous_data?.why_introduction }}
+                    </mat-error>
+                    <mat-form-field>
+                      <input
+                        formControlName="why_introduction"
+                        matInput
+                        [class.is-invalid]="
+                          !Global.isInputValid(formGroup, 'why_introduction')
+                        "
+                        placeholder="Type Here"
+                      />
+                      <mat-error
+                        *ngIf="
+                          !Global.isInputRuleValid(
+                            formGroup,
+                            'why_introduction',
+                            'required'
+                          )
+                        "
+                      >
+                        This field is required
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
 
-              <div>
+                <div class="mb-2">
+                  <label class="block text-sm/6 font-medium text-gray-900">
+                    Description
+                    <span
+                      class="text-red-500"
+                      *ngIf="
+                        Global.isInputRuleAvailable(
+                          formGroup,
+                          'why_description',
+                          'required'
+                        )
+                      "
+                      >*</span
+                    >
+                  </label>
+                  <div
+                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 text-area-sec terms-height"
+                  >
+                    <mat-error
+                      class="line-through"
+                      *ngIf="
+                        data?.previous_data &&
+                        data?.previous_data?.why_description &&
+                        data?.previous_data?.why_description !=
+                          formGroup.value.why_description
+                      "
+                    >
+                      <div
+                        [innerHTML]="data?.previous_data?.why_description"
+                      ></div>
+                    </mat-error>
+                    <ngx-editor-menu
+                      [editor]="why_editor"
+                      [disabled]="data?.temp_id"
+                      [toolbar]="Global.toolbar"
+                    >
+                    </ngx-editor-menu>
+                    <div class="inner-height">
+                      <ngx-editor
+                        [editor]="why_editor"
+                        formControlName="why_description"
+                        [placeholder]="'Add Description'"
+                      ></ngx-editor>
+                    </div>
+                  </div>
+                  <mat-error
+                    class="my-2"
+                    *ngIf="
+                      !Global.isInputRuleValid(
+                        formGroup,
+                        'why_description',
+                        'required'
+                      )
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </div>
+                <div
+                  class="block relative mb-2"
+                  formArrayName="why_reason_list"
+                >
+                  <label
+                    class="flex justify-between items-center my-2 text-sm/6 font-medium text-gray-900"
+                  >
+                    Why Reasons
+                    <button
+                      *ngIf="why_reason_list.length == 0 && !data?.isViewOnly"
+                      class="float-right flex border justify-center text-sm px-3 py-1 text-white bg-red-600 rounded-full hover:bg-red-700"
+                      (click)="addRow(0)"
+                    >
+                      Add Reason
+                    </button>
+                  </label>
+                  <ng-container
+                    *ngFor="
+                      let item of why_reason_list.controls;
+                      let index = index;
+                      let last = last;
+                      let first = first
+                    "
+                  >
+                    <ng-container [formGroupName]="index">
+                      <div class="w-full relative border p-3 mb-2">
+                        <div
+                          class="absolute -left-3 -top-3 bg-red-500 text-white px-2 py-0.5"
+                        >
+                          {{ index + 1 }}
+                        </div>
+                        <mat-form-field>
+                          <mat-label>Title</mat-label>
+                          <input
+                            formControlName="title"
+                            matInput
+                            [class.is-invalid]="
+                              why_reason_list.at(index).get('title')?.errors &&
+                              why_reason_list.at(index).get('title')?.touched
+                            "
+                            placeholder="Type Title Here"
+                          />
+                        </mat-form-field>
+
+                        <mat-form-field>
+                          <mat-label>Description</mat-label>
+                          <textarea
+                            formControlName="description"
+                            matInput
+                            [class.is-invalid]="
+                              why_reason_list.at(index).get('description')
+                                ?.errors &&
+                              why_reason_list.at(index).get('description')
+                                ?.touched
+                            "
+                            placeholder="Type Description Here"
+                          ></textarea>
+                        </mat-form-field>
+                        <button *ngIf="!data?.isViewOnly"
+                          class="absolute left-0 bottom-0 text-sm/6"
+                          (click)="deleteRow(index)"
+                        >
+                          <mat-icon>delete</mat-icon>
+                        </button>
+                        <button
+                          *ngIf="last && !data?.isViewOnly"
+                          class="absolute m-1 right-0 bottom-0 border justify-center text-sm px-3 py-1 text-white bg-red-600 rounded-full hover:bg-red-700"
+                          (click)="addRow(0)"
+                        >
+                          Add More
+                        </button>
+                      </div>
+                    </ng-container>
+                  </ng-container>
+                </div>
+              </div>
+              <div class="mt-2">
                 <label class="block text-sm/6 font-medium text-gray-900"
                   >Status
                   <span
@@ -205,9 +436,9 @@
                       data?.previous_data?.status != formGroup.value.status
                     "
                   >
-                  <span [class]="data?.previous_data?.status">{{
-                    data?.previous_data?.status
-                  }}</span>
+                    <span [class]="data?.previous_data?.status">{{
+                      data?.previous_data?.status
+                    }}</span>
                   </mat-error>
                   <mat-form-field>
                     <mat-select
@@ -235,77 +466,277 @@
                   </mat-form-field>
                 </div>
               </div>
-              <div
-                class="border h-60 rounded relative"
-                *ngIf="
-                  data?.previous_data &&
-                  data?.previous_data?.file_path &&
-                  Global.BACKEND_URL + data?.previous_data?.file_path !=
-                    formGroup.value.file_preview
-                "
-              >
-                <div class="previous-image">Previous Image</div>
+              <label class="block text-sm/6 font-medium text-gray-900"
+                >File
+                <span
+                  class="text-red-500"
+                  *ngIf="
+                    Global.isInputRuleAvailable(formGroup, 'file', 'required')
+                  "
+                  >*</span
+                >
+              </label>
+              <div class="border rounded relative mb-4">
+                <div
+                  *ngIf="
+                    data?.previous_data &&
+                    data?.previous_data?.file_path &&
+                    Global.BACKEND_URL + data?.previous_data?.file_path !=
+                      formGroup.value.file_preview
+                  "
+                >
+                  <div class="previous-image text-sm font-medium text-gray-700">
+                    Previous Image
+                  </div>
+                  <div>
+                    <img
+                      class="blur-sm grayscale opacity-50 object-cover w-full h-60"
+                      [src]="
+                        Global.BACKEND_URL + data?.previous_data?.file_path
+                      "
+                      alt="OLD File"
+                    />
+                  </div>
+                </div>
                 <div class="">
-                  <img
-                    class="blur-xs grayscale opacity-50 object-cover"
-                    [src]="Global.BACKEND_URL + data?.previous_data?.file_path"
-                    alt="OLD File"
+                  <div
+                    class="w-full h-full rounded flex items-center justify-center relative"
+                  >
+                    <span
+                      *ngIf="formGroup.value.file_preview"
+                      class="absolute right-2 top-2 bg-white rounded-sm shadow"
+                    >
+                      <app-menu
+                        [modalItem]="!data?.temp_id ? true : false"
+                        (initModal)="mediaFile.click()"
+                      ></app-menu>
+                    </span>
+                    <ng-container *ngIf="formGroup.value.file_preview">
+                      <img
+                        class="rounded-md w-full bg-gray-200 object-cover h-60"
+                        [src]="formGroup.value.file_preview"
+                        alt="Image"
+                      />
+                    </ng-container>
+                    <ng-container *ngIf="!formGroup.value.file_preview">
+                      <div
+                        class="flex flex-col items-center justify-center cursor-pointer"
+                        (click)="mediaFile.click()"
+                      >
+                        <img
+                          src="assets/placeholder-image-outline.png"
+                          alt="Placeholder"
+                          class="w-24 h-24"
+                        />
+                        <div class="text-gray-600">Upload Image Here</div>
+                      </div>
+                    </ng-container>
+                  </div>
+                  <div class="w-full text-sm p-1 text-red-500 text-center">
+                    <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
+                    Recommended file size: 148 pixels in width and 148 pixels in
+                    height.
+                  </div>
+                  <input
+                    type="file"
+                    #mediaFile
+                    hidden
+                    (change)="
+                      Global.onFileSelected(
+                        formGroup,
+                        $event,
+                        'file',
+                        toastr,
+                        ['image/jpeg', 'image/png'],
+                        'file_preview'
+                      )
+                    "
                   />
                 </div>
               </div>
-              <div class="h-60 border">
-                <div
-                  class="w-full h-full rounded flex items-center justify-center relative"
-                >
-                  <span
-                    *ngIf="formGroup.value.file_preview"
-                    class="absolute right-2 top-2 bg-white rounded-sm"
-                  >
-                    <app-menu
-                      [modalItem]="!data?.temp_id ? true : false"
-                      (initModal)="mediaFile.click()"
-                    ></app-menu>
-                  </span>
-                  <ng-container *ngIf="formGroup.value.file_preview">
-                    <img
-                      class="rounded-md w-full bg-gray-200 object-cover h-60"
-                      [src]="formGroup.value.file_preview"
-                      alt="Image"
-                    />
-                  </ng-container>
-                  <ng-container *ngIf="!formGroup.value.file_preview">
-                    <div
-                      class="flex flex-col items-center justify-center cursor-pointer"
-                      (click)="mediaFile.click()"
-                    >
-                      <img src="assets/placeholder-image-outline.png" alt="" />
-                      <div>Upload Image Here</div>
-                      <!-- <div class="text-center text-red-600 font-normal italic">
-                        Accepts the following file types: .png, .jpg.
-                      </div> -->
-                    </div>
-                  </ng-container>
-                </div>
-                <div class="w-full text-sm pt-1  text-red-500" >
-                  <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
-                  Recommended file size: 148 pixels in width and 148 pixels in
-                  height.
-                </div>
-                <input
-                  type="file"
-                  #mediaFile
-                  hidden
-                  (change)="
-                    Global.onFileSelected(
+              <label class="block text-sm/6 font-medium text-gray-900"
+                >Detail File
+                <span
+                  class="text-red-500"
+                  *ngIf="
+                    Global.isInputRuleAvailable(
                       formGroup,
-                      $event,
-                      'file',
-                      toastr,
-                      ['image/jpeg', 'image/png'],
-                      'file_preview'
+                      'detail_file',
+                      'required'
                     )
                   "
-                />
+                  >*</span
+                >
+              </label>
+              <div class="border rounded relative mb-4">
+                <div
+                  *ngIf="
+                    data?.previous_data &&
+                    data?.previous_data?.detail_file_path &&
+                    Global.BACKEND_URL + data?.previous_data?.detail_file_path !=
+                      formGroup.value.detail_file_preview
+                  "
+                >
+                  <div class="previous-image text-sm font-medium text-gray-700">
+                    Previous Image
+                  </div>
+                  <div>
+                    <img
+                      class="blur-sm grayscale opacity-50 object-cover w-full h-60"
+                      [src]="
+                        Global.BACKEND_URL + data?.previous_data?.detail_file_path
+                      "
+                      alt="OLD File"
+                    />
+                  </div>
+                </div>
+                <div class="">
+                  <div
+                    class="w-full h-full rounded flex items-center justify-center relative"
+                  >
+                    <span
+                      *ngIf="formGroup.value.detail_file_preview"
+                      class="absolute right-2 top-2 bg-white rounded-sm shadow"
+                    >
+                      <app-menu
+                        [modalItem]="!data?.temp_id ? true : false"
+                        (initModal)="detailMediaFile.click()"
+                      ></app-menu>
+                    </span>
+                    <ng-container *ngIf="formGroup.value.detail_file_preview">
+                      <img
+                        class="rounded-md w-full bg-gray-200 object-cover h-60"
+                        [src]="formGroup.value.detail_file_preview"
+                        alt="Image"
+                      />
+                    </ng-container>
+                    <ng-container *ngIf="!formGroup.value.detail_file_preview">
+                      <div
+                        class="flex flex-col items-center justify-center cursor-pointer"
+                        (click)="detailMediaFile.click()"
+                      >
+                        <img
+                          src="assets/placeholder-image-outline.png"
+                          alt="Placeholder"
+                          class="w-24 h-24"
+                        />
+                        <div class="text-gray-600">Upload Detail File Here</div>
+                      </div>
+                    </ng-container>
+                  </div>
+                  <div class="w-full text-sm p-1 text-red-500 text-center">
+                    <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
+                    Recommended file size: 148 pixels in width and 148 pixels in
+                    height.
+                  </div>
+                  <input
+                    type="file"
+                    #detailMediaFile
+                    hidden
+                    (change)="
+                      Global.onFileSelected(
+                        formGroup,
+                        $event,
+                        'detail_file',
+                        toastr,
+                        ['image/jpeg', 'image/png'],
+                        'detail_file_preview'
+                      )
+                    "
+                  />
+                </div>
+              </div>
+              <label class="block text-sm/6 font-medium text-gray-900"
+                >Why File
+                <span
+                  class="text-red-500"
+                  *ngIf="
+                    Global.isInputRuleAvailable(
+                      formGroup,
+                      'why_file',
+                      'required'
+                    )
+                  "
+                  >*</span
+                >
+              </label>
+              <div class="border rounded relative mb-4">
+                <div
+                  *ngIf="
+                    data?.previous_data &&
+                    data?.previous_data?.why_file_path &&
+                    Global.BACKEND_URL + data?.previous_data?.why_file_path !=
+                      formGroup.value.why_file_preview
+                  "
+                >
+                  <div class="previous-image text-sm font-medium text-gray-700">
+                    Previous Image
+                  </div>
+                  <div>
+                    <img
+                      class="blur-sm grayscale opacity-50 object-cover w-full h-60"
+                      [src]="
+                        Global.BACKEND_URL + data?.previous_data?.why_file_path
+                      "
+                      alt="OLD File"
+                    />
+                  </div>
+                </div>
+                <div class="">
+                  <div
+                    class="w-full h-full rounded flex items-center justify-center relative"
+                  >
+                    <span
+                      *ngIf="formGroup.value.why_file_preview"
+                      class="absolute right-2 top-2 bg-white rounded-sm shadow"
+                    >
+                      <app-menu
+                        [modalItem]="!data?.temp_id ? true : false"
+                        (initModal)="whyMediaFile.click()"
+                      ></app-menu>
+                    </span>
+                    <ng-container *ngIf="formGroup.value.why_file_preview">
+                      <img
+                        class="rounded-md w-full bg-gray-200 object-cover h-60"
+                        [src]="formGroup.value.why_file_preview"
+                        alt="Image"
+                      />
+                    </ng-container>
+                    <ng-container *ngIf="!formGroup.value.why_file_preview">
+                      <div
+                        class="flex flex-col items-center justify-center cursor-pointer"
+                        (click)="whyMediaFile.click()"
+                      >
+                        <img
+                          src="assets/placeholder-image-outline.png"
+                          alt="Placeholder"
+                          class="w-24 h-24"
+                        />
+                        <div class="text-gray-600">Upload Why File Here</div>
+                      </div>
+                    </ng-container>
+                  </div>
+                  <div class="w-full text-sm p-1 text-red-500 text-center">
+                    <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
+                    Recommended file size: 148 pixels in width and 148 pixels in
+                    height.
+                  </div>
+                  <input
+                    type="file"
+                    #whyMediaFile
+                    hidden
+                    (change)="
+                      Global.onFileSelected(
+                        formGroup,
+                        $event,
+                        'why_file',
+                        toastr,
+                        ['image/jpeg', 'image/png'],
+                        'why_file_preview'
+                      )
+                    "
+                  />
+                </div>
               </div>
             </form>
           </div>

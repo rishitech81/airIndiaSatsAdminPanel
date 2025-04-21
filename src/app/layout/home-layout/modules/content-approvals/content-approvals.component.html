@@ -35,26 +35,9 @@
                
                 <td>{{ item?.display_action_type }}</td>
                 <td>
+                    {{ item?.display_request_for }}
                     {{ item?.request_for }}
-                  <!-- <ng-container
-                    *ngIf="
-                      item?.message?.length < 60 || showMore[i];
-                      else shortContent
-                    "
-                  >
-                    {{ item?.message }}
-                  </ng-container>
-                  <ng-template #shortContent>
-                    {{ item?.message.slice(0, 60) }}...
-                  </ng-template>
-                  <a
-                    class="text-blue-600"
-                    href="javascript:void(0)"
-                    *ngIf="item?.message?.length >= 60"
-                    (click)="showMore[i] = !showMore[i]"
-                  >
-                    {{ showMore[i] ? "" : "read more" }}
-                  </a> -->
+                  
                 </td>
                 <td>
                   {{item?.request_from}}

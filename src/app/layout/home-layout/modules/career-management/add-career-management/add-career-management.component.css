@@ -1,0 +1,5 @@
+.career-add-wrapper {
+  height: calc(100vh - 100px) !important;
+  overflow-y: auto !important;
+  display: block;
+}

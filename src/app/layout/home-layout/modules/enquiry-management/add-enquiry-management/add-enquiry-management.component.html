@@ -10,7 +10,16 @@
               class="flex justify-between items-center font-semibold text-white"
               id="slide-over-title"
             >
-               Remarks
+            {{
+              data?.id ? "Update " : data?.temp_id ? "" : "Add New"
+            }}
+            Remarks
+            {{
+              data?.request_details?.action_type
+                ? (data?.request_details?.action_type | titlecase) +
+                  " Details"
+                : ""
+            }} 
               <button color="warn" mat-dialog-close mat-icon-button>
                 <mat-icon class="text-red-700">close</mat-icon>
               </button>
@@ -103,13 +112,32 @@
               </div>
             </form>
           </div>
-          <div>
+          <div *ngIf="!data?.temp_id">
             <button
               (click)="onSubmit()"
               [disabled]="formGroup.disabled"
               class="flex border w-full justify-center px-3 py-3 text-green-500"
             >
               {{ formGroup.disabled ? "Please wait..." : "Save & Continue" }}
+            </button>
+          </div>
+          <div
+            class="flex"
+            *ngIf="
+              data?.request_details?.status === 'pending' && !data?.isViewOnly
+            "
+          >
+            <button
+              (click)="approveContent('approved')"
+              class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+            >
+              APPROVE
+            </button>
+            <button
+              (click)="approveContent('rejected')"
+              class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+            >
+              REJECT
             </button>
           </div>
         </div>

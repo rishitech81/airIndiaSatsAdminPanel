@@ -1,4 +1,49 @@
-<div class="add-wrapper">
+<ng-container *ngIf="dialogData; else routerOutlet">
+  <h2 mat-dialog-title class="bg-white">
+    Job
+    {{
+      dialogData?.request_details?.action_type
+        ? (dialogData?.request_details?.action_type | titlecase) + " Details"
+        : ""
+    }}
+    <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
+      <mat-icon class="text-red-700">close</mat-icon>
+    </button>
+  </h2>
+  <mat-dialog-content class="bg-white">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </mat-dialog-content>
+  <mat-dialog-actions class="bg-white" align="end">
+    <div
+      class="flex w-full"
+      *ngIf="
+        dialogData?.request_details?.status === 'pending' &&
+        !dialogData?.isViewOnly
+      "
+    >
+      <button
+        (click)="approveContent('approved')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+      >
+        APPROVE
+      </button>
+      <button
+        (click)="approveContent('rejected')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+      >
+        REJECT
+      </button>
+    </div>
+  </mat-dialog-actions>
+</ng-container>
+
+<ng-template #routerOutlet>
+  <div class="career-add-wrapper">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </div>
+</ng-template>
+
+<ng-template #addFormTemplate>
   <form class="space-y-0 p-3" [formGroup]="formGroup">
     <div class="flex">
       <div class="w-1/2">
@@ -11,6 +56,18 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.title &&
+              dialogData?.previous_data?.title != formGroup.value.title
+            "
+          >
+            <span [class]="dialogData?.previous_data?.title">{{
+              dialogData?.previous_data?.title
+            }}</span>
+          </mat-error>
           <mat-form-field>
             <input
               formControlName="title"
@@ -37,6 +94,16 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.job_no &&
+              dialogData?.previous_data?.job_no != formGroup.value.job_no
+            "
+          >
+            <span>{{ dialogData?.previous_data?.job_no }}</span>
+          </mat-error>
           <mat-form-field>
             <input
               formControlName="job_no"
@@ -70,6 +137,17 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.experience_level &&
+              dialogData?.previous_data?.experience_level !=
+                formGroup.value.experience_level
+            "
+          >
+            <span>{{ dialogData?.previous_data?.experience_level }}</span>
+          </mat-error>
           <mat-form-field>
             <mat-select
               placeholder="Select"
@@ -125,6 +203,17 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.year_of_experience &&
+              dialogData?.previous_data?.year_of_experience !=
+                formGroup.value.year_of_experience
+            "
+          >
+            <span>{{ dialogData?.previous_data?.year_of_experience }}</span>
+          </mat-error>
           <mat-form-field>
             <input
               formControlName="year_of_experience"
@@ -174,6 +263,31 @@
           </div>
         </label>
         <div class="mt-2">
+          <div class="flex justify-between">
+            <mat-error
+              class="line-through"
+              *ngIf="
+                dialogData?.previous_data &&
+                dialogData?.previous_data?.salary &&
+                dialogData?.previous_data?.salary != formGroup.value.salary
+              "
+            >
+              <span>{{ dialogData?.previous_data?.salary }}</span>
+            </mat-error>
+            <mat-error
+              class="line-through"
+              *ngIf="
+                dialogData?.previous_data &&
+                dialogData?.previous_data?.is_salary_not_disclosed &&
+                dialogData?.previous_data?.is_salary_not_disclosed !=
+                  formGroup.value.is_salary_not_disclosed
+              "
+            >
+              <span>{{
+                dialogData?.previous_data?.is_salary_not_disclosed
+              }}</span>
+            </mat-error>
+          </div>
           <mat-form-field>
             <input
               formControlName="salary"
@@ -207,6 +321,17 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.job_location &&
+              dialogData?.previous_data?.job_location !=
+                formGroup.value.job_location
+            "
+          >
+            <span>{{ dialogData?.previous_data?.job_location }}</span>
+          </mat-error>
           <mat-form-field>
             <input
               formControlName="job_location"
@@ -238,6 +363,16 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.work_mode &&
+              dialogData?.previous_data?.work_mode != formGroup.value.work_mode
+            "
+          >
+            <span>{{ dialogData?.previous_data?.work_mode }}</span>
+          </mat-error>
           <mat-form-field>
             <mat-select
               placeholder="Select"
@@ -288,6 +423,17 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.no_of_vacancy &&
+              dialogData?.previous_data?.no_of_vacancy !=
+                formGroup.value.no_of_vacancy
+            "
+          >
+            <span>{{ dialogData?.previous_data?.no_of_vacancy }}</span>
+          </mat-error>
           <mat-form-field>
             <input
               formControlName="no_of_vacancy"
@@ -320,6 +466,16 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.job_type &&
+              dialogData?.previous_data?.job_type != formGroup.value.job_type
+            "
+          >
+            <span>{{ dialogData?.previous_data?.job_type }}</span>
+          </mat-error>
           <mat-form-field>
             <mat-select
               placeholder="Select"
@@ -371,6 +527,17 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.language_known &&
+              dialogData?.previous_data?.language_known !=
+                formGroup.value.language_known
+            "
+          >
+            <span>{{ dialogData?.previous_data?.language_known }}</span>
+          </mat-error>
           <mat-form-field>
             <input
               matInput
@@ -406,6 +573,19 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.job_status &&
+              dialogData?.previous_data?.job_status !=
+                formGroup.value.job_status
+            "
+          >
+            <span [class]="dialogData?.previous_data?.job_status">{{
+              dialogData?.previous_data?.job_status
+            }}</span>
+          </mat-error>
           <mat-form-field>
             <mat-select
               placeholder="Select"
@@ -436,6 +616,18 @@
           >
         </label>
         <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.status &&
+              dialogData?.previous_data?.status != formGroup.value.status
+            "
+          >
+            <span [class]="dialogData?.previous_data?.status">{{
+              dialogData?.previous_data?.status
+            }}</span>
+          </mat-error>
           <mat-form-field>
             <mat-select
               placeholder="Select"
@@ -474,8 +666,20 @@
       <div
         class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 text-area-sec terms-height"
       >
+        <mat-error
+          class="line-through"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.responsibilities &&
+            dialogData?.previous_data?.responsibilities !=
+              formGroup.value.responsibilities
+          "
+        >
+          <div [innerHtml]="dialogData?.previous_data?.responsibilities"></div>
+        </mat-error>
         <ngx-editor-menu
           [editor]="responsibilitiesEditor"
+          [disabled]="dialogData?.temp_id"
           [toolbar]="Global.toolbar"
         >
         </ngx-editor-menu>
@@ -510,8 +714,20 @@
       <div
         class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 text-area-sec terms-height"
       >
+        <mat-error
+          class="line-through"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.requirements &&
+            dialogData?.previous_data?.requirements !=
+              formGroup.value.requirements
+          "
+        >
+          <div [innerHtml]="dialogData?.previous_data?.requirements"></div>
+        </mat-error>
         <ngx-editor-menu
           [editor]="requirementsEditor"
+          [disabled]="dialogData?.temp_id"
           [toolbar]="Global.toolbar"
         >
         </ngx-editor-menu>
@@ -531,7 +747,7 @@
       </mat-error>
     </div>
     <br />
-    <div class="flex mt-3 justify-end">
+    <div class="flex mt-3 justify-end" *ngIf="!dialogData">
       <button
         (click)="onSubmit()"
         [disabled]="formGroup.disabled"
@@ -541,4 +757,4 @@
       </button>
     </div>
   </form>
-</div>
+</ng-template>

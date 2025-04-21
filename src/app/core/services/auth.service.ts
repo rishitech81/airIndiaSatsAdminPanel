@@ -15,6 +15,9 @@ export class AuthService {
     private router: Router,
     private toastr: ToastrService
   ) {}
+  adminUserLogout() {
+    return this.httpService.post('admin/user/logout', {});
+  }
   sendOtp(payload: any) {
     return this.httpService.post('admin/auth/login', payload);
   }
@@ -84,6 +87,7 @@ export class AuthService {
     sessionStorage.removeItem(this.USER_TOKEN_ADMIN);
 
     this.router.navigateByUrl('/auth/login');
+    window.location.reload();
   }
   userLoggedIn() {
     return !!this.getUserToken();

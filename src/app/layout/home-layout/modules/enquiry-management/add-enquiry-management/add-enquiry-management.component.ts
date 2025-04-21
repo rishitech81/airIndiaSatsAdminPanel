@@ -1,15 +1,15 @@
-import { NgIf } from '@angular/common';
+import { NgIf, TitleCasePipe } from '@angular/common';
 import { Component, Inject, OnInit } from '@angular/core';
-import { ReactiveFormsModule, FormGroup, FormBuilder } from '@angular/forms';
+import { ReactiveFormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import {
   MatDialogModule,
   MatDialogRef,
   MAT_DIALOG_DATA,
+  MatDialog,
 } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute } from '@angular/router';
-import { Validators } from 'ngx-editor';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { HttpService } from '../../../../../core/services/http.service';
@@ -19,6 +19,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import * as Global from '../../../../../global';
+import { ApproveContentComponent } from '../../content-approvals/approve-content/approve-content.component';
 @Component({
   selector: 'app-add-enquiry-management',
   templateUrl: './add-enquiry-management.component.html',
@@ -31,7 +32,8 @@ import * as Global from '../../../../../global';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    NgIf
+    NgIf,
+    TitleCasePipe
   ],
 })
 export class AddEnquiryManagementComponent implements OnInit {
@@ -46,14 +48,21 @@ export class AddEnquiryManagementComponent implements OnInit {
     private authService: AuthService,
     private httpService: HttpService,
     public dialogRef: MatDialogRef<AddClienteleComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private dialog: MatDialog
   ) {
     this.formGroup = this.fb.group({
-      id: [this.data.id],
-      remark: [this.data.remarks ?? null, Validators.required],
-      has_read: [this.data.has_read ?? null, Validators.required],
+      id: [null],
+      remark: [ null, Validators.required],
+      has_read: [null, Validators.required],
     });
-    // this.data ? this.formGroup.patchValue(this.data) : null;
+    if (this.data?.id) {
+      this.patchValue(this.data);
+    }
+    if (this.data?.temp_id) {
+      this.patchValue(this.data);
+      this.formGroup.disable();
+    }
   }
 
   ngOnInit(): void {}
@@ -70,7 +79,7 @@ export class AddEnquiryManagementComponent implements OnInit {
 
       apiUrl.subscribe({
         next: (response) => {
-          this.toastr.success('Data Saved Successfully!', '', {
+          this.toastr.success(response?.message, 'Success', {
             timeOut: 1000, // Display for 1 seconds
           });
           this.dialogRef.close(response);
@@ -85,4 +94,26 @@ export class AddEnquiryManagementComponent implements OnInit {
       });
     }
   }
+    patchValue(res: any) {
+      this.formGroup.patchValue({
+        id: res.id ?? null,
+        remark: res?.remarks ?? null,
+        has_read: res?.has_read ?? null,
+      });
+     
+    }
+    approveContent(content_status: string) {
+      this.dialog
+        .open(ApproveContentComponent, {
+          data: { content_status, ...this.data?.request_details },
+          width: '500px',
+          disableClose: true,
+        })
+        .afterClosed()
+        .subscribe((res: any) => {
+          if (res) {
+            this.dialogRef.close(res);
+          }
+        });
+    }
 }

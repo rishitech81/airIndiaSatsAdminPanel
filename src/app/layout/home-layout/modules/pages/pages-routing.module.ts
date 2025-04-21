@@ -7,6 +7,7 @@ import { HomeComponent } from './home/home.component';
 import { WhyAiSatsComponent } from './why-ai-sats/why-ai-sats.component';
 import { PageComponent } from './page/page.component';
 import { pageResolver } from '../../../../core/resolver/page.resolver';
+import { PageRoutingDashboardComponent } from './page-routing-dashboard/page-routing-dashboard.component';
 
 const routes: Routes = [
   {
@@ -15,10 +16,15 @@ const routes: Routes = [
     data: { pageTitle: '', breadcrumb: 'Pages' },
     children: [
       {
-        path: '',
-        redirectTo: 'home',
-        pathMatch: 'full',
+        path:'',
+        component:PageRoutingDashboardComponent,
+        data: { pageTitle: 'Home', breadcrumb: '' },
       },
+      // {
+      //   path: '',
+      //   redirectTo: 'home',
+      //   pathMatch: 'full',
+      // },
       {
         path: 'home',
         component: HomeComponent,

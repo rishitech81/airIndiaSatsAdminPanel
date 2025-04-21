@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, Inject, Optional } from '@angular/core';
 import {
   FormGroup,
   FormBuilder,
   Validators,
   FormsModule,
   ReactiveFormsModule,
+  FormArray,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Editor, NgxEditorModule } from 'ngx-editor';
@@ -13,8 +14,16 @@ import { SettingsService } from '../../../../../../core/services/settings.servic
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { NgIf } from '@angular/common';
+import { NgFor, NgIf, NgTemplateOutlet, TitleCasePipe } from '@angular/common';
 import * as Global from '../../../../../../global';
+import { MenuComponent } from 'app/layout/home-layout/includes/menu/menu.component';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
+import { ApproveContentComponent } from '../../../content-approvals/approve-content/approve-content.component';
 @Component({
   selector: 'app-new-custom-page',
   imports: [
@@ -25,6 +34,11 @@ import * as Global from '../../../../../../global';
     MatIconModule,
     MatFormFieldModule,
     MatInputModule,
+    MenuComponent,
+    NgFor,
+    MatDialogModule,
+    TitleCasePipe,
+    NgTemplateOutlet
   ],
   templateUrl: './new-custom-page.component.html',
   styleUrl: './new-custom-page.component.scss',
@@ -38,9 +52,12 @@ export class NewCustomPageComponent {
   constructor(
     private settingService: SettingsService,
     private fb: FormBuilder,
-    private toastr: ToastrService,
+    public toastr: ToastrService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    @Optional() @Inject(MAT_DIALOG_DATA) public dialogData: any,
+    private dialog: MatDialog,
+    @Optional() private dialogRef: MatDialogRef<NewCustomPageComponent>
   ) {
     this.id = this.route.snapshot.params['id'];
   }
@@ -48,13 +65,87 @@ export class NewCustomPageComponent {
     this.editor = new Editor();
     this.formGroup = this.fb.group({
       page_id: [null],
-      title: [null, Validators.required],
-      content: ['', Validators.required],
+      page_menu: [null, Validators.required],
+      page_title: [null, Validators.required],
       status: ['active', Validators.required],
+      display_text: [null, Validators.required],
+      file_preview: [null],
+      file: [null],
+      blone_caption_text: [null],
+      blone_title: [null],
+      blone_short_quotes: [null],
+      blone_description: [null],
+      blone_feature_list: this.fb.array([]),
+      blthree_title: [null],
+      blthree_caption_text: [null],
+      blthree_description: [null],
+      blthree_feature_list: this.fb.array([]),
+      blfour_caption_text: [null],
+      blfour_title: [null],
+      blfour_description: [null],
+      blfour_feature_list: this.fb.array([]),
+      blfive_title: [null],
+      blfive_description: [null],
+      blfive_feature_list: [null],
+      blone_file_rec: [null],
+      blone_file_rec_preview: [null],
+      blone_file_sqa_up: [null],
+      blone_file_sqa_up_preview: [null],
+      blone_file_sqa_dn: [null],
+      blone_file_sqa_dn_preview: [null],
+      bltwo_strip_file: [null],
+      bltwo_strip_file_preview: [null],
+      blfour_file: [null],
+      blfour_file_preview: [null],
     });
     if (this.id) {
       this.fetchCMSData();
     }
+    if (this.dialogData?.temp_id) {
+      this.patchValue(this.dialogData);
+      this.formGroup.disable();
+    }
+  }
+  get blone_feature_list(): FormArray {
+    return this.formGroup.get('blone_feature_list') as FormArray;
+  }
+  addBlOneNewFeature(index: number) {
+    let formGroup = this.blone_feature_list.at(index);
+    this.blone_feature_list.push(this.blOneNewFeature());
+  }
+  deleteBlOneNewFeature(index: number) {
+    this.blone_feature_list.removeAt(index);
+  }
+  blOneNewFeature(item: any = {}) {
+    return this.fb.group({
+      title: [item?.title ?? null, Validators.required],
+    });
+  }
+  get blthree_feature_list(): FormArray {
+    return this.formGroup.get('blthree_feature_list') as FormArray;
+  }
+  addBlThreeNewFeature(index: number) {
+    let formGroup = this.blthree_feature_list.at(index);
+    this.blthree_feature_list.push(this.blThreeNewFeature());
+  }
+  deleteBlThreeNewFeature(index: number) {
+    this.blthree_feature_list.removeAt(index);
+  }
+  blThreeNewFeature(item: any = {}) {
+    return this.fb.group({
+      title: [item?.title ?? null, Validators.required],
+      description: [item?.description ?? null, Validators.required],
+    });
+  }
+  get blfour_feature_list(): FormArray {
+    return this.formGroup.get('blfour_feature_list') as FormArray;
+  }
+  addBlFourNewFeature(index: number) {
+    let formGroup = this.blfour_feature_list.at(index);
+    this.blfour_feature_list.push(this.blThreeNewFeature());
+  }
+  deleteBlFourNewFeature(index: number) {
+    this.blfour_feature_list.removeAt(index);
   }
 
   fetchCMSData() {
@@ -62,12 +153,7 @@ export class NewCustomPageComponent {
     params.set('page_id', this.id);
     this.settingService.customPageDetails(params).subscribe({
       next: (res: any) => {
-        this.formGroup.patchValue({
-          content: res?.page_content ?? '',
-          page_id: res?.page_id ?? null,
-          title: res?.page_title ?? null,
-          status: res?.status ?? null,
-        });
+        this.patchValue(res)
       },
     });
   }
@@ -83,18 +169,63 @@ export class NewCustomPageComponent {
   }
   onSubmit() {
     this.formGroup.markAllAsTouched();
+    console.log(this.formGroup.value);
+
     if (this.formGroup.valid) {
       this.formGroup.disable();
       let formData = this.formGroup.getRawValue();
+      delete formData.blone_feature_list;
+      delete formData.blthree_feature_list;
+      delete formData.blfour_feature_list;
+      delete formData.file_preview;
+      delete formData.blone_file_rec_preview;
+      delete formData.blone_file_sqa_up_preview;
+      delete formData.blone_file_sqa_dn_preview;
+      delete formData.bltwo_strip_file_preview;
+      delete formData.blfour_file_preview;
+      formData.blone_feature_list = JSON.stringify(
+        this.blone_feature_list.value
+      );
+      formData.blthree_feature_list = JSON.stringify(
+        this.blthree_feature_list.value
+      );
+      formData.blfour_feature_list = JSON.stringify(
+        this.blfour_feature_list.value
+      );
       if (!formData.page_id) {
         delete formData.page_id;
+      } else {
+        formData.is_fdel = 'n';
+        if (!formData.file) {
+          delete formData.file;
+        }
+        formData.is_fdel_sqa_up = 'n';
+        if (!formData.blone_file_sqa_up) {
+          delete formData.blone_file_sqa_up;
+        }
+        formData.is_fdel_sqa_dn = 'n';
+        if (!formData.blone_file_sqa_dn) {
+          delete formData.blone_file_sqa_dn;
+        }
+        formData.is_fdel_rec = 'n';
+        if (!formData.blone_file_rec) {
+          delete formData.blone_file_rec;
+        }
+        formData.is_fdel_strip = 'n';
+        if (!formData.bltwo_strip_file) {
+          delete formData.bltwo_strip_file;
+        }
+        formData.is_fdel_four = 'n';
+        if (!formData.blfour_file) {
+          delete formData.blfour_file;
+        }
       }
 
       this.settingService.submitCustomPage(formData).subscribe({
         next: (res: any) => {
           this.editInfo = !this.editInfo;
           this.router.navigateByUrl('/settings/custom-page');
-          this.toastr.success(`Updated Successfully`);
+          this.toastr.success(res?.message);
         },
         error: (err: any) => {
           this.formGroup.enable();
@@ -105,4 +236,76 @@ export class NewCustomPageComponent {
   ngOnDestroy(): void {
     this.editor.destroy();
   }
+    approveContent(content_status: string) {
+      this.dialog
+        .open(ApproveContentComponent, {
+          data: { content_status, ...this.dialogData?.request_details },
+          width: '500px',
+          disableClose: true,
+        })
+        .afterClosed()
+        .subscribe((res: any) => {
+          if (res) {
+            this.dialogRef.close(res);
+          }
+        });
+    }
+    patchValue(res: any) {
+      this.blone_feature_list.clear();
+        this.blthree_feature_list.clear();
+        this.blfour_feature_list.clear();
+        if (res?.blone_feature_list) {
+          res.blone_feature_list = JSON.parse(res.blone_feature_list);
+          res.blone_feature_list.forEach((element: any) => {
+            this.blone_feature_list.push(this.blOneNewFeature(element));
+          });
+        }
+        if (res?.blthree_feature_list) {
+          res.blthree_feature_list = JSON.parse(res.blthree_feature_list);
+          res.blthree_feature_list.forEach((element: any) => {
+            this.blthree_feature_list.push(this.blThreeNewFeature(element));
+          });
+        }
+        if (res?.blfour_feature_list) {
+          res.blfour_feature_list = JSON.parse(res.blfour_feature_list);
+          res.blfour_feature_list.forEach((element: any) => {
+            this.blfour_feature_list.push(this.blThreeNewFeature(element));
+          });
+        }
+        this.formGroup.patchValue({
+          page_id: res?.id,
+          page_menu: res?.page_menu,
+          page_title: res?.page_title,
+          status: res?.status,
+          display_text: res?.display_text,
+          file_preview: res?.file_path
+            ? Global.BACKEND_URL + res?.file_path
+            : null,
+          blone_file_rec_preview: res?.blone_file_rec
+            ? Global.BACKEND_URL + res?.blone_file_rec
+            : null,
+          blone_file_sqa_up_preview: res?.blone_file_sqa_up
+            ? Global.BACKEND_URL + res?.blone_file_sqa_up
+            : null,
+          blone_file_sqa_dn_preview: res?.blone_file_sqa_dn
+            ? Global.BACKEND_URL + res?.blone_file_sqa_dn
+            : null,
+          bltwo_strip_file_preview: res?.bltwo_strip_file
+            ? Global.BACKEND_URL + res?.bltwo_strip_file
+            : null,
+          blfour_file_preview: res?.blfour_file
+            ? Global.BACKEND_URL + res?.blfour_file
+            : null,
+          blone_caption_text: res?.blone_caption_text,
+          blone_title: res?.blone_title,
+          blone_short_quotes: res?.blone_short_quotes,
+          blone_description: res?.blone_description,
+          blthree_title: res?.blthree_title,
+          blthree_caption_text: res?.blthree_caption_text,
+          blthree_description: res?.blthree_description,
+          blfour_caption_text: res?.blfour_caption_text,
+          blfour_title: res?.blfour_title,
+          blfour_description: res?.blfour_description,
+        });
+    }
 }

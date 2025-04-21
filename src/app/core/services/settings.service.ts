@@ -166,7 +166,7 @@ export class SettingsService {
     );
   }
   submitCustomPage(payload: any) {
-    return this.httpService.post(
+    return this.httpService.postFormData(
       `admin/setting/cms/custom-page/${payload?.page_id ? 'edit' : 'add'}`,
       payload
     );

@@ -17,6 +17,17 @@ import { AddClienteleComponent } from '../clientele/add-clientele/add-clientele.
 import { AddNewServicesComponent } from '../services/add-new-services/add-new-services.component';
 import { AddGalleryComponent } from '../gallery/add-gallery/add-gallery.component';
 import { AddAwardsComponent } from '../awards/add-awards/add-awards.component';
+import { AddEnquiryManagementComponent } from '../enquiry-management/add-enquiry-management/add-enquiry-management.component';
+import { AddCareerManagementComponent } from '../career-management/add-career-management/add-career-management.component';
+import { AddTenderComponent } from '../tender/add-tender/add-tender.component';
+import { AddNewsEventComponent } from '../news-event/add-news-event/add-news-event.component';
+import { NewCategoryComponent } from '../credential/credential/category/new-category/new-category.component';
+import { NewCertificateComponent } from '../credential/credential/certificate/new-certificate/new-certificate.component';
+import { NewCredentialsComponent } from '../credential/credential/credentials-list/new-credentials/new-credentials.component';
+import { NewFaqCategoryComponent } from '../settings/faqs/faqs-category/new-faq-category/new-faq-category.component';
+import { NewContactPurposeComponent } from '../settings/contact-purpose/new-contact-purpose/new-contact-purpose.component';
+import { TermsConditionsComponent } from '../settings/terms-conditions/terms-conditions.component';
+import { NewCustomPageComponent } from '../settings/custom-page/new-custom-page/new-custom-page.component';
 @Component({
   selector: 'app-content-approvals',
   imports: [
@@ -134,6 +145,153 @@ export class ContentApprovalsComponent {
               .open(AddAwardsComponent, {
                 data: dialogData,
                 disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'enquiry':
+            this.dialog
+              .open(AddEnquiryManagementComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'news':
+            this.dialog
+              .open(AddNewsEventComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'jobs':
+            this.dialog
+              .open(AddCareerManagementComponent, {
+                data: dialogData,
+                disableClose: true,
+                width: '1000px',
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'tenders':
+            this.dialog
+              .open(AddTenderComponent, {
+                data: dialogData,
+                disableClose: true,
+                width: '1000px',
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'credential_categories':
+            this.dialog
+              .open(NewCategoryComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'certificates':
+            this.dialog
+              .open(NewCertificateComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'credentials':
+            this.dialog
+              .open(NewCredentialsComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'faq_categories':
+            this.dialog
+              .open(NewFaqCategoryComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'contact_purposes':
+            this.dialog
+              .open(NewContactPurposeComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'custom_pages':
+            this.dialog
+              .open(TermsConditionsComponent, {
+                data: dialogData,
+                disableClose: true,
+                width: '1000px',
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'pages':
+            this.dialog
+              .open(NewCustomPageComponent, {
+                data: dialogData,
+                disableClose: true,
+                width: '1000px',
               })
               .afterClosed()
               .subscribe((res: any) => {
