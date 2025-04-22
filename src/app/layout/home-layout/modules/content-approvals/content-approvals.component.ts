@@ -28,6 +28,17 @@ import { NewFaqCategoryComponent } from '../settings/faqs/faqs-category/new-faq-
 import { NewContactPurposeComponent } from '../settings/contact-purpose/new-contact-purpose/new-contact-purpose.component';
 import { TermsConditionsComponent } from '../settings/terms-conditions/terms-conditions.component';
 import { NewCustomPageComponent } from '../settings/custom-page/new-custom-page/new-custom-page.component';
+import { HomeSatsInfoComponent } from '../../includes/home-sats-info/home-sats-info.component';
+import { HomeCareerSectionInfoCardComponent } from '../../includes/home-career-section-info-card/home-career-section-info-card.component';
+import { HomeHeroSectionLandingInfoCardComponent } from '../../includes/home-hero-section-landing-info-card/home-hero-section-landing-info-card.component';
+import { HomeMediaInfoCardComponent } from '../../includes/home-media-info-card/home-media-info-card.component';
+import { HomeMoreSatsInfoComponent } from '../../includes/home-more-sats-info/home-more-sats-info.component';
+import { HomeProgressSectionInfoCardComponent } from '../../includes/home-progress-section-info-card/home-progress-section-info-card.component';
+import { HomeSection2LandingInfoCardComponent } from '../../includes/home-section2-landing-info-card/home-section2-landing-info-card.component';
+import { HomeSection3LandingInfoCardComponent } from '../../includes/home-section3-landing-info-card/home-section3-landing-info-card.component';
+import { HomeSection4LandingServiceInfoCardComponent } from '../../includes/home-section4-landing-service-info-card/home-section4-landing-service-info-card.component';
+import { HomeSuccessInfoPageComponent } from '../../includes/home-success-info-page/home-success-info-page.component';
+import { HomeTestimonialsInfoComponent } from '../../includes/home-testimonials-info/home-testimonials-info.component';
 @Component({
   selector: 'app-content-approvals',
   imports: [
@@ -82,6 +93,7 @@ export class ContentApprovalsComponent {
       next: (res: any) => {
         const dialogData = {
           ...res?.changes_data,
+          changes_data: res?.changes_data,
           previous_data: res?.previous_data,
           request_details: res?.request_details,
         };
@@ -299,6 +311,170 @@ export class ContentApprovalsComponent {
                   this.fetchContentApprovalList();
                 }
               });
+            break;
+          case 'home_page':
+            switch (res?.type) {
+              case 'Ca':
+                this.dialog
+                  .open(HomeCareerSectionInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+              case 'landing_info':
+                this.dialog
+                  .open(HomeHeroSectionLandingInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+              case 'awards_certificates':
+                this.dialog
+                  .open(HomeMediaInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+              case 'more':
+                this.dialog
+                  .open(HomeMoreSatsInfoComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+              case 'progress':
+                this.dialog
+                  .open(HomeProgressSectionInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+              case 'aboutAirIndiaSats':
+                this.dialog
+                  .open(HomeSatsInfoComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+
+              case 'sat_offer':
+                this.dialog
+                  .open(HomeSection2LandingInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+
+              case 'transport_solutions':
+                this.dialog
+                  .open(HomeSection3LandingInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+
+              case 'popular_services':
+                this.dialog
+                  .open(HomeSection4LandingServiceInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+              case 'success':
+                this.dialog
+                  .open(HomeSuccessInfoPageComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+              case 'testimonials':
+                this.dialog
+                  .open(HomeTestimonialsInfoComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+
+              default:
+                break;
+            }
             break;
 
           default:

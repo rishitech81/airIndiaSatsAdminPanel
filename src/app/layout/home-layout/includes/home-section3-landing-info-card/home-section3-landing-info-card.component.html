@@ -1,202 +1,467 @@
-<div>
-    <form [formGroup]="homeSec3Form">
-      <div class="w-[100%] bg-white p-3 rounded space-y-6">
-            <!-- <div class="w-3/5 bg-white p-3 rounded space-y-6"> -->
-            <div class="">
-                <input formControlName="sec3_main_heading" type="text" [placeholder]="'Heading*'"
-                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                <div *ngIf="isSubmitted && sec3_main_heading?.errors?.['required']" class="text-red-500">
-                    <b>Heading is required*</b>
-                </div>
-                <div *ngIf="isSubmitted && sec3_main_heading?.errors?.['maxlength']" class="text-red-500">
-                   <b>Maximum {{ maxLength1 }} characters allowed.</b> 
-                </div>
-                <!-- <div class="text-gray-500">
+<ng-container *ngIf="dialogData; else routerOutlet">
+  <h2 mat-dialog-title class="bg-white">
+    {{
+      dialogData?.request_details?.action_type
+        ? (dialogData?.request_details?.action_type | titlecase) + " Details"
+        : ""
+    }}
+    <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
+      <mat-icon class="text-red-700">close</mat-icon>
+    </button>
+  </h2>
+  <mat-dialog-content class="bg-white">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </mat-dialog-content>
+  <mat-dialog-actions class="bg-white" align="end">
+    <div
+      class="flex w-full"
+      *ngIf="
+        dialogData?.request_details?.status === 'pending' &&
+        !dialogData?.isViewOnly
+      "
+    >
+      <button
+        (click)="approveContent('approved')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+      >
+        APPROVE
+      </button>
+      <button
+        (click)="approveContent('rejected')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+      >
+        REJECT
+      </button>
+    </div>
+  </mat-dialog-actions>
+</ng-container>
+
+<ng-template #routerOutlet>
+  <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+</ng-template>
+<ng-template #addFormTemplate>
+  <form [formGroup]="homeSec3Form">
+    <div class="w-[100%] bg-white p-3 rounded space-y-6">
+      <!-- <div class="w-3/5 bg-white p-3 rounded space-y-6"> -->
+      <div class="">
+        <mat-error
+          class="line-through"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.sec3_main_heading &&
+            dialogData?.previous_data?.sec3_main_heading !=
+              homeSec3Form.value.sec3_main_heading
+          "
+        >
+          {{ dialogData?.previous_data?.sec3_main_heading }}
+        </mat-error>
+        <input
+          formControlName="sec3_main_heading"
+          type="text"
+          [placeholder]="'Heading*'"
+          class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+        />
+        <div
+          *ngIf="isSubmitted && sec3_main_heading?.errors?.['required']"
+          class="text-red-500"
+        >
+          <b>Heading is required*</b>
+        </div>
+        <div
+          *ngIf="isSubmitted && sec3_main_heading?.errors?.['maxlength']"
+          class="text-red-500"
+        >
+          <b>Maximum {{ maxLength1 }} characters allowed.</b>
+        </div>
+        <!-- <div class="text-gray-500">
                     <div>Text limit: {{ maxLength1 }} characters. Please enter your text within this
                         limit.</div>
                     {{ sec3_main_heading?.value.length }} - {{ maxLength1 }} characters
                 </div> -->
-
-            </div>
-            <div class="">
-                <input formControlName="sec3_sub_heading" type="text" [placeholder]="'Sub heading*'"
-                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                <div *ngIf="isSubmitted && sec3_sub_heading?.errors?.['required']" class="text-red-500">
-                    <b>Sub heading is required*</b>
-                </div>
-                <div *ngIf="isSubmitted && sec3_sub_heading?.errors?.['maxlength']" class="text-red-500">
-                    <b>Maximum {{ maxLength2 }} characters allowed.</b> 
-                </div>
-                <!-- <div class="text-gray-500">
+      </div>
+      <div class="">
+        <mat-error
+          class="line-through"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.sec3_sub_heading &&
+            dialogData?.previous_data?.sec3_sub_heading !=
+              homeSec3Form.value.sec3_sub_heading
+          "
+        >
+          {{ dialogData?.previous_data?.sec3_sub_heading }}
+        </mat-error>
+        <input
+          formControlName="sec3_sub_heading"
+          type="text"
+          [placeholder]="'Sub heading*'"
+          class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+        />
+        <div
+          *ngIf="isSubmitted && sec3_sub_heading?.errors?.['required']"
+          class="text-red-500"
+        >
+          <b>Sub heading is required*</b>
+        </div>
+        <div
+          *ngIf="isSubmitted && sec3_sub_heading?.errors?.['maxlength']"
+          class="text-red-500"
+        >
+          <b>Maximum {{ maxLength2 }} characters allowed.</b>
+        </div>
+        <!-- <div class="text-gray-500">
                     <div>Text limit: {{ maxLength2 }} characters. Please enter your text within this
                         limit.</div>
                     {{ sec3_sub_heading?.value.length }} - {{ maxLength2 }} characters
                 </div> -->
-
-            </div>
-            <div class="bg-white py-2 rounded space-y-2">
-                <div class="">
-                    <input formControlName="sec3_title1" type="text" [placeholder]="'Title*'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                    <div *ngIf="isSubmitted && sec3_title1?.errors?.['required']" class="text-red-500">
-                        <b>Title is required* </b>
-                    </div>
-                    <div *ngIf="isSubmitted && sec3_title1?.errors?.['maxlength']" class="text-red-500">
-                        <b>Maximum {{ maxLength3 }} characters allowed.</b> 
-                    </div>
-                    <!-- <div class="text-gray-500">
+      </div>
+      <div class="bg-white py-2 rounded space-y-2">
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.sec3_title1 &&
+              dialogData?.previous_data?.sec3_title1 !=
+                homeSec3Form.value.sec3_title1
+            "
+          >
+            {{ dialogData?.previous_data?.sec3_title1 }}
+          </mat-error>
+          <input
+            formControlName="sec3_title1"
+            type="text"
+            [placeholder]="'Title*'"
+            class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+          />
+          <div
+            *ngIf="isSubmitted && sec3_title1?.errors?.['required']"
+            class="text-red-500"
+          >
+            <b>Title is required* </b>
+          </div>
+          <div
+            *ngIf="isSubmitted && sec3_title1?.errors?.['maxlength']"
+            class="text-red-500"
+          >
+            <b>Maximum {{ maxLength3 }} characters allowed.</b>
+          </div>
+          <!-- <div class="text-gray-500">
                         <div>Text limit: {{ maxLength3 }} characters. Please enter your text within this
                             limit.</div>
                         {{ sec3_title1?.value.length }} - {{ maxLength3 }} characters
                     </div> -->
-
-                </div>
-                <div class="">
-                    <input formControlName="sec3_des1" type="text" [placeholder]="'Description*'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                    <div *ngIf="isSubmitted && sec3_des1?.errors?.['required']" class="text-red-500">
-                        <b>Description is required*</b>
-                    </div>
-                    <div *ngIf="isSubmitted && sec3_des1?.errors?.['maxlength']" class="text-red-500">
-                        <b>Maximum {{ maxLength4 }} characters allowed.</b> 
-                    </div>
-                    <!-- <div class="text-gray-500">
+        </div>
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.sec3_des1 &&
+              dialogData?.previous_data?.sec3_des1 !=
+                homeSec3Form.value.sec3_des1
+            "
+          >
+            {{ dialogData?.previous_data?.sec3_des1 }}
+          </mat-error>
+          <input
+            formControlName="sec3_des1"
+            type="text"
+            [placeholder]="'Description*'"
+            class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+          />
+          <div
+            *ngIf="isSubmitted && sec3_des1?.errors?.['required']"
+            class="text-red-500"
+          >
+            <b>Description is required*</b>
+          </div>
+          <div
+            *ngIf="isSubmitted && sec3_des1?.errors?.['maxlength']"
+            class="text-red-500"
+          >
+            <b>Maximum {{ maxLength4 }} characters allowed.</b>
+          </div>
+          <!-- <div class="text-gray-500">
                         <div>Text limit: {{ maxLength4 }} characters. Please enter your text within this
                             limit.</div>
                         {{ sec3_des1?.value.length }} - {{ maxLength4 }} characters
                     </div> -->
-
-                </div>
-                <div class="">
-                    <textarea formControlName="sec3_link1" [placeholder]="'Link* or URL* - Sample URL (like https://www.example.com/sample)'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"></textarea>
-                    <div *ngIf="isSubmitted && sec3_link1?.errors?.['required']" class="text-red-500">
-                        <b>Link or URL is Required</b>
-                    </div>
-                    <!-- <div *ngIf="sec3_link1?.errors?.['maxlength']" class="text-red-500">
+        </div>
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.sec3_link1 &&
+              dialogData?.previous_data?.sec3_link1 !=
+                homeSec3Form.value.sec3_link1
+            "
+          >
+            {{ dialogData?.previous_data?.sec3_link1 }}
+          </mat-error>
+          <textarea
+            formControlName="sec3_link1"
+            [placeholder]="
+              'Link* or URL* - Sample URL (like https://www.example.com/sample)'
+            "
+            class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+          ></textarea>
+          <div
+            *ngIf="isSubmitted && sec3_link1?.errors?.['required']"
+            class="text-red-500"
+          >
+            <b>Link or URL is Required</b>
+          </div>
+          <!-- <div *ngIf="sec3_link1?.errors?.['maxlength']" class="text-red-500">
                                 Maximum {{ maxLength5 }} characters allowed.
                             </div>
                             <div class="text-gray-500">
                                 {{ sec3_link1?.value.length }} / {{ maxLength5 }} characters
                             </div> -->
-
-                </div>
-            </div>
-            <div class="mb-3"></div>
-            <div class="bg-white py-2 rounded space-y-2">
-                <div class="">
-                    <input formControlName="sec3_title2" type="text" [placeholder]="'Title*'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                    <div *ngIf="isSubmitted && sec3_title2?.errors?.['required']" class="text-red-500">
-                        <b>Title is required*</b>
-                    </div>
-                    <div *ngIf="isSubmitted && sec3_title2?.errors?.['maxlength']" class="text-red-500">
-                        <b>Maximum {{ maxLength6 }} characters allowed.</b> 
-                    </div>
-                    <!-- <div class="text-gray-500">
+        </div>
+      </div>
+      <div class="mb-3"></div>
+      <div class="bg-white py-2 rounded space-y-2">
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.sec3_title2 &&
+              dialogData?.previous_data?.sec3_title2 !=
+                homeSec3Form.value.sec3_title2
+            "
+          >
+            {{ dialogData?.previous_data?.sec3_title2 }}
+          </mat-error>
+          <input
+            formControlName="sec3_title2"
+            type="text"
+            [placeholder]="'Title*'"
+            class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+          />
+          <div
+            *ngIf="isSubmitted && sec3_title2?.errors?.['required']"
+            class="text-red-500"
+          >
+            <b>Title is required*</b>
+          </div>
+          <div
+            *ngIf="isSubmitted && sec3_title2?.errors?.['maxlength']"
+            class="text-red-500"
+          >
+            <b>Maximum {{ maxLength6 }} characters allowed.</b>
+          </div>
+          <!-- <div class="text-gray-500">
                         <div>Text limit: {{ maxLength6 }} characters. Please enter your text within this
                             limit.</div>
                         {{ sec3_title2?.value.length }} - {{ maxLength6 }} characters
                     </div> -->
-
-                </div>
-                <div class="">
-                    <input formControlName="sec3_des2" type="text" [placeholder]="'Description*'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                    <div *ngIf="isSubmitted && sec3_des2?.errors?.['required']" class="text-red-500">
-                        <b>Description is required*</b>
-                    </div>
-                    <div *ngIf="isSubmitted && sec3_des2?.errors?.['maxlength']" class="text-red-500">
-                        <b> Maximum {{ maxLength7 }} characters allowed. </b>
-                    </div>
-                    <!-- <div class="text-gray-500">
+        </div>
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.sec3_des2 &&
+              dialogData?.previous_data?.sec3_des2 !=
+                homeSec3Form.value.sec3_des2
+            "
+          >
+            {{ dialogData?.previous_data?.sec3_des2 }}
+          </mat-error>
+          <input
+            formControlName="sec3_des2"
+            type="text"
+            [placeholder]="'Description*'"
+            class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+          />
+          <div
+            *ngIf="isSubmitted && sec3_des2?.errors?.['required']"
+            class="text-red-500"
+          >
+            <b>Description is required*</b>
+          </div>
+          <div
+            *ngIf="isSubmitted && sec3_des2?.errors?.['maxlength']"
+            class="text-red-500"
+          >
+            <b> Maximum {{ maxLength7 }} characters allowed. </b>
+          </div>
+          <!-- <div class="text-gray-500">
                         <div>Text limit: {{ maxLength7 }} characters. Please enter your text within this
                             limit.</div>
                         {{ sec3_des2?.value.length }} - {{ maxLength7 }} characters
                     </div> -->
+        </div>
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.sec3_link2 &&
+              dialogData?.previous_data?.sec3_link2 !=
+                homeSec3Form.value.sec3_link2
+            "
+          >
+            {{ dialogData?.previous_data?.sec3_link2 }}
+          </mat-error>
 
-                </div>
-                <div class="">
-                    <textarea formControlName="sec3_link2" [placeholder]="'Link* or URL* - Sample URL (like https://www.example.com/sample)'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6">
-                    </textarea>
-                    <div *ngIf="isSubmitted && sec3_link2?.errors?.['required']" class="text-red-500">
-                        <b>Link or URL is required</b> 
-                    </div>
-                    <!-- <div *ngIf="sec3_link2?.errors?.['maxlength']" class="text-red-500">
+          <textarea
+            formControlName="sec3_link2"
+            [placeholder]="
+              'Link* or URL* - Sample URL (like https://www.example.com/sample)'
+            "
+            class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+          >
+          </textarea>
+          <div
+            *ngIf="isSubmitted && sec3_link2?.errors?.['required']"
+            class="text-red-500"
+          >
+            <b>Link or URL is required</b>
+          </div>
+          <!-- <div *ngIf="sec3_link2?.errors?.['maxlength']" class="text-red-500">
                                 Maximum {{ maxLength8 }} characters allowed.
                             </div>
                             <div class="text-gray-500">
                                 {{ sec3_link2?.value.length }} / {{ maxLength8 }} characters
                             </div> -->
-                    
+        </div>
+      </div>
+      <div class="mb-3"></div>
+      <div class="bg-white py-2 rounded space-y-2">
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.sec3_title3 &&
+              dialogData?.previous_data?.sec3_title3 !=
+                homeSec3Form.value.sec3_title3
+            "
+          >
+            {{ dialogData?.previous_data?.sec3_title3 }}
+          </mat-error>
+          <input
+            formControlName="sec3_title3"
+            type="text"
+            [placeholder]="'Title*'"
+            class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+          />
 
-                </div>
-            </div>
-            <div class="mb-3"></div>
-            <div class="bg-white py-2 rounded space-y-2">
-                <div class="">
-                    <input formControlName="sec3_title3" type="text" [placeholder]="'Title*'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-
-                    <div *ngIf="isSubmitted && sec3_title3?.errors?.['required']" class="text-red-500">
-                        <b>Title is required*</b> 
-                    </div>    
-                    <div *ngIf="isSubmitted && sec3_title3?.errors?.['maxlength']" class="text-red-500">
-                        <b>Maximum {{ maxLength9 }} characters allowed.</b> 
-                    </div>
-                    <!-- <div class="text-gray-500">
+          <div
+            *ngIf="isSubmitted && sec3_title3?.errors?.['required']"
+            class="text-red-500"
+          >
+            <b>Title is required*</b>
+          </div>
+          <div
+            *ngIf="isSubmitted && sec3_title3?.errors?.['maxlength']"
+            class="text-red-500"
+          >
+            <b>Maximum {{ maxLength9 }} characters allowed.</b>
+          </div>
+          <!-- <div class="text-gray-500">
                         <div>Text limit: {{ maxLength9 }} characters. Please enter your text within this
                             limit.</div>
                         {{ sec3_title3?.value.length }} - {{ maxLength9 }} characters
                     </div> -->
-                    
-                </div>
-                <div class="">
-                    <input formControlName="sec3_des3" type="text" [placeholder]="'Description*'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                    <div *ngIf="isSubmitted && sec3_des3?.errors?.['required']" class="text-red-500">
-                        <b> Description is required* </b>
-                    </div>
-                    <div *ngIf="isSubmitted && sec3_des3?.errors?.['maxlength']" class="text-red-500">
-                        <b>Maximum {{ maxLength10 }} characters allowed.</b> 
-                    </div>
-                    <!-- <div class="text-gray-500">
+        </div>
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.sec3_des3 &&
+              dialogData?.previous_data?.sec3_des3 !=
+                homeSec3Form.value.sec3_des3
+            "
+          >
+            {{ dialogData?.previous_data?.sec3_des3 }}
+          </mat-error>
+
+          <input
+            formControlName="sec3_des3"
+            type="text"
+            [placeholder]="'Description*'"
+            class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+          />
+          <div
+            *ngIf="isSubmitted && sec3_des3?.errors?.['required']"
+            class="text-red-500"
+          >
+            <b> Description is required* </b>
+          </div>
+          <div
+            *ngIf="isSubmitted && sec3_des3?.errors?.['maxlength']"
+            class="text-red-500"
+          >
+            <b>Maximum {{ maxLength10 }} characters allowed.</b>
+          </div>
+          <!-- <div class="text-gray-500">
                         <div>Text limit: {{ maxLength10 }} characters. Please enter your text within this
                             limit.</div>
                         {{ sec3_des3?.value.length }} - {{ maxLength10 }} characters
                     </div> -->
-                   
-
-                </div>
-                <div class="">
-                    <textarea formControlName="sec3_link3" [placeholder]="'Link* or URL* - Sample URL (like https://www.example.com/sample)'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6">
-                    </textarea>
-                    <div *ngIf="isSubmitted && sec3_link3?.errors?.['required']" class="text-red-500">
-                        <b>Link or URL is Required</b> 
-                    </div>
-                    <!-- <div *ngIf="sec3_link3?.errors?.['maxlength']" class="text-red-500">
+        </div>
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.sec3_link3 &&
+              dialogData?.previous_data?.sec3_link3 !=
+                homeSec3Form.value.sec3_link3
+            "
+          >
+            {{ dialogData?.previous_data?.sec3_link3 }}
+          </mat-error>
+          <textarea
+            formControlName="sec3_link3"
+            [placeholder]="
+              'Link* or URL* - Sample URL (like https://www.example.com/sample)'
+            "
+            class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+          >
+          </textarea>
+          <div
+            *ngIf="isSubmitted && sec3_link3?.errors?.['required']"
+            class="text-red-500"
+          >
+            <b>Link or URL is Required</b>
+          </div>
+          <!-- <div *ngIf="sec3_link3?.errors?.['maxlength']" class="text-red-500">
                                 Maximum {{ maxLength11 }} characters allowed.
                             </div>
                             <div class="text-gray-500">
                                 {{ sec3_link3?.value.length }} / {{ maxLength11 }} characters
                             </div> -->
-                    
-                </div>
-            </div>
-            <div class="mb-3"></div>
-            <div class="flex justify-end gap-2">
-                <div>
-                    <button class="ai-button" (click)="onSubmit()" [disabled]="homeSec3Form.disabled">
-                        {{homeSec3Form.disabled ? "Please wait..." : (homeSec3Form.value.id ? "Update" : "Save") }}
-                    </button>
-                </div>
-                <!-- <div>
+        </div>
+      </div>
+      <div class="mb-3"></div>
+      <div class="flex justify-end gap-2" *ngIf="!dialogData">
+        <div>
+          <button
+            class="ai-button"
+            (click)="onSubmit()"
+            [disabled]="homeSec3Form.disabled"
+          >
+            {{
+              homeSec3Form.disabled
+                ? "Please wait..."
+                : homeSec3Form.value.id
+                ? "Update"
+                : "Save"
+            }}
+          </button>
+        </div>
+        <!-- <div>
                     <button class="ai-button" (click)="onReset()"> Cancel</button>
                 </div> -->
-            </div>
-            <!-- </div>  -->
-        </div>
-    </form>
-</div>
+      </div>
+      <!-- </div>  -->
+    </div>
+  </form>
+</ng-template>

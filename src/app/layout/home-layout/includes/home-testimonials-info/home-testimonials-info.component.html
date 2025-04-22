@@ -1,6 +1,45 @@
-<!-- <p>home-testimonials-info works!</p> -->
-<div>
-    <!-- <form [formGroup]="formGroup" (ngSubmit)="onSubmit()"> -->
+<ng-container *ngIf="dialogData; else routerOutlet">
+    <h2 mat-dialog-title class="bg-white">
+      {{
+        dialogData?.request_details?.action_type
+          ? (dialogData?.request_details?.action_type | titlecase) + " Details"
+          : ""
+      }}
+      <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
+        <mat-icon class="text-red-700">close</mat-icon>
+      </button>
+    </h2>
+    <mat-dialog-content class="bg-white">
+      <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+    </mat-dialog-content>
+    <mat-dialog-actions class="bg-white" align="end">
+      <div
+        class="flex w-full"
+        *ngIf="
+          dialogData?.request_details?.status === 'pending' &&
+          !dialogData?.isViewOnly
+        "
+      >
+        <button
+          (click)="approveContent('approved')"
+          class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+        >
+          APPROVE
+        </button>
+        <button
+          (click)="approveContent('rejected')"
+          class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+        >
+          REJECT
+        </button>
+      </div>
+    </mat-dialog-actions>
+  </ng-container>
+  
+  <ng-template #routerOutlet>
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </ng-template>
+  <ng-template #addFormTemplate>
     <form [formGroup]="formGroup">
         <div class="w-[100%] bg-white p-3 rounded space-y-6">
             <div class="">
@@ -93,4 +132,5 @@
             </div>
         </div>
     </form>
-</div>
+
+    </ng-template>

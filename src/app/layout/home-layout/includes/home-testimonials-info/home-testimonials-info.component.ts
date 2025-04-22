@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Inject, Optional } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MasterService } from '../../../../core/services/master.service';
 import { ToastrService } from 'ngx-toastr';
@@ -10,6 +10,11 @@ import {
 } from '@angular/forms';
 import { Validators } from 'ngx-editor';
 import { CommonModule, NgIf } from '@angular/common';
+import { MatDialogModule, MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { ApproveContentComponent } from '../../modules/content-approvals/approve-content/approve-content.component';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-home-testimonials-info',
@@ -19,6 +24,10 @@ import { CommonModule, NgIf } from '@angular/common';
     ReactiveFormsModule,
     CommonModule,
     NgIf,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule
   ],
   templateUrl: './home-testimonials-info.component.html',
   styleUrl: './home-testimonials-info.component.scss',
@@ -38,7 +47,10 @@ export class HomeTestimonialsInfoComponent {
   constructor(
     private toastr: ToastrService,
     private master: MasterService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+        @Optional() @Inject(MAT_DIALOG_DATA) public dialogData: any,
+        private dialog: MatDialog,
+        @Optional() private dialogRef: MatDialogRef<HomeTestimonialsInfoComponent>
   ) {
     this.formGroup = this.fb.group({
       id: [null],
@@ -194,7 +206,7 @@ export class HomeTestimonialsInfoComponent {
       }
       this.master.saveTestimonials(formData).subscribe(
         (res: any) => {
-          this.toastr.success('Data Saved Successfully!', '', {
+          this.toastr.success(res?.message, '', {
             timeOut: 1000, // Display for 1 seconds
           });
           this.confirmationMessage = '';
@@ -202,7 +214,6 @@ export class HomeTestimonialsInfoComponent {
           this.formGroup.enable();
         },
         (err) => {
-          this.toastr.error('Error saving data', '', { timeOut: 1000 });
           this.formGroup.enable();
           // this.toastr.error(err.error.msg, '', {
           //   timeOut: 1000,
@@ -212,4 +223,18 @@ export class HomeTestimonialsInfoComponent {
       );
     }
   }
+    approveContent(content_status: string) {
+      this.dialog
+        .open(ApproveContentComponent, {
+          data: { content_status, ...this.dialogData?.request_details },
+          width: '500px',
+          disableClose: true,
+        })
+        .afterClosed()
+        .subscribe((res: any) => {
+          if (res) {
+            this.dialogRef.close(res);
+          }
+        });
+    }
 }

@@ -1,148 +1,376 @@
-<div>
-    <form [formGroup]="formGroup">
-        <div class="w-[100%] bg-white p-3 rounded space-y-6">
-            <div class="">
-                <input formControlName="heading_text_1" type="text" [placeholder]="'Heading*'"
-                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                 <!-- <div *ngIf="heading_text_1?.errors?.['maxlength']" class="text-red-500">
-                        Maximum {{ maxLength1 }} characters allowed.
-                    </div>
-                    <div class="text-gray-500">
-                        {{ heading_text_1?.value.length }} / {{ maxLength1 }} characters
-                    </div> -->
-                    <div *ngIf="isSubmitted && heading_text_1?.errors?.['required']" class="text-red-500">
-                        <b>Heading is required*</b> 
-                    </div> 
-            </div>
-            <div class="">
-                <input formControlName="heading_text_2" type="text" [placeholder]="'Sub heading*'"
-                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                <!-- <div *ngIf="sec3_sub_heading?.errors?.['maxlength']" class="text-red-500">
-                        Maximum {{ maxLength2 }} characters allowed.
-                    </div>
-                    <div class="text-gray-500">
-                        {{ sec3_sub_heading?.value.length }} / {{ maxLength2 }} characters
-                    </div> -->
-                    <div *ngIf="isSubmitted && heading_text_2?.errors?.['required']" class="text-red-500">
-                        <b> Sub heading is Required*</b>
-                    </div> 
-            </div>
-            <div class="">
-                <textarea formControlName="description" type="text" [placeholder]="'Description*'"
-                class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"></textarea> 
-                <!-- <div *ngIf="sec3_sub_heading?.errors?.['maxlength']" class="text-red-500">
-                        Maximum {{ maxLength2 }} characters allowed.
-                    </div>
-                    <div class="text-gray-500">
-                        {{ sec3_sub_heading?.value.length }} / {{ maxLength2 }} characters
-                    </div>-->
-                    <div *ngIf="isSubmitted && description?.errors?.['required']" class="text-red-500">
-                       <b>Description is required*</b> 
-                    </div> 
-            </div>
-        </div>
-        <div class="mb-3"></div>
-        <div class="mb-3"></div>
-        <div class="flex gap-3">
-            <div class="w-2/5 grow">
-                <div class="">
-                    <input formControlName="gse_fleet_label_name" type="text" [placeholder]="'Heading'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                    <!-- <div *ngIf="sec3_main_heading?.errors?.['maxlength']" class="text-red-500">
-                            Maximum {{ maxLength1 }} characters allowed.
-                        </div>
-                        <div class="text-gray-500">
-                            {{ sec3_main_heading?.value.length }} / {{ maxLength1 }} characters
-                        </div>
-                        <div *ngIf="sec3_main_heading?.errors?.['required']" class="text-red-500">
-                            Value Required
-                        </div> -->
-                </div>
-                <div class="">
-                    <input formControlName="gse_fleet_label_val" type="text" [placeholder]="'Count'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                    <!-- <div *ngIf="sec3_sub_heading?.errors?.['maxlength']" class="text-red-500">
-                            Maximum {{ maxLength2 }} characters allowed.
-                        </div>
-                        <div class="text-gray-500">
-                            {{ sec3_sub_heading?.value.length }} / {{ maxLength2 }} characters
-                        </div>
-                        <div *ngIf="sec3_sub_heading?.errors?.['required']" class="text-red-500">
-                            Value Required
-                        </div> -->
-                </div>
-            </div>
-            <div class="w-2/5 grow">
-                <div class="">
-                    <input formControlName="tons_of_cargo_label_name" type="text" [placeholder]="'Heading'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                    <!-- <div *ngIf="sec3_main_heading?.errors?.['maxlength']" class="text-red-500">
-                            Maximum {{ maxLength1 }} characters allowed.
-                        </div>
-                        <div class="text-gray-500">
-                            {{ sec3_main_heading?.value.length }} / {{ maxLength1 }} characters
-                        </div>
-                        <div *ngIf="sec3_main_heading?.errors?.['required']" class="text-red-500">
-                            Value Required
-                        </div> -->
-                </div>
-                <div class="">
-                    <input formControlName="tons_of_cargo_label_val" type="text" [placeholder]="'Count'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                    <!-- <div *ngIf="sec3_sub_heading?.errors?.['maxlength']" class="text-red-500">
-                            Maximum {{ maxLength2 }} characters allowed.
-                        </div>
-                        <div class="text-gray-500">
-                            {{ sec3_sub_heading?.value.length }} / {{ maxLength2 }} characters
-                        </div>
-                        <div *ngIf="sec3_sub_heading?.errors?.['required']" class="text-red-500">
-                            Value Required
-                        </div> -->
-                </div>
-            </div>
-            <div class="w-2/5 grow">
-                <div class="">
-                    <input formControlName="employees_label_name" type="text" [placeholder]="'Heading'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                    <!-- <div *ngIf="sec3_main_heading?.errors?.['maxlength']" class="text-red-500">
-                            Maximum {{ maxLength1 }} characters allowed.
-                        </div>
-                        <div class="text-gray-500">
-                            {{ sec3_main_heading?.value.length }} / {{ maxLength1 }} characters
-                        </div>
-                        <div *ngIf="sec3_main_heading?.errors?.['required']" class="text-red-500">
-                            Value Required
-                        </div> -->
-                </div>
-                <div class="">
-                    <input formControlName="employees_label_val" type="text" [placeholder]="'Count'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                    <!-- <div *ngIf="sec3_sub_heading?.errors?.['maxlength']" class="text-red-500">
-                            Maximum {{ maxLength2 }} characters allowed.
-                        </div>
-                        <div class="text-gray-500">
-                            {{ sec3_sub_heading?.value.length }} / {{ maxLength2 }} characters
-                        </div>
-                        <div *ngIf="sec3_sub_heading?.errors?.['required']" class="text-red-500">
-                            Value Required
-                        </div> -->
-                </div>
+<ng-container *ngIf="dialogData; else routerOutlet">
+  <h2 mat-dialog-title class="bg-white">
+    {{
+      dialogData?.request_details?.action_type
+        ? (dialogData?.request_details?.action_type | titlecase) + " Details"
+        : ""
+    }}
+    <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
+      <mat-icon class="text-red-700">close</mat-icon>
+    </button>
+  </h2>
+  <mat-dialog-content class="bg-white">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </mat-dialog-content>
+  <mat-dialog-actions class="bg-white" align="end">
+    <div
+      class="flex w-full"
+      *ngIf="
+        dialogData?.request_details?.status === 'pending' &&
+        !dialogData?.isViewOnly
+      "
+    >
+      <button
+        (click)="approveContent('approved')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+      >
+        APPROVE
+      </button>
+      <button
+        (click)="approveContent('rejected')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+      >
+        REJECT
+      </button>
+    </div>
+  </mat-dialog-actions>
+</ng-container>
 
-            </div>
+<ng-template #routerOutlet>
+  <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+</ng-template>
+<ng-template #addFormTemplate>
+  <form [formGroup]="formGroup">
+    <div class="w-[100%] bg-white p-3 rounded space-y-6">
+      <div class="">
+        <mat-error
+          class="line-through"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.heading_text_1 &&
+            dialogData?.previous_data?.heading_text_1 !=
+              formGroup.value.heading_text_1
+          "
+        >
+          <span>{{ dialogData?.previous_data?.heading_text_1 }}</span>
+        </mat-error>
+        <mat-form-field>
+          <input
+            formControlName="heading_text_1"
+            matInput
+            [class.is-invalid]="
+              !Global.isInputValid(formGroup, 'heading_text_1')
+            "
+            placeholder="Heading *"
+          />
+          <mat-error
+            *ngIf="
+              !Global.isInputRuleValid(formGroup, 'heading_text_1', 'required')
+            "
+          >
+            Heading is required
+          </mat-error>
+        </mat-form-field>
+      </div>
+      <div class="">
+        <mat-error
+          class="line-through"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.heading_text_2 &&
+            dialogData?.previous_data?.heading_text_2 !=
+              formGroup.value.heading_text_2
+          "
+        >
+          <span>{{ dialogData?.previous_data?.heading_text_2 }}</span>
+        </mat-error>
+        <mat-form-field>
+          <input
+            formControlName="heading_text_2"
+            matInput
+            [class.is-invalid]="
+              !Global.isInputValid(formGroup, 'heading_text_2')
+            "
+            placeholder="Sub Heading *"
+          />
+          <mat-error
+            *ngIf="
+              !Global.isInputRuleValid(formGroup, 'heading_text_2', 'required')
+            "
+          >
+            Sub Heading is required
+          </mat-error>
+        </mat-form-field>
+      </div>
+      <div class="">
+        <mat-error
+          class="line-through"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.description &&
+            dialogData?.previous_data?.description !=
+              formGroup.value.description
+          "
+        >
+          <span>{{ dialogData?.previous_data?.description }}</span>
+        </mat-error>
+        <mat-form-field>
+          <textarea
+            formControlName="description"
+            matInput
+            [class.is-invalid]="!Global.isInputValid(formGroup, 'description')"
+            placeholder="Description *"
+          ></textarea>
+          <mat-error
+            *ngIf="
+              !Global.isInputRuleValid(formGroup, 'description', 'required')
+            "
+          >
+            Description is required
+          </mat-error>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="mb-3"></div>
+    <div class="mb-3"></div>
+    <div class="flex gap-3">
+      <div class="w-2/5 grow">
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.gse_fleet_label_name &&
+              dialogData?.previous_data?.gse_fleet_label_name !=
+                formGroup.value.gse_fleet_label_name
+            "
+          >
+            <span>{{ dialogData?.previous_data?.gse_fleet_label_name }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="gse_fleet_label_name"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(formGroup, 'gse_fleet_label_name')
+              "
+              placeholder="Type Here.. *"
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  formGroup,
+                  'gse_fleet_label_name',
+                  'required'
+                )
+              "
+            >
+              GSE Fleet Label Name is required
+            </mat-error>
+          </mat-form-field>
         </div>
-        <div class="mb-3"></div>
-        <div class="mb-3"></div>
-        <div class="flex justify-end gap-2">
-            <div>
-                <!-- {{formGroup | json }} -->
-                <button class="ai-button" (click)=onSubmit() [disabled]="formGroup.disabled">
-                    {{formGroup.disabled ? "Please wait..." : (formGroup.value.id ? "Update" : "Save") }}
-                </button>
-            </div>
-            <!-- <div>
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.gse_fleet_label_val &&
+              dialogData?.previous_data?.gse_fleet_label_val !=
+                formGroup.value.gse_fleet_label_val
+            "
+          >
+            <span>{{ dialogData?.previous_data?.gse_fleet_label_val }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="gse_fleet_label_val"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(formGroup, 'gse_fleet_label_val')
+              "
+              placeholder="Type Here.. *"
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  formGroup,
+                  'gse_fleet_label_val',
+                  'required'
+                )
+              "
+            >
+              GSE Fleet Value is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="w-2/5 grow">
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.tons_of_cargo_label_name &&
+              dialogData?.previous_data?.tons_of_cargo_label_name !=
+                formGroup.value.tons_of_cargo_label_name
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.tons_of_cargo_label_name
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="tons_of_cargo_label_name"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(formGroup, 'tons_of_cargo_label_name')
+              "
+              placeholder="Type Here.. *"
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  formGroup,
+                  'tons_of_cargo_label_name',
+                  'required'
+                )
+              "
+            >
+              Tons of Cargo Label Name is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.tons_of_cargo_label_val &&
+              dialogData?.previous_data?.tons_of_cargo_label_val !=
+                formGroup.value.tons_of_cargo_label_val
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.tons_of_cargo_label_val
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="tons_of_cargo_label_val"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(formGroup, 'tons_of_cargo_label_val')
+              "
+              placeholder="Type Here.. *"
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  formGroup,
+                  'tons_of_cargo_label_val',
+                  'required'
+                )
+              "
+            >
+              Tons of Cargo Value is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="w-2/5 grow">
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.employees_label_name &&
+              dialogData?.previous_data?.employees_label_name !=
+                formGroup.value.employees_label_name
+            "
+          >
+            <span>{{ dialogData?.previous_data?.employees_label_name }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="employees_label_name"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(formGroup, 'employees_label_name')
+              "
+              placeholder="Type Here.. *"
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  formGroup,
+                  'employees_label_name',
+                  'required'
+                )
+              "
+            >
+              Employees Label Name is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+        <div class="">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.employees_label_val &&
+              dialogData?.previous_data?.employees_label_val !=
+                formGroup.value.employees_label_val
+            "
+          >
+            <span>{{ dialogData?.previous_data?.employees_label_val }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="employees_label_val"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(formGroup, 'employees_label_val')
+              "
+              placeholder="Type Here.. *"
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  formGroup,
+                  'employees_label_val',
+                  'required'
+                )
+              "
+            >
+              Employees Value is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+    <div class="mb-3"></div>
+    <div class="mb-3"></div>
+    <div class="flex justify-end gap-2" *ngIf="!dialogData">
+      <div>
+        <!-- {{formGroup | json }} -->
+        <button
+          class="ai-button"
+          (click)="onSubmit()"
+          [disabled]="formGroup.disabled"
+        >
+          {{
+            formGroup.disabled
+              ? "Please wait..."
+              : formGroup.value.id
+              ? "Update"
+              : "Save"
+          }}
+        </button>
+      </div>
+      <!-- <div>
                 <button class="ai-button"> Cancel</button>
             </div> -->
-        </div>
-
-    </form>
-</div>
+    </div>
+  </form>
+</ng-template>

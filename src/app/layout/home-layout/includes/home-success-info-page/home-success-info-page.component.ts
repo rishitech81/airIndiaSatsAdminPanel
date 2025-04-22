@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Inject, Optional } from '@angular/core';
 import { ThumbnailComponent } from '../thumbnail/thumbnail.component';
 import {
   FormBuilder,
@@ -14,8 +14,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MasterService } from '../../../../core/services/master.service';
 import { ToastrService } from 'ngx-toastr';
-import { NgIf } from '@angular/common';
+import { CommonModule, NgIf } from '@angular/common';
 import * as Global from '../../../../global';
+import { MatDialogModule, MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { ApproveContentComponent } from '../../modules/content-approvals/approve-content/approve-content.component';
 @Component({
   selector: 'app-home-success-info-page',
   imports: [
@@ -25,6 +29,10 @@ import * as Global from '../../../../global';
     NgxEditorModule,
     MatIconModule,
     NgIf,
+    CommonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
   ],
   templateUrl: './home-success-info-page.component.html',
   styleUrl: './home-success-info-page.component.scss',
@@ -37,7 +45,10 @@ export class HomeSuccessInfoPageComponent {
   constructor(
     private fb: FormBuilder,
     private master: MasterService,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+        @Optional() @Inject(MAT_DIALOG_DATA) public dialogData: any,
+        private dialog: MatDialog,
+        @Optional() private dialogRef: MatDialogRef<HomeSuccessInfoPageComponent>
   ) {
     this.formGroup = this.fb.group({
       id: [null],
@@ -111,7 +122,7 @@ export class HomeSuccessInfoPageComponent {
           (res: any) => {
             this.formGroup.enable();
 
-            this.toastr.success('Data Saved Successfully!', '', {
+            this.toastr.success(res?.message, '', {
               timeOut: 1000, // Display for 1 seconds
             });
             this.getSuccessStoryList();
@@ -119,11 +130,23 @@ export class HomeSuccessInfoPageComponent {
           (err) => {
             this.formGroup.enable();
 
-            this.toastr.error(err.error.msg, '', {
-              timeOut: 1000,
-            });
+           
           }
         );
     }
   }
+    approveContent(content_status: string) {
+      this.dialog
+        .open(ApproveContentComponent, {
+          data: { content_status, ...this.dialogData?.request_details },
+          width: '500px',
+          disableClose: true,
+        })
+        .afterClosed()
+        .subscribe((res: any) => {
+          if (res) {
+            this.dialogRef.close(res);
+          }
+        });
+    }
 }

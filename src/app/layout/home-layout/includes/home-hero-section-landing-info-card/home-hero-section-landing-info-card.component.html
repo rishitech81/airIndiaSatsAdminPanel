@@ -1,18 +1,105 @@
-<div class="grid grid-cols-3  gap-4">
-    <button (click)="addItem()" class="border rounded flex justify-center items-center">
+<ng-container *ngIf="dialogData; else routerOutlet">
+  <h2 mat-dialog-title class="bg-white">
+    {{
+      dialogData?.request_details?.action_type
+        ? (dialogData?.request_details?.action_type | titlecase) + " Details"
+        : ""
+    }}
+    <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
+      <mat-icon class="text-red-700">close</mat-icon>
+    </button>
+  </h2>
+  <mat-dialog-content class="bg-white">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </mat-dialog-content>
+  <mat-dialog-actions class="bg-white" align="end">
+    <div
+      class="flex w-full"
+      *ngIf="
+        dialogData?.request_details?.status === 'pending' &&
+        !dialogData?.isViewOnly
+      "
+    >
+      <button
+        (click)="approveContent('approved')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+      >
+        APPROVE
+      </button>
+      <button
+        (click)="approveContent('rejected')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+      >
+        REJECT
+      </button>
+    </div>
+  </mat-dialog-actions>
+</ng-container>
+
+<ng-template #routerOutlet>
+  <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+</ng-template>
+<ng-template #addFormTemplate>
+  <div class="grid grid-cols-3 gap-4">
+    <button
+      *ngIf="!dialogData"
+      (click)="addItem()"
+      class="border rounded flex justify-center items-center"
+    >
       <mat-icon class="me-1">add</mat-icon>Add New
     </button>
-    
-    <!-- <ng-container *ngFor="let item of [1, 2, 3, 1, 2, 3, 4]"> -->     
-    <ng-container *ngFor="let item of heroSectionData">     
-      <div class="relative p-4 border rounded flex justify-center"  [matTooltip]="item?.hero_sec_main_heading">
-        <span class="absolute top-0 right-0">
-          <app-menu (initModal)="addItem($event)" [modalItem]="item" [delete]="item" (deleteItem)="deleteItem($event)"></app-menu>
-        </span>
-        <img *ngIf="item.file_type === 'image'" class="block h-40" [src]="item.hero_sec_image_video" alt="Hero Image" />
-        <video class="block h-40" *ngIf="item.file_type === 'video'" [src]="item.hero_sec_image_video" controls>
-            Your browser does not support the video tag.
+<ng-container *ngIf="dialogData?.previous_data?.length"></ng-container>
+    <ng-container *ngFor="let item of dialogData?.previous_data">
+      <div
+        class="relative p-4 border rounded flex justify-center"
+        [matTooltip]="item?.hero_sec_main_heading"
+      >
+      <div class="previous-image">Previous Image</div>
+        <img
+          *ngIf="item.file_type === 'image'"
+          class="block h-40"
+          [src]="item.hero_sec_image_video"
+          alt="Hero Image"
+        />
+        <video
+          class="block h-40"
+          *ngIf="item.file_type === 'video'"
+          [src]="item.hero_sec_image_video"
+          controls
+        >
+          Your browser does not support the video tag.
         </video>
       </div>
     </ng-container>
-</div>
+    
+    <ng-container *ngFor="let item of heroSectionData">
+      <div
+        class="relative p-4 border rounded flex justify-center"
+        [matTooltip]="item?.hero_sec_main_heading"
+      >
+        <span class="absolute top-0 right-0">
+          <app-menu
+            (initModal)="addItem($event)"
+            [modalItem]="dialogData ? false : item"
+            [delete]="dialogData ? false : item"
+            (deleteItem)="deleteItem($event)"
+          ></app-menu>
+        </span>
+        <img
+          *ngIf="item.file_type === 'image'"
+          class="block h-40"
+          [src]="item.hero_sec_image_video"
+          alt="Hero Image"
+        />
+        <video
+          class="block h-40"
+          *ngIf="item.file_type === 'video'"
+          [src]="item.hero_sec_image_video"
+          controls
+        >
+          Your browser does not support the video tag.
+        </video>
+      </div>
+    </ng-container>
+  </div>
+</ng-template>

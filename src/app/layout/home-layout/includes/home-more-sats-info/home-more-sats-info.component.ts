@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Inject, Optional } from '@angular/core';
 import { ThumbnailComponent } from '../thumbnail/thumbnail.component';
 import {
   FormArray,
@@ -15,43 +15,60 @@ import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { MatButtonModule, MatIconButton } from '@angular/material/button';
 import { MatMenu, MatMenuItem, MatMenuModule } from '@angular/material/menu';
 import { RouterModule } from '@angular/router';
-import { NgFor, NgIf } from '@angular/common';
+import { CommonModule, NgFor, NgIf } from '@angular/common';
 import { MasterService } from '../../../../core/services/master.service';
 import { ToastrService } from 'ngx-toastr';
-import * as Global from '../../../../global'
-
+import * as Global from '../../../../global';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { ApproveContentComponent } from '../../modules/content-approvals/approve-content/approve-content.component';
 
 @Component({
   selector: 'app-home-more-sats-info',
   imports: [
-
     FormsModule,
     ReactiveFormsModule,
     NgxEditorModule,
     MenuComponent,
     //MatIcon,MatMenu,
-    MatMenuModule, MatButtonModule,
-    MatIconModule, RouterModule,
+    MatMenuModule,
+    MatButtonModule,
+    MatIconModule,
+    RouterModule,
     NgFor,
+    CommonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
   ],
   templateUrl: './home-more-sats-info.component.html',
-  styleUrl: './home-more-sats-info.component.scss'
+  styleUrl: './home-more-sats-info.component.scss',
 })
 export class HomeMoreSatsInfoComponent {
-  Global=Global
+  Global = Global;
   formGroup: FormGroup;
   selectedImage: File | null = null; // For selected image
-  satsList:any = []
-  constructor(private fb: FormBuilder,
+  satsList: any = [];
+  constructor(
+    private fb: FormBuilder,
     private toastr: ToastrService,
-    private master: MasterService) {
-
+    private master: MasterService,
+    @Optional() @Inject(MAT_DIALOG_DATA) public dialogData: any,
+    private dialog: MatDialog,
+    @Optional() private dialogRef: MatDialogRef<HomeMoreSatsInfoComponent>
+  ) {
     this.formGroup = this.fb.group({
       title: [''],
       description: [''],
       detail_link: [''],
       files: this.fb.array([]), // FormArray for files
-      setting_id: [null]
+      setting_id: [null],
     });
   }
 
@@ -62,24 +79,25 @@ export class HomeMoreSatsInfoComponent {
   selectFiles(event: any) {
     const target = event.target as HTMLInputElement;
     if (target.files && target.files.length > 0) {
-      Array.from(target.files).forEach(file => {
+      Array.from(target.files).forEach((file) => {
         const reader = new FileReader();
         reader.onload = () => {
           if (file?.type.startsWith('image/')) {
-            this.files.push(this.newItem({ preview_path: reader.result, file: file }));
+            this.files.push(
+              this.newItem({ preview_path: reader.result, file: file })
+            );
           }
         };
         reader.readAsDataURL(file);
       });
     }
-    
   }
 
   newItem(item: any = null) {
     return this.fb.group({
       preview_path: [item?.preview_path ?? null],
       file: [item?.file ?? null], // Store the actual file,
-      id:[item?.id ?? null]
+      id: [item?.id ?? null],
     });
   }
 
@@ -89,32 +107,38 @@ export class HomeMoreSatsInfoComponent {
 
   getMoreSatsListData(data?: any) {
     let params: URLSearchParams = new URLSearchParams();
-    this.files.clear()
+    this.files.clear();
     this.master.getMoreSatsList(params).subscribe(
       (res: any) => {
-        this.satsList = res
+        this.satsList = res;
         let id: any = res?.images.map((item: any) => item.id);
-        
+
         this.formGroup.patchValue({
           title: res.title,
           description: res.description,
           detail_link: res.detail_link,
           setting_id: res?.setting_id,
-          id:id
+          id: id,
         });
-        if(res.images.length){
-          this.filePatch(res?.images)
+        if (res.images.length) {
+          this.filePatch(res?.images);
         }
       },
-      err => {
+      (err) => {
         this.toastr.error(err.error.msg, '', { timeOut: 1000 });
       }
     );
   }
-  filePatch(data:any){
-    data.forEach((element:any)=>{
-      this.files.push(this.newItem({ preview_path:Global.BACKEND_URL+ element.file_path, file: null ,id:element.id }));
-    })    
+  filePatch(data: any) {
+    data.forEach((element: any) => {
+      this.files.push(
+        this.newItem({
+          preview_path: Global.BACKEND_URL + element.file_path,
+          file: null,
+          id: element.id,
+        })
+      );
+    });
   }
   onSubmit() {
     this.formGroup.markAllAsTouched();
@@ -136,25 +160,22 @@ export class HomeMoreSatsInfoComponent {
           formData.append(`files`, file); // Append file with a unique key
         }
       });
-      
+
       this.master.saveMoreSatsData(formData).subscribe({
         next: (response) => {
-          this.toastr.success('Data Saved Successfully!', '', { timeOut: 1000 });
+          this.toastr.success(response?.message, '', { timeOut: 1000 });
           this.getMoreSatsListData();
           this.formGroup.enable();
         },
         error: (error) => {
-          this.toastr.error('Error saving data', '', { timeOut: 1000 });
           this.formGroup.enable();
         },
         complete: () => {
           this.formGroup.enable(); // Re-enable the form after the request completes
-        }
+        },
       });
     }
   }
-
-
 
   deleteItem(data?: any) {
     if (data?.item?.id) {
@@ -162,24 +183,33 @@ export class HomeMoreSatsInfoComponent {
         id: data?.item.id,
         setting_id: this.satsList.setting_id,
       };
-  
-      this.master.deleteMoreSatsData(deletePayload)
-        .subscribe(
-          (response) => {
-  
-            this.getMoreSatsListData();
-            this.formGroup.enable();
-          },
-          (error) => {
-  
-            //  console.error('Error deleting item:', error);
-            this.formGroup.enable();
-          }
-        );
-    }
-    else{
-      this.files.removeAt(data?.i)
+
+      this.master.deleteMoreSatsData(deletePayload).subscribe(
+        (response) => {
+          this.getMoreSatsListData();
+          this.formGroup.enable();
+        },
+        (error) => {
+          //  console.error('Error deleting item:', error);
+          this.formGroup.enable();
+        }
+      );
+    } else {
+      this.files.removeAt(data?.i);
     }
   }
-
+  approveContent(content_status: string) {
+    this.dialog
+      .open(ApproveContentComponent, {
+        data: { content_status, ...this.dialogData?.request_details },
+        width: '500px',
+        disableClose: true,
+      })
+      .afterClosed()
+      .subscribe((res: any) => {
+        if (res) {
+          this.dialogRef.close(res);
+        }
+      });
+  }
 }

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Inject, Optional } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MasterService } from '../../../../core/services/master.service';
 import { ToastrService } from 'ngx-toastr';
@@ -9,11 +9,31 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { Validators } from 'ngx-editor';
-import { NgIf } from '@angular/common';
+import { CommonModule, NgIf } from '@angular/common';
+import {
+  MatDialogModule,
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogRef,
+} from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { ApproveContentComponent } from '../../modules/content-approvals/approve-content/approve-content.component';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-home-media-info-card',
-  imports: [NgSelectModule, FormsModule, ReactiveFormsModule, NgIf],
+  imports: [
+    NgSelectModule,
+    FormsModule,
+    ReactiveFormsModule,
+    NgIf,
+    CommonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+  ],
   templateUrl: './home-media-info-card.component.html',
   styleUrl: './home-media-info-card.component.scss',
 })
@@ -26,7 +46,10 @@ export class HomeMediaInfoCardComponent {
   constructor(
     private toastr: ToastrService,
     private master: MasterService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    @Optional() @Inject(MAT_DIALOG_DATA) public dialogData: any,
+    private dialog: MatDialog,
+    @Optional() private dialogRef: MatDialogRef<HomeMediaInfoCardComponent>
   ) {
     this.formGroup = this.fb.group({
       id: [null],
@@ -38,7 +61,12 @@ export class HomeMediaInfoCardComponent {
   }
 
   ngOnInit(): void {
-    this.getAwardCertificateList();
+    if (this.dialogData) {
+      this.patchValue(this.dialogData.changes_data);
+      this.formGroup.disable();
+    } else {
+      this.getAwardCertificateList();
+    }
     this.getAwardList();
   }
   onAwardsChange(selectedItems: any[]) {
@@ -65,9 +93,6 @@ export class HomeMediaInfoCardComponent {
           this.awardList = res?.results;
         },
         (err) => {
-          this.toastr.error(err.error.msg, '', {
-            timeOut: 1000,
-          });
           // this.loading = LoadingState.Ready;
         }
       );
@@ -79,18 +104,7 @@ export class HomeMediaInfoCardComponent {
       .pipe()
       .subscribe(
         (res: any) => {
-          let awd: any = Array.isArray(res?.award_list)
-            ? res.award_list.map((item: any) => item.id)
-            : [];
-
-          this.awardCertificateList = res?.award_list;
-          this.formGroup.patchValue({
-            heading_text_1: res.heading_text_1,
-            heading_text_2: res.heading_text_2,
-            certificate: res.certificate,
-            awards: awd,
-            id: res?.setting_id,
-          });
+          this.patchValue(res);
         },
         (err) => {
           this.toastr.error(err.error.msg, '', {
@@ -114,20 +128,45 @@ export class HomeMediaInfoCardComponent {
         .pipe()
         .subscribe(
           (res: any) => {
-            this.toastr.success('Data Saved Successfully!', '', {
+            this.toastr.success(res?.message, '', {
               timeOut: 1000, // Display for 1 seconds
             });
             this.formGroup.enable();
           },
           (err) => {
-            this.toastr.error(err.error.msg, '', {
-              timeOut: 1000,
-            });
             this.formGroup.enable();
 
             // this.loading = LoadingState.Ready;
           }
         );
     }
+  }
+  patchValue(res: any) {
+    let awd: any = Array.isArray(res?.award_list)
+      ? res.award_list.map((item: any) => item.id)
+      : [];
+
+    this.awardCertificateList = res?.award_list;
+    this.formGroup.patchValue({
+      heading_text_1: res.heading_text_1,
+      heading_text_2: res.heading_text_2,
+      certificate: res.certificate,
+      awards: awd,
+      id: res?.setting_id,
+    });
+  }
+  approveContent(content_status: string) {
+    this.dialog
+      .open(ApproveContentComponent, {
+        data: { content_status, ...this.dialogData?.request_details },
+        width: '500px',
+        disableClose: true,
+      })
+      .afterClosed()
+      .subscribe((res: any) => {
+        if (res) {
+          this.dialogRef.close(res);
+        }
+      });
   }
 }
