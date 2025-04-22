@@ -1,98 +1,149 @@
 <ng-container *ngIf="dialogData; else routerOutlet">
-    <h2 mat-dialog-title class="bg-white">
-      {{
-        dialogData?.request_details?.action_type
-          ? (dialogData?.request_details?.action_type | titlecase) + " Details"
-          : ""
-      }}
-      <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
-        <mat-icon class="text-red-700">close</mat-icon>
-      </button>
-    </h2>
-    <mat-dialog-content class="bg-white">
-      <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
-    </mat-dialog-content>
-    <mat-dialog-actions class="bg-white" align="end">
-      <div
-        class="flex w-full"
-        *ngIf="
-          dialogData?.request_details?.status === 'pending' &&
-          !dialogData?.isViewOnly
-        "
-      >
-        <button
-          (click)="approveContent('approved')"
-          class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
-        >
-          APPROVE
-        </button>
-        <button
-          (click)="approveContent('rejected')"
-          class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
-        >
-          REJECT
-        </button>
-      </div>
-    </mat-dialog-actions>
-  </ng-container>
-  
-  <ng-template #routerOutlet>
+  <h2 mat-dialog-title class="bg-white">
+    {{
+      dialogData?.request_details?.action_type
+        ? (dialogData?.request_details?.action_type | titlecase) + " Details"
+        : ""
+    }}
+    <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
+      <mat-icon class="text-red-700">close</mat-icon>
+    </button>
+  </h2>
+  <mat-dialog-content class="bg-white">
     <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
-  </ng-template>
-  <ng-template #addFormTemplate>
-    <form [formGroup]="formGroup">
-            <div class="w-[100%] bg-white p-3 rounded space-y-6">
-                <div class="">
-                    <input type="text" formControlName="title" [placeholder]="'Title*'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                    <div *ngIf="isSubmitted && title?.errors?.['required']" class="text-red-500">
-                        <b> Heading is required* </b>
-                    </div>
-                    <!-- <div *ngIf="title?.errors?.['maxlength']" class="text-red-500">
-                        Maximum {{ maxLength1 }} characters allowed.
-                    </div>
-                    <div class="text-gray-500">
-                        <div>Text limit: {{ maxLength1 }} characters. Please enter your text within
-                            this limit.</div>
-                        {{ title?.value.length }} - {{ maxLength1 }} characters
-                    </div> -->
-                </div>
-                <div class="">
-                    <textarea formControlName="description" [placeholder]="'Description*'"
-                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"></textarea>
-                </div>
+  </mat-dialog-content>
+  <mat-dialog-actions class="bg-white" align="end">
+    <div
+      class="flex w-full"
+      *ngIf="
+        dialogData?.request_details?.status === 'pending' &&
+        !dialogData?.isViewOnly
+      "
+    >
+      <button
+        (click)="approveContent('approved')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+      >
+        APPROVE
+      </button>
+      <button
+        (click)="approveContent('rejected')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+      >
+        REJECT
+      </button>
+    </div>
+  </mat-dialog-actions>
+</ng-container>
 
-                <div class="">
-                    <ng-select  formControlName="gallery" [multiple]="true" 
-                    (change)="onGalleryChange($event)"
-                    placeholder="Select Gallery Items (up to 2)">
-                       
-                          <ng-option *ngFor="let item of galleryList" [value]="item.id">
-                            <div class="option-item">
-                                <img [src]="Global.BACKEND_URL+ item.file_path" alt="{{ item.title }}" 
-                                class="w-8 h-8 mr-3" />
-                                {{ item.title }}
-                              </div>
-                          </ng-option>
-                    </ng-select>
-                    <div *ngIf="confirmationMessage" class="text-red-500 mt-2">
-                        <b>{{ confirmationMessage }}</b> 
-                    </div>
-    
-                </div>
-                <div class="mb-3"></div>
-
-                <div class="flex justify-end gap-2">
-                    <div>
-                        <button class="ai-button" (click)="onSubmit()" [disabled]="formGroup.disabled"> 
-                            {{formGroup.disabled ? "Please wait..." : (formGroup.value.id ? "Update" : "Save") }}
-                        </button>
-                    </div>
-                    <!-- <div>
-                        <button class="ai-button">Cancel</button>
-                    </div> -->
-                </div>
+<ng-template #routerOutlet>
+  <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+</ng-template>
+<ng-template #addFormTemplate>
+  <form [formGroup]="formGroup">
+    <div class="w-[100%] bg-white p-3 rounded space-y-6">
+      <div class="">
+        <mat-error
+          class="line-through text-red-500"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.title &&
+            dialogData?.previous_data?.title != formGroup.value.title
+          "
+        >
+          {{ dialogData?.previous_data?.title }}
+        </mat-error>
+        <input
+          type="text"
+          formControlName="title"
+          [placeholder]="'Title*'"
+          class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+        />
+        <div
+          *ngIf="isSubmitted && title?.errors?.['required']"
+          class="text-red-500"
+        >
+          <b> Heading is required* </b>
+        </div>
+      </div>
+      <div class="">
+        <mat-error
+          class="line-through text-red-500"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.description &&
+            dialogData?.previous_data?.description !=
+              formGroup.value.description
+          "
+        >
+          {{ dialogData?.previous_data?.description }}
+        </mat-error>
+        <textarea
+          formControlName="description"
+          [placeholder]="'Description*'"
+          class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+        ></textarea>
+      </div>
+      <ng-container>
+        <ng-container *ngIf="dialogData?.previous_data?.gallery.length">
+          <ng-select
+            class="text-red-500 line-through"
+            formControlName="previous_gallery"
+            [multiple]="true"
+          >
+            <ng-option *ngFor="let item of galleryList" [value]="item.id">
+              <div class="option-item">
+                <img
+                  [src]="Global.BACKEND_URL + item.file_path"
+                  alt="{{ item.title }}"
+                  class="w-8 h-8 mr-3"
+                />
+                {{ item.title }}
+              </div>
+            </ng-option>
+          </ng-select>
+        </ng-container>
+      </ng-container>
+      <div class="">
+        <ng-select
+          formControlName="gallery"
+          [multiple]="true"
+          (change)="onGalleryChange($event)"
+          placeholder="Select Gallery Items (up to 2)"
+        >
+          <ng-option *ngFor="let item of galleryList" [value]="item.id">
+            <div class="option-item">
+              <img
+                [src]="Global.BACKEND_URL + item.file_path"
+                alt="{{ item.title }}"
+                class="w-8 h-8 mr-3"
+              />
+              {{ item.title }}
             </div>
-     
-    </form>
-  </ng-template>
+          </ng-option>
+        </ng-select>
+        <div *ngIf="confirmationMessage" class="text-red-500 mt-2">
+          <b>{{ confirmationMessage }}</b>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-3" *ngIf="!dialogData">
+        <div>
+          <button
+            class="ai-button"
+            (click)="onSubmit()"
+            [disabled]="formGroup.disabled"
+          >
+            {{
+              formGroup.disabled
+                ? "Please wait..."
+                : formGroup.value.id
+                ? "Update"
+                : "Save"
+            }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</ng-template>

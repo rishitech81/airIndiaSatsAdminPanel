@@ -40,7 +40,7 @@
   <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
 </ng-template>
 <ng-template #addFormTemplate>
-  <div class="grid grid-cols-3 gap-4">
+  <div class="grid grid-cols-3 gap-4 p-2">
     <button
       *ngIf="!dialogData"
       (click)="addItem()"
@@ -48,57 +48,84 @@
     >
       <mat-icon class="me-1">add</mat-icon>Add New
     </button>
-<ng-container *ngIf="dialogData?.previous_data?.length"></ng-container>
-    <ng-container *ngFor="let item of dialogData?.previous_data">
-      <div
-        class="relative p-4 border rounded flex justify-center"
-        [matTooltip]="item?.hero_sec_main_heading"
-      >
-      <div class="previous-image">Previous Image</div>
-        <img
-          *ngIf="item.file_type === 'image'"
-          class="block h-40"
-          [src]="item.hero_sec_image_video"
-          alt="Hero Image"
-        />
-        <video
-          class="block h-40"
-          *ngIf="item.file_type === 'video'"
-          [src]="item.hero_sec_image_video"
-          controls
+    <ng-container *ngIf="dialogData?.previous_data?.length">
+      <ng-container *ngFor="let item of dialogData?.previous_data">
+        <div
+          class="relative p-4 border rounded flex-col flex justify-center"
+          [matTooltip]="item?.hero_sec_main_heading"
         >
-          Your browser does not support the video tag.
-        </video>
-      </div>
+          <mat-error class="line-through">
+            {{ item?.hero_sec_main_heading }}
+          </mat-error>
+          <mat-error class="line-through">
+            {{ item?.hero_sec_sub_heading }}
+          </mat-error>
+          <div class="relative">
+            <div class="previous-image">
+              Previous {{ item.file_type | titlecase }}
+            </div>
+            <img
+              *ngIf="item.file_type === 'image'"
+              class="block h-40"
+              [src]="Global.BACKEND_URL + item.hero_sec_image_video"
+              [alt]="item.hero_sec_image_video"
+              [attr.data-src]="Global.BACKEND_URL + item.hero_sec_image_video"
+            />
+            <video
+              class="block h-40"
+              *ngIf="item.file_type === 'video'"
+              [src]="Global.BACKEND_URL + item.hero_sec_image_video"
+              [attr.data-src]="Global.BACKEND_URL + item.hero_sec_image_video"
+              [attr.poster]="Global.BACKEND_URL + item.hero_sec_image_video"
+              [attr.controls]="item.file_type === 'video'"
+              [attr.autoplay]="item.file_type === 'video'"
+            >
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        </div>
+      </ng-container>
     </ng-container>
-    
     <ng-container *ngFor="let item of heroSectionData">
       <div
-        class="relative p-4 border rounded flex justify-center"
+        class="relative p-4 border rounded flex-col flex justify-center"
         [matTooltip]="item?.hero_sec_main_heading"
       >
-        <span class="absolute top-0 right-0">
-          <app-menu
-            (initModal)="addItem($event)"
-            [modalItem]="dialogData ? false : item"
-            [delete]="dialogData ? false : item"
-            (deleteItem)="deleteItem($event)"
-          ></app-menu>
-        </span>
-        <img
-          *ngIf="item.file_type === 'image'"
-          class="block h-40"
-          [src]="item.hero_sec_image_video"
-          alt="Hero Image"
-        />
-        <video
-          class="block h-40"
-          *ngIf="item.file_type === 'video'"
-          [src]="item.hero_sec_image_video"
-          controls
+        <ng-container *ngIf="dialogData">
+          <p>
+            {{ item?.hero_sec_main_heading }}
+          </p>
+          <p>
+            {{ item?.hero_sec_sub_heading }}
+          </p>
+        </ng-container>
+        <div
+          class="relative border rounded flex justify-center"
+          [matTooltip]="item?.hero_sec_main_heading"
         >
-          Your browser does not support the video tag.
-        </video>
+          <span class="absolute top-0 right-0">
+            <app-menu
+              (initModal)="addItem($event)"
+              [modalItem]="dialogData ? false : item"
+              [delete]="dialogData ? false : item"
+              (deleteItem)="deleteItem($event)"
+            ></app-menu>
+          </span>
+          <img
+            *ngIf="item.file_type === 'image'"
+            class="block h-40"
+            [src]="Global.BACKEND_URL + item.hero_sec_image_video"
+            alt="Hero Image"
+          />
+          <video
+            class="block h-40"
+            *ngIf="item.file_type === 'video'"
+            [src]="Global.BACKEND_URL + item.hero_sec_image_video"
+            controls
+          >
+            Your browser does not support the video tag.
+          </video>
+        </div>
       </div>
     </ng-container>
   </div>

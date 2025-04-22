@@ -102,7 +102,12 @@ export class HomeMoreSatsInfoComponent {
   }
 
   ngOnInit(): void {
-    this.getMoreSatsListData();
+    if (this.dialogData) {
+      this.patchValue(this.dialogData);
+      this.formGroup.disable();
+    } else {
+      this.getMoreSatsListData();
+    }
   }
 
   getMoreSatsListData(data?: any) {
@@ -110,19 +115,7 @@ export class HomeMoreSatsInfoComponent {
     this.files.clear();
     this.master.getMoreSatsList(params).subscribe(
       (res: any) => {
-        this.satsList = res;
-        let id: any = res?.images.map((item: any) => item.id);
-
-        this.formGroup.patchValue({
-          title: res.title,
-          description: res.description,
-          detail_link: res.detail_link,
-          setting_id: res?.setting_id,
-          id: id,
-        });
-        if (res.images.length) {
-          this.filePatch(res?.images);
-        }
+        this.patchValue(res);
       },
       (err) => {
         this.toastr.error(err.error.msg, '', { timeOut: 1000 });
@@ -139,6 +132,22 @@ export class HomeMoreSatsInfoComponent {
         })
       );
     });
+  }
+  patchValue(res: any) {
+    this.files.clear();
+    this.satsList = res;
+    let id: any = res?.images.map((item: any) => item.id);
+
+    this.formGroup.patchValue({
+      title: res.title,
+      description: res.description,
+      detail_link: res.detail_link,
+      setting_id: res?.setting_id,
+      id: id,
+    });
+    if (res.images.length) {
+      this.filePatch(res?.images);
+    }
   }
   onSubmit() {
     this.formGroup.markAllAsTouched();

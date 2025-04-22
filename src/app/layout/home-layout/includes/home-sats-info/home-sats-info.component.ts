@@ -87,7 +87,13 @@ export class HomeSatsInfoComponent {
   }
 
   ngOnInit(): void {
+   if (this.dialogData) {
+    this.patchvalue(this.dialogData);
+    this.formGroup.disable();
+   }
+   else{
     this.getSatsList();
+   }
   }
 
   getSatsList(data?: any) {
@@ -97,22 +103,7 @@ export class HomeSatsInfoComponent {
       .pipe()
       .subscribe(
         (res: any) => {
-          this.formGroup.patchValue({
-            heading_text_1: res.heading_text_1,
-            heading_text_2: res.heading_text_2,
-            description: res.description,
-            gse_fleet_label_name: res.list.gse_fleet.label_name,
-            gse_fleet_label_val: res.list.gse_fleet.label_count,
-            tons_of_cargo_label_name: res.list.tons_of_cargo.label_name,
-            tons_of_cargo_label_val: res.list.tons_of_cargo.label_count,
-            employees_label_name: res.list.employees.label_name,
-            employees_label_val: res.list.employees.label_count,
-            id: res?.setting_id,
-          });
-          // this.imagePreview = res?.homeSec3_image
-          if (this.dialogData) {
-            this.formGroup.disable();
-          }
+          this.patchvalue(res)
         },
         (err) => {
           // this.loading = LoadingState.Ready;
@@ -134,6 +125,7 @@ export class HomeSatsInfoComponent {
           this.toastr.success(response?.message, '', {
             timeOut: 1000, // Display for 1 seconds
           });
+          this.getSatsList();
         },
         error: (error) => {
           this.formGroup.enable();
@@ -143,6 +135,20 @@ export class HomeSatsInfoComponent {
         },
       });
     }
+  }
+  patchvalue(res:any){
+    this.formGroup.patchValue({
+      heading_text_1: res.heading_text_1,
+      heading_text_2: res.heading_text_2,
+      description: res.description,
+      gse_fleet_label_name: res.list.gse_fleet.label_name,
+      gse_fleet_label_val: res.list.gse_fleet.label_count,
+      tons_of_cargo_label_name: res.list.tons_of_cargo.label_name,
+      tons_of_cargo_label_val: res.list.tons_of_cargo.label_count,
+      employees_label_name: res.list.employees.label_name,
+      employees_label_val: res.list.employees.label_count,
+      id: res?.setting_id,
+    });
   }
   approveContent(content_status: string) {
     this.dialog

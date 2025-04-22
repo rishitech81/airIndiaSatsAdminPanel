@@ -1,144 +1,281 @@
 <ng-container *ngIf="dialogData; else routerOutlet">
-    <h2 mat-dialog-title class="bg-white">
-      {{
-        dialogData?.request_details?.action_type
-          ? (dialogData?.request_details?.action_type | titlecase) + " Details"
-          : ""
-      }}
-      <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
-        <mat-icon class="text-red-700">close</mat-icon>
-      </button>
-    </h2>
-    <mat-dialog-content class="bg-white">
-      <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
-    </mat-dialog-content>
-    <mat-dialog-actions class="bg-white" align="end">
-      <div
-        class="flex w-full"
-        *ngIf="
-          dialogData?.request_details?.status === 'pending' &&
-          !dialogData?.isViewOnly
-        "
+  <h2 mat-dialog-title class="bg-white">
+    {{
+      dialogData?.request_details?.action_type
+        ? (dialogData?.request_details?.action_type | titlecase) + " Details"
+        : ""
+    }}
+    <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
+      <mat-icon class="text-red-700">close</mat-icon>
+    </button>
+  </h2>
+  <mat-dialog-content class="bg-white">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </mat-dialog-content>
+  <mat-dialog-actions class="bg-white" align="end">
+    <div
+      class="flex w-full"
+      *ngIf="
+        dialogData?.request_details?.status === 'pending' &&
+        !dialogData?.isViewOnly
+      "
+    >
+      <button
+        (click)="approveContent('approved')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
       >
-        <button
-          (click)="approveContent('approved')"
-          class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+        APPROVE
+      </button>
+      <button
+        (click)="approveContent('rejected')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+      >
+        REJECT
+      </button>
+    </div>
+  </mat-dialog-actions>
+</ng-container>
+
+<ng-template #routerOutlet>
+  <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+</ng-template>
+<ng-template #addFormTemplate>
+  <form [formGroup]="formGroup">
+    <div class="w-[100%] bg-white p-3 rounded space-y-6">
+      <div class="">
+        <mat-error
+          class="line-through text-red-500"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.title &&
+            dialogData?.previous_data?.title != formGroup.value.title
+          "
         >
-          APPROVE
-        </button>
-        <button
-          (click)="approveContent('rejected')"
-          class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+          {{ dialogData?.previous_data?.title }}
+        </mat-error>
+        <input
+          type="text"
+          formControlName="title"
+          [placeholder]="'Heading*'"
+          class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+        />
+        <div
+          *ngIf="isSubmitted && title?.errors?.['required']"
+          class="text-red-500"
         >
-          REJECT
+          <b> Heading is required* </b>
+        </div>
+        <div
+          *ngIf="isSubmitted && title?.errors?.['maxlength']"
+          class="text-red-500"
+        >
+          <b>Maximum {{ maxLength1 }} characters allowed.</b>
+        </div>
+      </div>
+      <div class="">
+        <mat-error
+          class="line-through text-red-500"
+          *ngIf="
+            dialogData?.previous_data &&
+            dialogData?.previous_data?.description &&
+            dialogData?.previous_data?.description !=
+              formGroup.value.description
+          "
+        >
+          {{ dialogData?.previous_data?.description }}
+        </mat-error>
+        <textarea
+          formControlName="description"
+          [placeholder]="'Description*'"
+          class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+        >
+        </textarea>
+        <div
+          *ngIf="isSubmitted && description?.errors?.['required']"
+          class="text-red-500"
+        >
+          <b> Description is required* </b>
+        </div>
+        <div
+          *ngIf="isSubmitted && description?.errors?.['maxlength']"
+          class="text-red-500"
+        >
+          <b>Maximum {{ maxLength2 }} characters allowed.</b>
+        </div>
+      </div>
+    </div>
+    <div class="flex p-3 gap-3">
+      <div
+        class="w-full border bg-white p-5 h-full rounded flex items-center justify-center"
+      >
+        <div class="flex flex-col items-center justify-center relative">
+          <div
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.file_path &&
+              Global.BACKEND_URL + dialogData?.previous_data?.file_path !=
+                imagePreview
+            "
+          >
+            <div class="previous-image text-sm font-medium text-gray-700">
+              Previous Image
+            </div>
+            <div>
+              <img
+                class="blur-sm grayscale opacity-50 object-cover w-full h-60"
+                [src]="
+                  Global.BACKEND_URL + dialogData?.previous_data?.file_path
+                "
+                alt="OLD File"
+              />
+            </div>
+          </div>
+          <span class="absolute top-0 right-0" *ngIf="imagePreview">
+            <app-menu
+              [delete]="!dialogData"
+              (deleteItem)="deleteItem1($event)"
+            ></app-menu>
+          </span>
+          <ng-container *ngIf="!imagePreview">
+            <label
+              class="flex flex-col items-center justify-center cursor-pointer"
+            >
+              <img
+                src="assets/placeholder-image-outline.png"
+                alt="Upload Image"
+              />
+              <div
+                *ngIf="!isSubmitted || !hasError"
+                class="text-center text-red-600 font-normal italic"
+              >
+                <div class="text-red-500">
+                  Upload files in .png, .jpg, .jpeg formats only. Recommended
+                  file size: 598 pixels in width and 89 pixels in height.
+                </div>
+              </div>
+
+              <div
+                *ngIf="isSubmitted || hasError"
+                class="text-center text-red-600 font-normal italic"
+              >
+                <div *ngIf="hasError">
+                  <b>{{ errorMessage1 }}</b>
+                </div>
+              </div>
+              <input
+                hidden
+                type="file"
+                class="d-none"
+                (change)="onFileSelected($event)"
+                accept="image/*"
+              />
+            </label>
+          </ng-container>
+          <div *ngIf="imagePreview" class="mt-3">
+            <img
+              [src]="imagePreview"
+              alt="Image Preview"
+              class="preview-image"
+            />
+          </div>
+        </div>
+      </div>
+      <div
+        class="w-full border bg-white p-5 h-full rounded flex items-center justify-center"
+      >
+        <div class="flex flex-col items-center justify-center relative">
+          <div
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.certifcates?.length &&
+              Global.BACKEND_URL +
+                dialogData?.previous_data?.certifcates[0]?.file_path !=
+                imagePreview2
+            "
+          >
+            <div class="previous-image text-sm font-medium text-gray-700">
+              Previous Image
+            </div>
+            <div>
+              <img
+                class="blur-sm grayscale opacity-50 object-cover w-full h-60"
+                [src]="
+                  Global.BACKEND_URL +
+                  dialogData?.previous_data?.certifcates[0]?.file_path
+                "
+                alt="OLD File"
+              />
+            </div>
+          </div>
+          <span class="absolute top-0 right-0" *ngIf="imagePreview2">
+            <app-menu
+              [delete]="!dialogData"
+              (deleteItem)="deleteItem2($event)"
+            ></app-menu>
+          </span>
+          <ng-container *ngIf="!imagePreview2">
+            <label
+              class="flex flex-col items-center justify-center cursor-pointer"
+            >
+              <img
+                src="assets/placeholder-image-outline.png"
+                alt="Upload Image"
+              />
+
+              <div class="text-center text-red-600 font-normal italic">
+                <div>
+                  Upload files in .png, .jpg, .jpeg formats only. Recommended
+                  file size: 534 pixels in width and 602 pixels in height.
+                </div>
+              </div>
+
+              <div
+                *ngIf="hasError"
+                class="text-center text-red-600 font-normal italic"
+              >
+                <div *ngIf="hasError">
+                  <b>{{ errorMessage1 }}</b>
+                </div>
+              </div>
+              <input
+                *ngIf="!dialogData"
+                hidden
+                type="file"
+                class="d-none"
+                (change)="onFileSelectedCertificate($event)"
+                accept="image/*"
+              />
+            </label>
+          </ng-container>
+          <div *ngIf="imagePreview2" class="mt-3">
+            <img
+              [src]="imagePreview2"
+              alt="Image Preview"
+              class="preview-image"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2" *ngIf="!dialogData">
+      <div>
+        <button
+          class="ai-button"
+          (click)="onSubmit()"
+          [disabled]="formGroup.disabled"
+        >
+          {{
+            formGroup.disabled
+              ? "Please wait..."
+              : formGroup.value.id
+              ? "Update"
+              : "Save"
+          }}
         </button>
       </div>
-    </mat-dialog-actions>
-  </ng-container>
-  
-  <ng-template #routerOutlet>
-    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
-  </ng-template>
-  <ng-template #addFormTemplate>
-    <form [formGroup]="formGroup">
-        <div class="w-[100%] bg-white p-3 rounded space-y-6">
-            <div class="">
-                <input type="text" formControlName="title" [placeholder]="'Heading*'"
-                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                <div *ngIf="isSubmitted && title?.errors?.['required']" class="text-red-500">
-                    <b> Heading is required* </b>
-                </div>
-                <div *ngIf="isSubmitted && title?.errors?.['maxlength']" class="text-red-500">
-                    <b>Maximum {{ maxLength1 }} characters allowed.</b>
-                </div>
-                <!-- <div class="text-gray-500">
-                    <div>Text limit: {{ maxLength1 }} characters. Please enter your text within
-                        this limit.</div>
-                    {{ title?.value.length }} - {{ maxLength1 }} characters
-                </div> -->
-            </div>
-            <div class="">
-                <textarea formControlName="description" [placeholder]="'Description*'"
-                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6">
-                </textarea>
-                <div *ngIf="isSubmitted && description?.errors?.['required']" class="text-red-500">
-                    <b> Description is required* </b>
-                </div>
-                <div *ngIf="isSubmitted && description?.errors?.['maxlength']" class="text-red-500">
-                    <b>Maximum {{ maxLength2 }} characters allowed.</b>
-                </div>
-                <!-- <div class="text-gray-500">
-                    <div>Text limit: {{ maxLength2 }} characters. Please enter your text within
-                        this limit.</div>
-                    {{ description?.value.length }} - {{ maxLength2 }} characters
-                </div> -->
-            </div>
-
-        </div>
-        <div class="flex p-3 gap-3">
-            <div class="w-full border bg-white p-5 h-full rounded flex items-center justify-center">
-                <div class="flex flex-col items-center justify-center relative">
-                    <span class="absolute top-0 right-0" *ngIf="imagePreview">
-                        <app-menu [delete]="'gg'" (deleteItem)="deleteItem1($event)"></app-menu>
-                    </span>
-                    <ng-container *ngIf="!imagePreview">
-                        <label class="flex flex-col items-center justify-center cursor-pointer">
-                            <img src="assets/placeholder-image-outline.png" alt="Upload Image" />
-                            <div *ngIf="!isSubmitted || !hasError " class="text-center text-red-600 font-normal italic">
-                                <div class="text-red-500">Upload files in .png, .jpg, .jpeg formats only. Recommended file size: 598 pixels in width and 89 pixels in height.</div>
-                            </div>
-
-                            <div *ngIf="isSubmitted || hasError" class="text-center text-red-600 font-normal italic">
-                                <div *ngIf="hasError"><b>{{errorMessage1}}</b></div>
-
-                            </div>
-                            <input hidden type="file" class="d-none" (change)="onFileSelected($event)"
-                                accept="image/*" />
-                        </label>
-                    </ng-container>
-                    <div *ngIf="imagePreview" class="mt-3">
-                        <img [src]="imagePreview" alt="Image Preview" class="preview-image" />
-                    </div>
-                </div>
-            </div>
-            <div class="w-full border bg-white p-5 h-full rounded flex items-center justify-center">
-                <div class="flex flex-col items-center justify-center relative">
-                    <span class="absolute top-0 right-0" *ngIf="imagePreview2">
-                        <app-menu [delete]="'gg'" (deleteItem)="deleteItem2($event)"></app-menu>
-                    </span>
-                    <ng-container *ngIf="!imagePreview2">
-                        <label class="flex flex-col items-center justify-center cursor-pointer">
-                            <img src="assets/placeholder-image-outline.png" alt="Upload Image" />
-
-                            <div class="text-center text-red-600 font-normal italic">
-                                <div>Upload files in .png, .jpg, .jpeg formats only. Recommended file size: 534 pixels in width and 602 pixels in height.</div>
-                            </div>
-
-                            <div *ngIf=" hasError" class="text-center text-red-600 font-normal italic">
-                                <div *ngIf="hasError"><b>{{errorMessage1}}</b></div>
-
-                            </div>
-                            <input hidden type="file" class="d-none" (change)="onFileSelectedCertificate($event)"
-                                accept="image/*" />
-                        </label>
-                    </ng-container>
-                    <div *ngIf="imagePreview2" class="mt-3">
-                        <img [src]="imagePreview2" alt="Image Preview" class="preview-image" />
-                    </div>
-                </div>
-            </div>
-
-
-        </div>
-        <div class="flex justify-end gap-2">
-            <div>
-                <button class="ai-button" (click)="onSubmit()" [disabled]="formGroup.disabled">
-                    {{formGroup.disabled ? "Please wait..." : (formGroup.value.id ? "Update" : "Save") }}
-                </button>
-            </div>
-            <!-- <div>
+      <!-- <div>
                 <button class="ai-button">Cancel</button>
             </div> -->
-        </div>
-    </form>
-  </ng-template>
+    </div>
+  </form>
+</ng-template>

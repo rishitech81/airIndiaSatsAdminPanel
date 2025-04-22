@@ -162,13 +162,14 @@ export class HomeSection2LandingInfoCardComponent {
           this.toastr.success(response?.message, '', {
             timeOut: 1000, // Display for 1 seconds
           });
+          this.homeSec2Form.enable(); // Re-enable the form after the request completes
+          this.getAboutAnctplData();
         },
         error: (error) => {
           this.homeSec2Form.enable();
-        },
-        complete: () => {
-          this.homeSec2Form.enable(); // Re-enable the form after the request completes
-        },
+          this.getAboutAnctplData();
+        }
+        
       });
     }
   }

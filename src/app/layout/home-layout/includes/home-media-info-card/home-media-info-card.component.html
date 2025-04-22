@@ -98,7 +98,18 @@
         ></textarea>
       </div>
       <div class="mb-3"></div>
-
+      <ng-container *ngIf="dialogData">
+        <ng-container *ngIf="dialogData.previous_data?.award_list?.length">
+          <ng-select class="mb-3 line-through text-red-600"
+            [items]="awardList"
+            bindLabel="award_title"
+            bindValue="id"
+            formControlName="previous_awards"
+            [multiple]="true"
+          >
+          </ng-select>
+        </ng-container>
+      </ng-container>
       <div class="">
         <ng-select
           bindLabel="award_title"

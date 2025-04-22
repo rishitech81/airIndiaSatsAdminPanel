@@ -1,76 +1,98 @@
 <ng-container *ngIf="dialogData; else routerOutlet">
-    <h2 mat-dialog-title class="bg-white">
-      {{
-        dialogData?.request_details?.action_type
-          ? (dialogData?.request_details?.action_type | titlecase) + " Details"
-          : ""
-      }}
-      <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
-        <mat-icon class="text-red-700">close</mat-icon>
-      </button>
-    </h2>
-    <mat-dialog-content class="bg-white">
-      <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
-    </mat-dialog-content>
-    <mat-dialog-actions class="bg-white" align="end">
-      <div
-        class="flex w-full"
-        *ngIf="
-          dialogData?.request_details?.status === 'pending' &&
-          !dialogData?.isViewOnly
-        "
-      >
-        <button
-          (click)="approveContent('approved')"
-          class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
-        >
-          APPROVE
-        </button>
-        <button
-          (click)="approveContent('rejected')"
-          class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
-        >
-          REJECT
-        </button>
-      </div>
-    </mat-dialog-actions>
-  </ng-container>
-  
-  <ng-template #routerOutlet>
+  <h2 mat-dialog-title class="bg-white">
+    {{
+      dialogData?.request_details?.action_type
+        ? (dialogData?.request_details?.action_type | titlecase) + " Details"
+        : ""
+    }}
+    <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
+      <mat-icon class="text-red-700">close</mat-icon>
+    </button>
+  </h2>
+  <mat-dialog-content class="bg-white">
     <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
-  </ng-template>
-  <ng-template #addFormTemplate>
-    <form [formGroup]="formGroup">
-        <div class="flex justify-end gap-3">
-            <div class="w-[100%] bg-white p-3 rounded space-y-6">
-                <div class="">
-                   
-                    <ng-select bindLabel="name"  bindValue="id"
-                        placeholder="Select Services (up to 6)" 
-                        [items]="servicesList"  >
-                    </ng-select>
-                    <ng-select bindLabel="name" formControlName="services" bindValue="id"
-                        placeholder="Select Services (up to 6)" (change)="onServicesChange($event)"
-                        [items]="servicesList" [multiple]="true" >
-                    </ng-select>
-                    
-                    <div *ngIf="errmsg" class="text-red-500 mt-2">
-                        {{ errmsg }}
-                    </div>
-                </div>
+  </mat-dialog-content>
+  <mat-dialog-actions class="bg-white" align="end">
+    <div
+      class="flex w-full"
+      *ngIf="
+        dialogData?.request_details?.status === 'pending' &&
+        !dialogData?.isViewOnly
+      "
+    >
+      <button
+        (click)="approveContent('approved')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+      >
+        APPROVE
+      </button>
+      <button
+        (click)="approveContent('rejected')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+      >
+        REJECT
+      </button>
+    </div>
+  </mat-dialog-actions>
+</ng-container>
 
-                <div class="flex justify-end gap-2 mt-3" *ngIf="!dialogData">
-                    <div>
-                        <button class="ai-button" (click)="onSubmit()" [disabled]="formGroup.disabled">
-                            {{formGroup.disabled ? "Please wait..." : (formGroup.value.id ? "Update" : "Save") }}
-                        </button>
-                    </div>
-                    <!-- <div>
+<ng-template #routerOutlet>
+  <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+</ng-template>
+<ng-template #addFormTemplate>
+  <form [formGroup]="formGroup">
+    <div class="flex justify-end gap-3">
+      <div class="w-[100%] bg-white p-3 rounded space-y-6">
+        <div class="">
+          <ng-container *ngIf="dialogData">
+            <ng-container *ngIf="dialogData.previous_data?.results?.length">
+              <ng-select class="mb-3 line-through text-red-600"
+                [items]="servicesList"
+                bindLabel="name"
+                bindValue="id"
+                formControlName="previous_services"
+                [multiple]="true"
+              >
+              </ng-select>
+            </ng-container>
+          </ng-container>
+          <ng-select
+            bindLabel="name"
+            formControlName="services"
+            bindValue="id"
+            placeholder="Select Services (up to 6)"
+            (change)="onServicesChange($event)"
+            [items]="servicesList"
+            [multiple]="true"
+          >
+          </ng-select>
+
+          <div *ngIf="errmsg" class="text-red-500 mt-2">
+            {{ errmsg }}
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 mt-3" *ngIf="!dialogData">
+          <div>
+            <button
+              class="ai-button"
+              (click)="onSubmit()"
+              [disabled]="formGroup.disabled"
+            >
+              {{
+                formGroup.disabled
+                  ? "Please wait..."
+                  : formGroup.value.id
+                  ? "Update"
+                  : "Save"
+              }}
+            </button>
+          </div>
+          <!-- <div>
                         <button class="ai-button"> Cancel</button>
                     </div> -->
-                </div>
-            </div>
         </div>
-    </form>
-
-    </ng-template>
+      </div>
+    </div>
+  </form>
+</ng-template>

@@ -10,7 +10,12 @@ import {
 } from '@angular/forms';
 import { Validators } from 'ngx-editor';
 import { CommonModule, NgIf } from '@angular/common';
-import { MatDialogModule, MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import {
+  MatDialogModule,
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ApproveContentComponent } from '../../modules/content-approvals/approve-content/approve-content.component';
@@ -27,7 +32,7 @@ import { MatIconModule } from '@angular/material/icon';
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
-    MatIconModule
+    MatIconModule,
   ],
   templateUrl: './home-testimonials-info.component.html',
   styleUrl: './home-testimonials-info.component.scss',
@@ -48,9 +53,9 @@ export class HomeTestimonialsInfoComponent {
     private toastr: ToastrService,
     private master: MasterService,
     private fb: FormBuilder,
-        @Optional() @Inject(MAT_DIALOG_DATA) public dialogData: any,
-        private dialog: MatDialog,
-        @Optional() private dialogRef: MatDialogRef<HomeTestimonialsInfoComponent>
+    @Optional() @Inject(MAT_DIALOG_DATA) public dialogData: any,
+    private dialog: MatDialog,
+    @Optional() private dialogRef: MatDialogRef<HomeTestimonialsInfoComponent>
   ) {
     this.formGroup = this.fb.group({
       id: [null],
@@ -60,7 +65,9 @@ export class HomeTestimonialsInfoComponent {
         [Validators.required, Validators.maxLength(this.maxLength2)],
       ],
       news: [null],
+      previous_news: [null],
       client_tele: [null],
+      previous_client_tele: [null],
     });
   }
 
@@ -72,7 +79,26 @@ export class HomeTestimonialsInfoComponent {
   }
 
   ngOnInit(): void {
-    this.getTestimonialsList();
+    if (this.dialogData) {
+      let previous_news: any = Array.isArray(this.dialogData?.previous_data?.news)
+        ? this.dialogData.previous_data.news.map((item: any) => item.id)
+        : [];
+
+      let previous_client_tele: any = Array.isArray(
+        this.dialogData?.previous_data?.client_tele
+      )
+        ? this.dialogData.previous_data.client_tele.map((item: any) => item.id)
+        : [];
+
+      this.formGroup.patchValue({
+        previous_news: previous_news,
+        previous_client_tele: previous_client_tele,
+      });
+      this.patchValue(this.dialogData);
+      this.formGroup.disable();
+    } else {
+      this.getTestimonialsList();
+    }
     this.getNewsList();
     this.getClientList();
   }
@@ -89,20 +115,6 @@ export class HomeTestimonialsInfoComponent {
       this.confirmationMessage = '';
     }
   }
-
-  // onClientChange(selectedClientItems: any[]) {
-  //   if(selectedClientItems.length >2) {
-  //     selectedClientItems.pop();
-  //     this.formGroup.patchValue({client_tele:selectedClientItems});
-  //     this.msg='You can only select up to 3 items.';
-  //     setTimeout(() => {
-  //       this.msg = '';
-  //     }, 10000); // 10000 milliseconds = 10 seconds
-  //     this.getTestimonialsList();
-  //   } else {
-  //     this.msg = '';
-  //   }
-  // }
 
   onClientChange(selectedClients: any[]) {
     if (selectedClients.length > 4) {
@@ -133,22 +145,7 @@ export class HomeTestimonialsInfoComponent {
       .pipe()
       .subscribe(
         (res: any) => {
-          let nw: any = Array.isArray(res?.news)
-            ? res.news.map((item: any) => item.id)
-            : [];
-
-          let clt: any = Array.isArray(res?.client_tele)
-            ? res.client_tele.map((item: any) => item.id)
-            : [];
-
-          this.testimonialsList = res;
-          this.formGroup.patchValue({
-            title: res.title,
-            description: res.description,
-            news: nw,
-            client_tele: clt,
-            id: res?.setting_id,
-          });
+          this.patchValue(res);
         },
         (err) => {
           this.toastr.error(err.error.msg, '', {
@@ -204,6 +201,9 @@ export class HomeTestimonialsInfoComponent {
       if (!formData?.id) {
         delete formData?.id;
       }
+      delete formData.previous_news;
+      delete formData.previous_client_tele;
+      
       this.master.saveTestimonials(formData).subscribe(
         (res: any) => {
           this.toastr.success(res?.message, '', {
@@ -223,18 +223,36 @@ export class HomeTestimonialsInfoComponent {
       );
     }
   }
-    approveContent(content_status: string) {
-      this.dialog
-        .open(ApproveContentComponent, {
-          data: { content_status, ...this.dialogData?.request_details },
-          width: '500px',
-          disableClose: true,
-        })
-        .afterClosed()
-        .subscribe((res: any) => {
-          if (res) {
-            this.dialogRef.close(res);
-          }
-        });
-    }
+  patchValue(res: any) {
+    let news: any = Array.isArray(res?.news)
+      ? res.news.map((item: any) => item.id)
+      : [];
+
+    let client_tele: any = Array.isArray(res?.client_tele)
+      ? res.client_tele.map((item: any) => item.id)
+      : [];
+
+    this.testimonialsList = res;
+    this.formGroup.patchValue({
+      title: res.title,
+      description: res.description,
+      news: news,
+      client_tele: client_tele,
+      id: res?.setting_id,
+    });
+  }
+  approveContent(content_status: string) {
+    this.dialog
+      .open(ApproveContentComponent, {
+        data: { content_status, ...this.dialogData?.request_details },
+        width: '500px',
+        disableClose: true,
+      })
+      .afterClosed()
+      .subscribe((res: any) => {
+        if (res) {
+          this.dialogRef.close(res);
+        }
+      });
+  }
 }

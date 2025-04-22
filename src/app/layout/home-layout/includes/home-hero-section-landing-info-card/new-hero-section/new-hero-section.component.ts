@@ -23,7 +23,7 @@ import { MenuComponent } from '../../menu/menu.component';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import * as Global from '../../../../../global';
+import * as Global from 'app/global';
 @Component({
   selector: 'app-new-hero-section',
   imports: [
@@ -68,9 +68,14 @@ export class NewHeroSectionComponent {
     @Inject(MAT_DIALOG_DATA) public data: any
   ) {
     if (data?.file_type == 'image') {
-      this.imagePreview = data?.hero_sec_image_video;
+      this.imagePreview = data?.hero_sec_image_video?Global.BACKEND_URL+data?.hero_sec_image_video:null;
+      this.videoPreview = null;
+    } else if (data?.file_type == 'video') {
+      this.videoPreview = data?.hero_sec_image_video?Global.BACKEND_URL+data?.hero_sec_image_video:null;
+      this.imagePreview = null;
     } else {
-      this.videoPreview = data?.hero_sec_image_video;
+      this.videoPreview = null;
+      this.imagePreview = null;
     }
 
     this.homeHeroSecForm = this.fb.group({

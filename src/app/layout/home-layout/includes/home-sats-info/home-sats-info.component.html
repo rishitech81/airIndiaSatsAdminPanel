@@ -140,12 +140,12 @@
             class="line-through"
             *ngIf="
               dialogData?.previous_data &&
-              dialogData?.previous_data?.gse_fleet_label_name &&
-              dialogData?.previous_data?.gse_fleet_label_name !=
+              dialogData?.previous_data?.list?.gse_fleet?.label_name &&
+              dialogData?.previous_data?.list?.gse_fleet?.label_name !=
                 formGroup.value.gse_fleet_label_name
             "
           >
-            <span>{{ dialogData?.previous_data?.gse_fleet_label_name }}</span>
+            <span>{{ dialogData?.previous_data?.list?.gse_fleet?.label_name }}</span>
           </mat-error>
           <mat-form-field>
             <input
@@ -174,12 +174,12 @@
             class="line-through"
             *ngIf="
               dialogData?.previous_data &&
-              dialogData?.previous_data?.gse_fleet_label_val &&
-              dialogData?.previous_data?.gse_fleet_label_val !=
+              dialogData?.previous_data?.list?.gse_fleet?.label_count &&
+              dialogData?.previous_data?.list?.gse_fleet?.label_count !=
                 formGroup.value.gse_fleet_label_val
             "
           >
-            <span>{{ dialogData?.previous_data?.gse_fleet_label_val }}</span>
+            <span>{{ dialogData?.previous_data?.list?.gse_fleet?.label_count }}</span>
           </mat-error>
           <mat-form-field>
             <input
@@ -210,13 +210,13 @@
             class="line-through"
             *ngIf="
               dialogData?.previous_data &&
-              dialogData?.previous_data?.tons_of_cargo_label_name &&
+              dialogData?.previous_data?.list?.tons_of_cargo?.label_name &&
               dialogData?.previous_data?.tons_of_cargo_label_name !=
                 formGroup.value.tons_of_cargo_label_name
             "
           >
             <span>{{
-              dialogData?.previous_data?.tons_of_cargo_label_name
+              dialogData?.previous_data?.list?.tons_of_cargo?.label_name
             }}</span>
           </mat-error>
           <mat-form-field>
@@ -246,13 +246,13 @@
             class="line-through"
             *ngIf="
               dialogData?.previous_data &&
-              dialogData?.previous_data?.tons_of_cargo_label_val &&
-              dialogData?.previous_data?.tons_of_cargo_label_val !=
+              dialogData?.previous_data?.list?.tons_of_cargo?.label_count &&
+              dialogData?.previous_data?.list?.tons_of_cargo?.label_count !=
                 formGroup.value.tons_of_cargo_label_val
             "
           >
             <span>{{
-              dialogData?.previous_data?.tons_of_cargo_label_val
+              dialogData?.previous_data?.list?.tons_of_cargo?.label_count
             }}</span>
           </mat-error>
           <mat-form-field>
@@ -284,12 +284,12 @@
             class="line-through"
             *ngIf="
               dialogData?.previous_data &&
-              dialogData?.previous_data?.employees_label_name &&
-              dialogData?.previous_data?.employees_label_name !=
+              dialogData?.previous_data?.list?.employees?.label_name &&
+              dialogData?.previous_data?.list?.employees?.label_name !=
                 formGroup.value.employees_label_name
             "
           >
-            <span>{{ dialogData?.previous_data?.employees_label_name }}</span>
+            <span>{{ dialogData?.previous_data?.list?.employees?.label_name }}</span>
           </mat-error>
           <mat-form-field>
             <input
@@ -318,12 +318,12 @@
             class="line-through"
             *ngIf="
               dialogData?.previous_data &&
-              dialogData?.previous_data?.employees_label_val &&
-              dialogData?.previous_data?.employees_label_val !=
+              dialogData?.previous_data?.list?.tons_of_cargo?.label_count &&
+              dialogData?.previous_data?.list?.employees?.label_count !=
                 formGroup.value.employees_label_val
             "
           >
-            <span>{{ dialogData?.previous_data?.employees_label_val }}</span>
+            <span>{{ dialogData?.previous_data?.list?.employees?.label_count }}</span>
           </mat-error>
           <mat-form-field>
             <input

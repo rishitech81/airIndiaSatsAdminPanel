@@ -27,7 +27,8 @@ import {
 import { NewHeroSectionComponent } from './new-hero-section/new-hero-section.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ApproveContentComponent } from '../../modules/content-approvals/approve-content/approve-content.component';
-
+import * as Global from 'app/global'
+import { MatFormFieldModule } from '@angular/material/form-field';
 @Component({
   selector: 'app-home-hero-section-landing-info-card',
   imports: [
@@ -44,11 +45,13 @@ import { ApproveContentComponent } from '../../modules/content-approvals/approve
     MatTooltipModule,
     MatDialogModule,
     CommonModule,
+    MatFormFieldModule,
   ],
   templateUrl: './home-hero-section-landing-info-card.component.html',
   styleUrl: './home-hero-section-landing-info-card.component.scss',
 })
 export class HomeHeroSectionLandingInfoCardComponent {
+  Global=Global
   homeHeroSecForm: FormGroup;
 
   heroSectionData: any = [];

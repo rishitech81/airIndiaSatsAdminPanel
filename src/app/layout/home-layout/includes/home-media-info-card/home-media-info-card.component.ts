@@ -57,6 +57,7 @@ export class HomeMediaInfoCardComponent {
       heading_text_2: [null, Validators.required],
       certificate: [null, Validators.required],
       awards: [null],
+      previous_awards: [null],
     });
   }
 
@@ -123,6 +124,7 @@ export class HomeMediaInfoCardComponent {
       if (!formData?.id) {
         delete formData?.id;
       }
+      delete formData?.previous_awards;
       this.master
         .addAwardCertificate(formData)
         .pipe()
@@ -131,6 +133,7 @@ export class HomeMediaInfoCardComponent {
             this.toastr.success(res?.message, '', {
               timeOut: 1000, // Display for 1 seconds
             });
+            this.getAwardCertificateList();
             this.formGroup.enable();
           },
           (err) => {
@@ -145,7 +148,18 @@ export class HomeMediaInfoCardComponent {
     let awd: any = Array.isArray(res?.award_list)
       ? res.award_list.map((item: any) => item.id)
       : [];
-
+    if (this.dialogData) {
+      let previous_awards: any = Array.isArray(
+        this.dialogData.previous_data?.award_list
+      )
+        ? this.dialogData.previous_data.award_list.map(
+            (item: any) => item.id
+          )
+        : [];
+      this.formGroup.patchValue({
+        previous_awards: previous_awards,
+      });
+    }
     this.awardCertificateList = res?.award_list;
     this.formGroup.patchValue({
       heading_text_1: res.heading_text_1,

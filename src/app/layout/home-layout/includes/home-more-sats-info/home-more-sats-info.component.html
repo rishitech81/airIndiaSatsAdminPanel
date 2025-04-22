@@ -44,6 +44,16 @@
     <div class="flex gap-3">
       <div class="w-[100%] bg-white p-3 rounded space-y-6">
         <div class="">
+          <mat-error
+            class="line-through text-red-500"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.title &&
+              dialogData?.previous_data?.title != formGroup.value.title
+            "
+          >
+            {{ dialogData?.previous_data?.title }}
+          </mat-error>
           <input
             type="text"
             formControlName="title"
@@ -52,6 +62,17 @@
           />
         </div>
         <div class="">
+          <mat-error
+            class="line-through text-red-500"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.description &&
+              dialogData?.previous_data?.description !=
+                formGroup.value.description
+            "
+          >
+            {{ dialogData?.previous_data?.description }}
+          </mat-error>
           <textarea
             formControlName="description"
             [placeholder]="'Description'"
@@ -60,6 +81,17 @@
           </textarea>
         </div>
         <div class="">
+          <mat-error
+            class="line-through text-red-500"
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.detail_link &&
+              dialogData?.previous_data?.detail_link !=
+                formGroup.value.detail_link
+            "
+          >
+            {{ dialogData?.previous_data?.detail_link }}
+          </mat-error>
           <input
             type="text"
             formControlName="detail_link"
@@ -69,34 +101,50 @@
         </div>
       </div>
     </div>
-    <div class="grid grid-cols-5 gap-4" formArrayName="files">
-      <button
-        [disabled]="files.value.length >= 4"
-        (click)="moreFiles.click()"
-        class="border rounded flex justify-center items-center"
-      >
-        <mat-icon class="me-1">add</mat-icon>Add New
-      </button>
-      <input type="file" (change)="selectFiles($event)" hidden #moreFiles />
-      <ng-container
-        *ngFor="let item of files.controls; let i = index"
-        [formGroupName]="i"
-      >
-        <div class="relative p-4 border rounded">
-          <span class="absolute top-0 right-0">
-            <!-- <app-menu [modalItem]="'h'" [delete]="'h'"></app-menu> -->
-            <app-menu
-              [delete]="{item:item.value,i:i}"
-              (deleteItem)="deleteItem($event)"
-            ></app-menu>
-          </span>
-          <img class="block" [src]="item.value.preview_path" alt="" />
-        </div>
+    <div class="grid grid-cols-5 gap-4">
+      <ng-container *ngIf="dialogData">
+        <ng-container *ngFor="let item of dialogData.previous_data?.images">
+          <div class="relative p-4 border rounded">
+            <div class="previous-image">Previous Image</div>
+            <img
+              class="block"
+              [src]="Global.BACKEND_URL + item.file_path"
+              alt=""
+            />
+          </div>
+        </ng-container>
+      </ng-container>
+      <ng-container formArrayName="files">
+        <button
+          *ngIf="!dialogData"
+          [disabled]="files.value.length >= 4"
+          (click)="moreFiles.click()"
+          class="border rounded flex justify-center items-center"
+        >
+          <mat-icon class="me-1">add</mat-icon>Add New
+        </button>
+        <input type="file" (change)="selectFiles($event)" hidden #moreFiles />
+        <ng-container
+          *ngFor="let item of files.controls; let i = index"
+          [formGroupName]="i"
+        >
+          <div class="relative p-4 border rounded">
+            <span class="absolute top-0 right-0">
+              <!-- <app-menu [modalItem]="'h'" [delete]="'h'"></app-menu> -->
+              <app-menu
+                [delete]="!dialogData ? { item: item.value, i: i } : null"
+                (deleteItem)="deleteItem($event)"
+              ></app-menu>
+            </span>
+            <img class="block" [src]="item.value.preview_path" alt="" />
+          </div>
+        </ng-container>
       </ng-container>
     </div>
-    <div class="flex justify-end mt-2">
-      <div class="w-full text-sm  text-red-500" ><b>Note:</b> Upload files in .png, .jpg, .jpeg formats only. 
-        Recommended file size: 434 pixels in width and 571 pixels in height.
+    <div class="flex justify-end mt-2" *ngIf="!dialogData">
+      <div class="w-full text-sm text-red-500">
+        <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only. Recommended
+        file size: 434 pixels in width and 571 pixels in height.
       </div>
       <div>
         <button
@@ -118,5 +166,4 @@
             </div> -->
     </div>
   </form>
-
 </ng-template>

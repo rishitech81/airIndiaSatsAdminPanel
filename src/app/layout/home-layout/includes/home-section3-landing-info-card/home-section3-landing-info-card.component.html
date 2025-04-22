@@ -42,10 +42,9 @@
 <ng-template #addFormTemplate>
   <form [formGroup]="homeSec3Form">
     <div class="w-[100%] bg-white p-3 rounded space-y-6">
-      <!-- <div class="w-3/5 bg-white p-3 rounded space-y-6"> -->
       <div class="">
         <mat-error
-          class="line-through"
+          class="line-through text-red-500"
           *ngIf="
             dialogData?.previous_data &&
             dialogData?.previous_data?.sec3_main_heading &&
@@ -73,15 +72,10 @@
         >
           <b>Maximum {{ maxLength1 }} characters allowed.</b>
         </div>
-        <!-- <div class="text-gray-500">
-                    <div>Text limit: {{ maxLength1 }} characters. Please enter your text within this
-                        limit.</div>
-                    {{ sec3_main_heading?.value.length }} - {{ maxLength1 }} characters
-                </div> -->
       </div>
       <div class="">
         <mat-error
-          class="line-through"
+          class="line-through text-red-500"
           *ngIf="
             dialogData?.previous_data &&
             dialogData?.previous_data?.sec3_sub_heading &&
@@ -109,16 +103,11 @@
         >
           <b>Maximum {{ maxLength2 }} characters allowed.</b>
         </div>
-        <!-- <div class="text-gray-500">
-                    <div>Text limit: {{ maxLength2 }} characters. Please enter your text within this
-                        limit.</div>
-                    {{ sec3_sub_heading?.value.length }} - {{ maxLength2 }} characters
-                </div> -->
       </div>
       <div class="bg-white py-2 rounded space-y-2">
         <div class="">
           <mat-error
-            class="line-through"
+            class="line-through text-red-500"
             *ngIf="
               dialogData?.previous_data &&
               dialogData?.previous_data?.sec3_title1 &&
@@ -146,15 +135,10 @@
           >
             <b>Maximum {{ maxLength3 }} characters allowed.</b>
           </div>
-          <!-- <div class="text-gray-500">
-                        <div>Text limit: {{ maxLength3 }} characters. Please enter your text within this
-                            limit.</div>
-                        {{ sec3_title1?.value.length }} - {{ maxLength3 }} characters
-                    </div> -->
         </div>
         <div class="">
           <mat-error
-            class="line-through"
+            class="line-through text-red-500"
             *ngIf="
               dialogData?.previous_data &&
               dialogData?.previous_data?.sec3_des1 &&
@@ -182,15 +166,10 @@
           >
             <b>Maximum {{ maxLength4 }} characters allowed.</b>
           </div>
-          <!-- <div class="text-gray-500">
-                        <div>Text limit: {{ maxLength4 }} characters. Please enter your text within this
-                            limit.</div>
-                        {{ sec3_des1?.value.length }} - {{ maxLength4 }} characters
-                    </div> -->
         </div>
         <div class="">
           <mat-error
-            class="line-through"
+            class="line-through text-red-500"
             *ngIf="
               dialogData?.previous_data &&
               dialogData?.previous_data?.sec3_link1 &&
@@ -213,19 +192,13 @@
           >
             <b>Link or URL is Required</b>
           </div>
-          <!-- <div *ngIf="sec3_link1?.errors?.['maxlength']" class="text-red-500">
-                                Maximum {{ maxLength5 }} characters allowed.
-                            </div>
-                            <div class="text-gray-500">
-                                {{ sec3_link1?.value.length }} / {{ maxLength5 }} characters
-                            </div> -->
         </div>
       </div>
       <div class="mb-3"></div>
       <div class="bg-white py-2 rounded space-y-2">
         <div class="">
           <mat-error
-            class="line-through"
+            class="line-through text-red-500"
             *ngIf="
               dialogData?.previous_data &&
               dialogData?.previous_data?.sec3_title2 &&
@@ -253,15 +226,10 @@
           >
             <b>Maximum {{ maxLength6 }} characters allowed.</b>
           </div>
-          <!-- <div class="text-gray-500">
-                        <div>Text limit: {{ maxLength6 }} characters. Please enter your text within this
-                            limit.</div>
-                        {{ sec3_title2?.value.length }} - {{ maxLength6 }} characters
-                    </div> -->
         </div>
         <div class="">
           <mat-error
-            class="line-through"
+            class="line-through text-red-500"
             *ngIf="
               dialogData?.previous_data &&
               dialogData?.previous_data?.sec3_des2 &&
@@ -289,15 +257,10 @@
           >
             <b> Maximum {{ maxLength7 }} characters allowed. </b>
           </div>
-          <!-- <div class="text-gray-500">
-                        <div>Text limit: {{ maxLength7 }} characters. Please enter your text within this
-                            limit.</div>
-                        {{ sec3_des2?.value.length }} - {{ maxLength7 }} characters
-                    </div> -->
         </div>
         <div class="">
           <mat-error
-            class="line-through"
+            class="line-through text-red-500"
             *ngIf="
               dialogData?.previous_data &&
               dialogData?.previous_data?.sec3_link2 &&
@@ -322,19 +285,13 @@
           >
             <b>Link or URL is required</b>
           </div>
-          <!-- <div *ngIf="sec3_link2?.errors?.['maxlength']" class="text-red-500">
-                                Maximum {{ maxLength8 }} characters allowed.
-                            </div>
-                            <div class="text-gray-500">
-                                {{ sec3_link2?.value.length }} / {{ maxLength8 }} characters
-                            </div> -->
         </div>
       </div>
       <div class="mb-3"></div>
       <div class="bg-white py-2 rounded space-y-2">
         <div class="">
           <mat-error
-            class="line-through"
+            class="line-through text-red-500"
             *ngIf="
               dialogData?.previous_data &&
               dialogData?.previous_data?.sec3_title3 &&
@@ -363,15 +320,10 @@
           >
             <b>Maximum {{ maxLength9 }} characters allowed.</b>
           </div>
-          <!-- <div class="text-gray-500">
-                        <div>Text limit: {{ maxLength9 }} characters. Please enter your text within this
-                            limit.</div>
-                        {{ sec3_title3?.value.length }} - {{ maxLength9 }} characters
-                    </div> -->
         </div>
         <div class="">
           <mat-error
-            class="line-through"
+            class="line-through text-red-500"
             *ngIf="
               dialogData?.previous_data &&
               dialogData?.previous_data?.sec3_des3 &&
@@ -400,15 +352,10 @@
           >
             <b>Maximum {{ maxLength10 }} characters allowed.</b>
           </div>
-          <!-- <div class="text-gray-500">
-                        <div>Text limit: {{ maxLength10 }} characters. Please enter your text within this
-                            limit.</div>
-                        {{ sec3_des3?.value.length }} - {{ maxLength10 }} characters
-                    </div> -->
         </div>
         <div class="">
           <mat-error
-            class="line-through"
+            class="line-through text-red-500"
             *ngIf="
               dialogData?.previous_data &&
               dialogData?.previous_data?.sec3_link3 &&
@@ -432,12 +379,6 @@
           >
             <b>Link or URL is Required</b>
           </div>
-          <!-- <div *ngIf="sec3_link3?.errors?.['maxlength']" class="text-red-500">
-                                Maximum {{ maxLength11 }} characters allowed.
-                            </div>
-                            <div class="text-gray-500">
-                                {{ sec3_link3?.value.length }} / {{ maxLength11 }} characters
-                            </div> -->
         </div>
       </div>
       <div class="mb-3"></div>
@@ -457,11 +398,7 @@
             }}
           </button>
         </div>
-        <!-- <div>
-                    <button class="ai-button" (click)="onReset()"> Cancel</button>
-                </div> -->
       </div>
-      <!-- </div>  -->
     </div>
   </form>
 </ng-template>

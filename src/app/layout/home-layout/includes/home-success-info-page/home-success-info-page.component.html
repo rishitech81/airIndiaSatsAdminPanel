@@ -43,6 +43,19 @@
   <form [formGroup]="formGroup">
     <div class="w-[100%] bg-white p-3 rounded space-y-6">
       <div class="">
+        <ng-container *ngIf="dialogData">
+          <ng-container *ngIf="dialogData.previous_data?.results?.length">
+            <ng-select
+              class="mb-3 line-through text-red-600"
+              [items]="blogList"
+              bindLabel="blog_title"
+              bindValue="id"
+              formControlName="previous_blogs"
+              [multiple]="true"
+            >
+            </ng-select>
+          </ng-container>
+        </ng-container>
         <ng-select
           [class.is-invalid]="!Global.isInputValid(formGroup, 'blogs')"
           bindLabel="blog_title"
@@ -58,9 +71,8 @@
           <b>{{ confirmationMessage }}</b>
         </div>
       </div>
-      <div class="mb-3"></div>
 
-      <div class="flex justify-end gap-2">
+      <div class="flex justify-end gap-2 mt-3" *ngIf="!dialogData">
         <div>
           <button
             class="ai-button"
@@ -82,5 +94,4 @@
       </div>
     </div>
   </form>
-
-  </ng-template>
+</ng-template>

@@ -32,7 +32,7 @@ import { MatIconModule } from '@angular/material/icon';
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
-    MatIconModule
+    MatIconModule,
   ],
   templateUrl: './home-progress-section-info-card.component.html',
   styleUrl: './home-progress-section-info-card.component.scss',
@@ -56,6 +56,7 @@ export class HomeProgressSectionInfoCardComponent {
       id: [null],
       title: [null, Validators.required],
       description: [null, Validators.required],
+      previous_gallery: [null],
       gallery: [null],
     });
   }
@@ -79,8 +80,21 @@ export class HomeProgressSectionInfoCardComponent {
   }
 
   ngOnInit(): void {
-    this.getProgressList();
     this.getGalleryList();
+    if (this.dialogData) {
+      const previous_gallery = this.dialogData?.previous_data?.gallery.map(
+        (item: any) => {
+          return item.id;
+        }
+      );
+      this.formGroup.patchValue({
+        previous_gallery: previous_gallery,
+      })
+      this.patchValue(this.dialogData);
+      this.formGroup.disable();
+    } else {
+      this.getProgressList();
+    }
   }
   getGalleryList(data?: any) {
     let params: URLSearchParams = new URLSearchParams();
@@ -107,19 +121,7 @@ export class HomeProgressSectionInfoCardComponent {
       .pipe()
       .subscribe(
         (res: any) => {
-          // let glry =  res?.gallery.map((item:any)=>{
-          //   return item.id
-          // })
-          let glry: any = Array.isArray(res?.gallery)
-            ? res.gallery.map((item: any) => item.id)
-            : [];
-          this.progressList = res?.progress_list;
-          this.formGroup.patchValue({
-            title: res.title,
-            description: res.description,
-            gallery: glry,
-            id: res?.setting_id,
-          });
+          this.patchValue(res);
         },
         (err) => {
           this.toastr.error(err.error.msg, '', {
@@ -137,6 +139,7 @@ export class HomeProgressSectionInfoCardComponent {
       if (!formData?.id) {
         delete formData?.id;
       }
+      delete formData.previous_gallery;
       this.master
         .addProgress(formData)
         .pipe()
@@ -152,6 +155,19 @@ export class HomeProgressSectionInfoCardComponent {
           }
         );
     }
+  }
+  patchValue(res: any) {
+    
+    let glry: any = Array.isArray(res?.gallery)
+      ? res.gallery.map((item: any) => item.id)
+      : [];
+    this.progressList = res?.progress_list;
+    this.formGroup.patchValue({
+      title: res.title,
+      description: res.description,
+      gallery: glry,
+      id: res?.setting_id,
+    });
   }
   approveContent(content_status: string) {
     this.dialog

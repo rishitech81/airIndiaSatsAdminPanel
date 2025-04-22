@@ -314,7 +314,7 @@ export class ContentApprovalsComponent {
             break;
           case 'home_page':
             switch (res?.type) {
-              case 'Ca':
+              case 'career':
                 this.dialog
                   .open(HomeCareerSectionInfoCardComponent, {
                     data: dialogData,
@@ -356,7 +356,7 @@ export class ContentApprovalsComponent {
                     }
                   });
                 break;
-              case 'more':
+              case 'aboutAirIndiaSatsGallery':
                 this.dialog
                   .open(HomeMoreSatsInfoComponent, {
                     data: dialogData,
@@ -370,7 +370,7 @@ export class ContentApprovalsComponent {
                     }
                   });
                 break;
-              case 'progress':
+              case 'gallery':
                 this.dialog
                   .open(HomeProgressSectionInfoCardComponent, {
                     data: dialogData,
@@ -443,7 +443,7 @@ export class ContentApprovalsComponent {
                     }
                   });
                 break;
-              case 'success':
+              case 'blog':
                 this.dialog
                   .open(HomeSuccessInfoPageComponent, {
                     data: dialogData,
@@ -457,7 +457,7 @@ export class ContentApprovalsComponent {
                     }
                   });
                 break;
-              case 'testimonials':
+              case 'news_event':
                 this.dialog
                   .open(HomeTestimonialsInfoComponent, {
                     data: dialogData,

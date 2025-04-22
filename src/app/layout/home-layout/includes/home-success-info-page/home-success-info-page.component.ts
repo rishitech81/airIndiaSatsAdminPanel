@@ -16,7 +16,12 @@ import { MasterService } from '../../../../core/services/master.service';
 import { ToastrService } from 'ngx-toastr';
 import { CommonModule, NgIf } from '@angular/common';
 import * as Global from '../../../../global';
-import { MatDialogModule, MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import {
+  MatDialogModule,
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ApproveContentComponent } from '../../modules/content-approvals/approve-content/approve-content.component';
@@ -46,19 +51,37 @@ export class HomeSuccessInfoPageComponent {
     private fb: FormBuilder,
     private master: MasterService,
     private toastr: ToastrService,
-        @Optional() @Inject(MAT_DIALOG_DATA) public dialogData: any,
-        private dialog: MatDialog,
-        @Optional() private dialogRef: MatDialogRef<HomeSuccessInfoPageComponent>
+    @Optional() @Inject(MAT_DIALOG_DATA) public dialogData: any,
+    private dialog: MatDialog,
+    @Optional() private dialogRef: MatDialogRef<HomeSuccessInfoPageComponent>
   ) {
     this.formGroup = this.fb.group({
       id: [null],
       blogs: [null],
+      previous_blogs: [null],
     });
   }
 
   ngOnInit(): void {
     this.getBlogList();
-    this.getSuccessStoryList();
+    if (this.dialogData) {
+      let blog = this.dialogData?.changes_data?.results.map((item: any) => {
+        return item.id;
+      });
+      let previous_blogs = this.dialogData?.previous_data?.results.map(
+        (item: any) => {
+          return item.id;
+        }
+      );
+      this.formGroup.patchValue({
+        id: this.dialogData?.changes_data?.setting_id,
+        blogs: blog,
+        previous_blogs: previous_blogs,
+      });
+      this.formGroup.disable();
+    } else {
+      this.getSuccessStoryList();
+    }
   }
   confirmationMessage: string = '';
   onBlogsChange(selectedItems: any[]) {
@@ -115,6 +138,7 @@ export class HomeSuccessInfoPageComponent {
       if (!formData.id) {
         delete formData.id;
       }
+      delete formData.previous_blogs;
       this.master
         .addSuccessStory(formData)
         .pipe()
@@ -129,24 +153,22 @@ export class HomeSuccessInfoPageComponent {
           },
           (err) => {
             this.formGroup.enable();
-
-           
           }
         );
     }
   }
-    approveContent(content_status: string) {
-      this.dialog
-        .open(ApproveContentComponent, {
-          data: { content_status, ...this.dialogData?.request_details },
-          width: '500px',
-          disableClose: true,
-        })
-        .afterClosed()
-        .subscribe((res: any) => {
-          if (res) {
-            this.dialogRef.close(res);
-          }
-        });
-    }
+  approveContent(content_status: string) {
+    this.dialog
+      .open(ApproveContentComponent, {
+        data: { content_status, ...this.dialogData?.request_details },
+        width: '500px',
+        disableClose: true,
+      })
+      .afterClosed()
+      .subscribe((res: any) => {
+        if (res) {
+          this.dialogRef.close(res);
+        }
+      });
+  }
 }

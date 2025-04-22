@@ -94,7 +94,12 @@ export class HomeCareerSectionInfoCardComponent {
   }
 
   ngOnInit(): void {
-    this.getCareerListData();
+    if (this.dialogData) {
+      this.patchValue(this.dialogData.changes_data);
+      this.formGroup.disable();
+    } else {
+      this.getCareerListData();
+    }
   }
 
   onFileSelected(event: Event) {
@@ -161,34 +166,7 @@ export class HomeCareerSectionInfoCardComponent {
       .pipe()
       .subscribe(
         (res: any) => {
-          this.careerList = res;
-          let img: any = res?.file_path;
-
-          let crt: any = Array.isArray(res?.certifcates)
-            ? res?.certifcates?.map((x: any) => x.file_path)
-            : [];
-
-          this.formGroup.patchValue({
-            title: res.title,
-            description: res.description,
-            file: img,
-            file_certificates: crt,
-            id: res?.setting_id,
-          });
-          this.imagePreview = res?.file_path
-            ? Global.BACKEND_URL + res?.file_path
-            : null;
-          this.imagePreview2 =
-            crt[0] != '' && crt[0] != null ? Global.BACKEND_URL + crt[0] : null;
-          // this.imagePreview2 = res?.certifcates?.map((x:any)=>{
-          //   return x.file_path;
-          // })
-          //this.imagePreview2 = res.
-          // for (const certificate of res.certificates) {
-          //   if (certificate?.file_path) {
-          //     this.imagePreview2 =certificate.file_path;
-          //   }
-          // }
+          this.patchValue(res);
         },
         (err) => {
           this.toastr.error(err.error.msg, '', {
@@ -204,15 +182,6 @@ export class HomeCareerSectionInfoCardComponent {
     this.formGroup.markAllAsTouched();
     if (this.formGroup.valid) {
       this.formGroup.disable(); // Disable the form to prevent multiple submissions
-      // const formData = new FormData();
-
-      //   formData.append('id', this.formGroup.value.id);
-      //   formData.append('title', this.formGroup.value.title);
-      //   formData.append('description', this.formGroup.value.description);
-
-      //   formData.append('file',this.formGroup.value.file)
-      //   formData.append('file_certificates',this.formGroup.value.file_certificates)
-
       let formData = this.formGroup.getRawValue();
       if (!formData.id) {
         delete formData.id;
@@ -226,6 +195,7 @@ export class HomeCareerSectionInfoCardComponent {
           //  this.formGroup.enable();
         },
         error: (error) => {
+          this.getCareerListData();
           this.formGroup.enable();
         },
         complete: () => {
@@ -252,6 +222,29 @@ export class HomeCareerSectionInfoCardComponent {
     });
 
     this.onSubmit();
+  }
+  patchValue(res: any) {
+    this.careerList = res;
+    let img: any = res?.file_path;
+
+    let certifcates: any = Array.isArray(res?.certifcates)
+      ? res?.certifcates?.map((x: any) => x.file_path)
+      : [];
+
+    this.formGroup.patchValue({
+      title: res.title,
+      description: res.description,
+      file: img,
+      file_certificates: certifcates,
+      id: res?.setting_id,
+    });
+    this.imagePreview = res?.file_path
+      ? Global.BACKEND_URL + res?.file_path
+      : null;
+    this.imagePreview2 =
+      certifcates[0] != '' && certifcates[0] != null
+        ? Global.BACKEND_URL + certifcates[0]
+        : null;
   }
   approveContent(content_status: string) {
     this.dialog

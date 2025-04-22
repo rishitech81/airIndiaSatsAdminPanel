@@ -171,7 +171,6 @@ export class HomeSection3LandingInfoCardComponent {
     } else {
       this.getMoreAboutAnctplData();
     }
-    this.getMoreAboutAnctplData();
   }
 
   onFileSelected(event: Event) {

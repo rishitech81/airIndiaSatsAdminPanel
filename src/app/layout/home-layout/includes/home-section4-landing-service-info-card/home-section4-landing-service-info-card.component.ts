@@ -60,11 +60,28 @@ export class HomeSection4LandingServiceInfoCardComponent {
     this.formGroup = this.fb.group({
       id: [null],
       services: [null],
+      previous_services: [null],
     });
   }
-
   ngOnInit(): void {
-    this.getPopularServiceList();
+    if (this.dialogData) {
+      const selectedItem = this.dialogData.previous_data?.results.map(
+        (item: any) => {
+          return item.id;
+        }
+      );
+      let services =  this.dialogData.changes_data?.results.map((item: any) => {
+        return item.id;
+      });
+      this.formGroup.patchValue({
+        id: this.dialogData?.setting_id,
+        services: services,
+        previous_services: selectedItem,
+      });
+      this.formGroup.disable();
+    } else {
+      this.getPopularServiceList();
+    }
     this.getServicesList();
   }
 
@@ -124,7 +141,7 @@ export class HomeSection4LandingServiceInfoCardComponent {
             id: res?.setting_id,
             services: services,
           });
-          if(this.dialogData) {
+          if (this.dialogData) {
             this.formGroup.disable();
           }
         },
@@ -143,6 +160,7 @@ export class HomeSection4LandingServiceInfoCardComponent {
       if (!formData.id) {
         delete formData.id;
       }
+      delete formData.previous_services;
       this.master
         .addPopularServices(formData)
         .pipe()
