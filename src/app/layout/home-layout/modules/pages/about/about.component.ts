@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Inject, Optional } from '@angular/core';
 import { InfoCardComponent } from '../../../includes/info-card/info-card.component';
 import { AboutRoadmapInfoCardComponent } from '../../../includes/about-roadmap-info-card/about-roadmap-info-card.component';
 import { TaggedSectionComponent } from '../../../includes/tagged-section/tagged-section.component';
@@ -22,6 +22,13 @@ import * as Global from '../../../../../global';
 import { ToastrService } from 'ngx-toastr';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { Editor, NgxEditorModule } from 'ngx-editor';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
+import { ApproveContentComponent } from '../../content-approvals/approve-content/approve-content.component';
 @Component({
   selector: 'app-about',
   imports: [
@@ -36,6 +43,7 @@ import { Editor, NgxEditorModule } from 'ngx-editor';
     NgFor,
     NgxEditorModule,
     CommonModule,
+    MatDialogModule,
   ],
   templateUrl: './about.component.html',
   styleUrl: './about.component.scss',
@@ -52,10 +60,22 @@ export class AboutComponent {
   newsEvetsForm: FormGroup;
   careerCtaForm: FormGroup;
   editor!: Editor;
+  showForm: any = {
+    banner: true,
+    about_text: true,
+    partner_text: true,
+    main_content: true,
+    news_event: true,
+    career_cta: true,
+  };
+  list: any = {};
   constructor(
     private pageService: PageService,
     private fb: FormBuilder,
-    public toastr: ToastrService
+    public toastr: ToastrService,
+    @Optional() @Inject(MAT_DIALOG_DATA) public dialogData: any,
+    private dialog: MatDialog,
+    @Optional() private dialogRef: MatDialogRef<AboutComponent>
   ) {
     this.editor = new Editor();
     this.bannerForm = this.fb.group({
@@ -77,6 +97,7 @@ export class AboutComponent {
     this.partnerForm = this.fb.group({
       id: [null, Validators.required],
       display_text: [null, Validators.required],
+      previous_parters: [],
       parters: [],
     });
     this.excellenceForm = this.fb.group({
@@ -101,6 +122,7 @@ export class AboutComponent {
     this.newsEvetsForm = this.fb.group({
       id: [null, Validators.required],
       news_event: [null],
+      previous_news_event: [null],
     });
     this.careerCtaForm = this.fb.group({
       id: [null, Validators.required],
@@ -113,7 +135,147 @@ export class AboutComponent {
     });
     this.fetchNewsEventsList();
     this.fetchPartnerList();
-    this.fetchAboutPage();
+    if (this.dialogData) {
+      const parts = this.dialogData.form_type.split('.');
+      if (parts.length > 1) {
+        const form_type = parts[1];
+        this.pageData = this.dialogData.changes_data;
+        switch (form_type) {
+          case 'banner':
+            this.showForm = {};
+            this.showForm.banner = true;
+            this.bannerForm.patchValue({
+              id: this.pageData?.banner?.id ?? null,
+              display_text: this.pageData?.banner?.display_text ?? null,
+              file_preview: this.pageData?.banner?.file_path
+                ? Global.BACKEND_URL + this.pageData?.banner?.file_path
+                : null,
+            });
+            this.bannerForm.disable();
+            break;
+          case 'about_text':
+            this.showForm = {};
+            this.showForm.about_text = true;
+            this.aboutTextForm.patchValue({
+              id: this.pageData?.about_text?.id ?? null,
+              title: this.pageData?.about_text?.title ?? null,
+              heading_txt: this.pageData?.about_text?.heading_txt ?? null,
+              sub_heading_txt:
+                this.pageData?.about_text?.sub_heading_txt ?? null,
+              content: this.pageData?.about_text?.content ?? null,
+              file_preview: this.pageData?.about_text?.file_path
+                ? Global.BACKEND_URL + this.pageData?.about_text?.file_path
+                : null,
+            });
+            this.aboutTextForm.disable();
+            break;
+          case 'partner_text':
+            this.showForm = {};
+            this.showForm.partner_text = true;
+            this.partnerForm.patchValue({
+              id: this.pageData?.partner_text?.id ?? null,
+              display_text: this.pageData?.partner_text?.display_text ?? null,
+              parters: this.pageData?.partner_text?.partner_list ?? [],
+              previous_parters:
+                this.dialogData?.previous_data?.partner_text?.partner_list ??
+                [],
+            });
+            this.partnerForm.disable();
+            break;
+          case 'main_content':
+            this.showForm = {};
+            this.showForm.main_content = true;
+            this.excellenceForm.patchValue({
+              id: this.pageData?.main_content?.id ?? null,
+              heading: this.pageData?.main_content?.heading ?? null,
+              content: this.pageData?.main_content?.content ?? null,
+              description: this.pageData?.main_content?.description ?? null,
+              subject: this.pageData?.main_content?.subject ?? null,
+              file_preview: this.pageData?.main_content?.file_path
+                ? Global.BACKEND_URL + this.pageData?.main_content?.file_path
+                : null,
+              file_1_preview: this.pageData?.main_content?.file_path_1
+                ? Global.BACKEND_URL + this.pageData?.main_content?.file_path_1
+                : null,
+              is_fdel: ['n'],
+              is_fdel_1: ['n'],
+            });
+            this.pageData?.main_content?.list_of_content.forEach(
+              (element: any, index: number) => {
+                switch (index) {
+                  case 0:
+                    this.excellenceForm.patchValue({
+                      list_title: element?.title,
+                      list_description: element?.description,
+                    });
+                    break;
+                  case 1:
+                    this.excellenceForm.patchValue({
+                      list_title_1: element?.title,
+                      list_description_1: element?.description,
+                    });
+                    break;
+                  case 2:
+                    this.excellenceForm.patchValue({
+                      list_title_2: element?.title,
+                      list_description_2: element?.description,
+                    });
+                    break;
+                  default:
+                    break;
+                }
+              }
+            );
+            this.dialogData?.previous_data?.main_content?.list_of_content.forEach(
+              (element: any, index: number) => {
+                this.list[`item${index + 1}`] = element;
+              }
+            );
+            this.excellenceForm.disable();
+            break;
+          case 'news_event':
+            this.showForm = {};
+            this.showForm.news_event = true;
+            this.newsEvetsForm.patchValue({
+              id: this.pageData?.news_event?.id ?? null,
+              news_event: this.pageData?.news_event?.list ?? [],
+              previous_news_event:
+                this.dialogData.previous_data?.news_event?.list ?? [],
+            });
+            this.newsEvetsForm.disable();
+            break;
+          case 'career_cta':
+            this.showForm = {};
+            this.showForm.career_cta = true;
+            this.files_preview.clear();
+            this.pageData?.career_cta?.files?.forEach((file: any) => {
+              let url = Global.BACKEND_URL + file?.file_path;
+              this.files_preview.push(
+                this.fb.group({
+                  file_path: url,
+                  id: file?.image_id,
+                })
+              );
+            });
+            this.careerCtaForm.patchValue({
+              id: this.pageData?.career_cta?.id ?? null,
+              botton_txt: this.pageData?.career_cta?.botton_txt ?? null,
+              content: this.pageData?.career_cta?.content ?? null,
+              detail_link: this.pageData?.career_cta?.detail_link ?? null,
+              heading: this.pageData?.career_cta?.heading ?? null,
+            });
+            this.careerCtaForm.disable();
+            break;
+
+          default:
+            break;
+        }
+      } else {
+        this.toastr.warning('form_type does not contain a dot.');
+      }
+    } else {
+      this.fetchAboutPage();
+    }
   }
   get files(): FormArray {
     return this.careerCtaForm.get('files') as FormArray;
@@ -129,7 +291,7 @@ export class AboutComponent {
           id: this.pageData?.banner?.id ?? null,
           display_text: this.pageData?.banner?.display_text ?? null,
           file_preview: this.pageData?.banner?.file_path
-            ? Global.BACKEND_URL  + this.pageData?.banner?.file_path
+            ? Global.BACKEND_URL + this.pageData?.banner?.file_path
             : null,
           is_fdel: ['n'],
         });
@@ -140,7 +302,7 @@ export class AboutComponent {
           sub_heading_txt: this.pageData?.about_text?.sub_heading_txt ?? null,
           content: this.pageData?.about_text?.content ?? null,
           file_preview: this.pageData?.about_text?.file_path
-            ? Global.BACKEND_URL  + this.pageData?.about_text?.file_path
+            ? Global.BACKEND_URL + this.pageData?.about_text?.file_path
             : null,
         });
         this.partnerForm.patchValue({
@@ -156,10 +318,10 @@ export class AboutComponent {
           description: this.pageData?.main_content?.description ?? null,
           subject: this.pageData?.main_content?.subject ?? null,
           file_preview: this.pageData?.main_content?.file_path
-            ? Global.BACKEND_URL  + this.pageData?.main_content?.file_path
+            ? Global.BACKEND_URL + this.pageData?.main_content?.file_path
             : null,
           file_1_preview: this.pageData?.main_content?.file_path_1
-            ? Global.BACKEND_URL  + this.pageData?.main_content?.file_path_1
+            ? Global.BACKEND_URL + this.pageData?.main_content?.file_path_1
             : null,
           is_fdel: ['n'],
           is_fdel_1: ['n'],
@@ -196,7 +358,7 @@ export class AboutComponent {
         });
         this.files_preview.clear();
         this.pageData?.career_cta?.files?.forEach((file: any) => {
-          let url = Global.BACKEND_URL  + file?.file_path;
+          let url = Global.BACKEND_URL + file?.file_path;
           this.files_preview.push(
             this.fb.group({
               file_path: url,
@@ -227,7 +389,7 @@ export class AboutComponent {
         next: (res: any) => {
           this.fetchAboutPage();
           this.bannerForm.enable();
-          this.toastr.success(`Banner Updated Successfully`);
+          this.toastr.success(res.message);
         },
         error: (err: any) => {
           this.bannerForm.enable();
@@ -263,30 +425,32 @@ export class AboutComponent {
     if (this.partnerForm.valid) {
       this.partnerForm.disable();
       let formData = this.partnerForm.getRawValue();
+      delete formData.previous_parters;
       this.pageService.saveAboutUsPartner(formData).subscribe({
         next: (res: any) => {
           this.fetchAboutPage();
           this.partnerForm.reset();
           this.partnerForm.enable();
-          this.toastr.success(`Updated Successfully`);
+          this.toastr.success(res?.message);
         },
         error: (err: any) => {
           this.partnerForm.enable();
         },
       });
     }
-  } 
+  }
   onNewsEvetsFormSubmit() {
     this.newsEvetsForm.markAllAsTouched();
     if (this.newsEvetsForm.valid) {
       this.newsEvetsForm.disable();
       let formData = this.newsEvetsForm.getRawValue();
+      delete formData.previous_news_event;
       this.pageService.saveAboutUsNewsEvent(formData).subscribe({
         next: (res: any) => {
           this.fetchAboutPage();
           this.newsEvetsForm.reset();
           this.newsEvetsForm.enable();
-          this.toastr.success(`Updated Successfully`);
+          this.toastr.success(res?.message);
         },
         error: (err: any) => {
           this.newsEvetsForm.enable();
@@ -334,7 +498,7 @@ export class AboutComponent {
           this.fetchAboutPage();
           this.excellenceForm.reset();
           this.excellenceForm.enable();
-          this.toastr.success(`Updated Successfully`);
+          this.toastr.success(res.message);
         },
         error: (err: any) => {
           this.excellenceForm.enable();
@@ -368,7 +532,7 @@ export class AboutComponent {
           this.fetchAboutPage();
           this.careerCtaForm.reset();
           this.careerCtaForm.enable();
-          this.toastr.success(`Updated Successfully`);
+          this.toastr.success(res?.message);
         },
         error: (err: any) => {
           this.careerCtaForm.enable();
@@ -387,11 +551,24 @@ export class AboutComponent {
       })
       .subscribe({
         next: (res: any) => {
-         
           this.toastr.success(`Deleted Successfully`);
           this.fetchAboutPage();
         },
         error: (err: any) => {},
+      });
+  }
+  approveContent(content_status: string) {
+    this.dialog
+      .open(ApproveContentComponent, {
+        data: { content_status, ...this.dialogData?.request_details },
+        width: '500px',
+        disableClose: true,
+      })
+      .afterClosed()
+      .subscribe((res: any) => {
+        if (res) {
+          this.dialogRef.close(res);
+        }
       });
   }
 }

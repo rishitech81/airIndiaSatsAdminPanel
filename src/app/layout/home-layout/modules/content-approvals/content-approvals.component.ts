@@ -39,6 +39,7 @@ import { HomeSection3LandingInfoCardComponent } from '../../includes/home-sectio
 import { HomeSection4LandingServiceInfoCardComponent } from '../../includes/home-section4-landing-service-info-card/home-section4-landing-service-info-card.component';
 import { HomeSuccessInfoPageComponent } from '../../includes/home-success-info-page/home-success-info-page.component';
 import { HomeTestimonialsInfoComponent } from '../../includes/home-testimonials-info/home-testimonials-info.component';
+import { AboutComponent } from '../pages/about/about.component';
 @Component({
   selector: 'app-content-approvals',
   imports: [
@@ -96,6 +97,7 @@ export class ContentApprovalsComponent {
           changes_data: res?.changes_data,
           previous_data: res?.previous_data,
           request_details: res?.request_details,
+          form_type:res?.type??null
         };
 
         switch (data.request_for) {
@@ -476,7 +478,21 @@ export class ContentApprovalsComponent {
                 break;
             }
             break;
-
+          case 'page_content':
+              this.dialog
+                .open(AboutComponent, {
+                  data: dialogData,
+                  disableClose: true,
+                  width: '1000px',
+                })
+                .afterClosed()
+                .subscribe((res: any) => {
+                  if (res) {
+                    this.fetchContentApprovalList();
+                  }
+                });
+              break;
+           
           default:
             this.toastr.warning(`Unknown request type: ${data.request_for}`);
             break;
