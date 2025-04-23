@@ -8,7 +8,7 @@
     }}
     of <b class="mx-1">{{ pagination.total_records }}</b> records.
   </div>
-  <div class="pagination" *ngIf="pagination.total_records>10">
+  <div class="pagination" *ngIf="pagination.total_records > 10">
     <button class="first" [disabled]="value === 1" (click)="selectPage(1)">
       <<
     </button>
@@ -19,13 +19,20 @@
     >
       <
     </button>
-    <button
-      *ngFor="let page of visiblePages"
-      [class]="value === page ? 'selected' : ''"
-      (click)="selectPage(page)"
-    >
-      {{ page }}
-    </button>
+    <ng-container *ngIf="showNumbers;else currentPage">
+      <button
+        *ngFor="let page of visiblePages"
+        [class]="value === page ? 'selected' : ''"
+        (click)="selectPage(page)"
+      >
+        {{ page }}
+      </button>
+    </ng-container>
+    <ng-template #currentPage>
+      <button class="selected">
+        {{value}}
+      </button>
+    </ng-template>
     <button
       class="next"
       [disabled]="value === pagination?.total_pages"

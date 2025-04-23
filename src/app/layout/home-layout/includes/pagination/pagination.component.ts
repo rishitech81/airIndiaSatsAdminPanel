@@ -16,6 +16,7 @@ import * as Global from '../../../../global';
   styleUrl: './pagination.component.scss',
 })
 export class PaginationComponent {
+  @Input() showNumbers: any = true;
   @Input() pagination: any = Global.resetPaginationOptions();
   @Output() pageChange = new EventEmitter<number>();
   public value = 1;

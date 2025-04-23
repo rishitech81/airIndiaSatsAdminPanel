@@ -1,283 +1,438 @@
-<div class="w-full bg-white p-3 rounded">
-  <div class="flex justify-between">
-    <div class="px-4 sm:px-0">
-      <h3 class="text-base/7 font-semibold text-gray-900">Site Information</h3>
-      <p class="mt-1 max-w-2xl text-sm/6 text-gray-500">
-        Manage site details of application.
-      </p>
-    </div>
-    <div class="flex items-center">
+<ng-container *ngIf="dialogData; else routerOutlet">
+  <h2 mat-dialog-title class="bg-white">
+    {{
+      dialogData?.request_details?.action_type
+        ? (dialogData?.request_details?.action_type | titlecase) + " Details"
+        : ""
+    }}
+    <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
+      <mat-icon class="text-red-700">close</mat-icon>
+    </button>
+  </h2>
+  <mat-dialog-content class="bg-white">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </mat-dialog-content>
+  <mat-dialog-actions class="bg-white" align="end">
+    <div
+      class="flex w-full"
+      *ngIf="
+        dialogData?.request_details?.status === 'pending' &&
+        !dialogData?.isViewOnly
+      "
+    >
       <button
-        *ngIf="editInfo"
-        (click)="editInfo = false"
-        class="rounded-full btn bg-red-600 mx-2 px-3.5 py-1.5 text-sm font-normal text-white shadow-xs hover:bg-red-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+        (click)="approveContent('approved')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
       >
-        Cancel
+        APPROVE
       </button>
       <button
-        *ngIf="permissions.includes('add') || permissions.includes('edit')"
-        (click)="updateData()"
-        type="button"
-        class="px-2 py-1 outline-1 text-xs font-medium text-center inline-flex items-center border-red-500 text-red-500 border rounded-full"
+        (click)="approveContent('rejected')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
       >
-        <mat-icon class="text-xs font-medium">{{
-          editInfo ? "save" : "edit"
-        }}</mat-icon>
-        {{ editInfo ? "Update" : "Edit" }} Info
+        REJECT
       </button>
     </div>
-  </div>
-  <div class="mt-4 border-t border-gray-100" [formGroup]="formGroup">
-    <div class="flex">
-      <dl class="w-3/4 divide-y divide-gray-100">
-        <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-          <dt class="text-sm/6 font-medium text-gray-900">Site Name</dt>
-          <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
-            <ng-container *ngIf="!editInfo">{{
-              siteDetails?.name
-            }}</ng-container>
-            <ng-container *ngIf="editInfo">
-              <mat-form-field>
-                <input
-                  formControlName="name"
-                  matInput
-                  [class.is-invalid]="!Global.isInputValid(formGroup, 'name')"
-                  placeholder="Type Here"
-                />
-                <mat-error
-                  *ngIf="
-                    !Global.isInputRuleValid(formGroup, 'name', 'required')
-                  "
-                >
-                  This field is required
-                </mat-error>
-              </mat-form-field>
-            </ng-container>
-          </dd>
-        </div>
-        <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-          <dt class="text-sm/6 font-medium text-gray-900">Site Email</dt>
-          <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
-            <ng-container *ngIf="!editInfo">{{
-              siteDetails?.email
-            }}</ng-container>
-            <ng-container *ngIf="editInfo">
-              <mat-form-field>
-                <input
-                  formControlName="email"
-                  matInput
-                  [class.is-invalid]="!Global.isInputValid(formGroup, 'email')"
-                  placeholder="Type Here"
-                />
-                <mat-error
-                  *ngIf="
-                    !Global.isInputRuleValid(formGroup, 'email', 'required')
-                  "
-                >
-                  This field is required
-                </mat-error>
-              </mat-form-field>
-            </ng-container>
-          </dd>
-        </div>
-        <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-          <dt class="text-sm/6 font-medium text-gray-900">Site Mobile</dt>
-          <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
-            <ng-container *ngIf="!editInfo">{{
-              siteDetails?.mobile
-            }}</ng-container>
-            <ng-container *ngIf="editInfo">
-              <mat-form-field>
-                <input
-                  formControlName="mobile"
-                  matInput
-                  [class.is-invalid]="!Global.isInputValid(formGroup, 'mobile')"
-                  placeholder="Type Here"
-                />
-                <mat-error
-                  *ngIf="
-                    !Global.isInputRuleValid(formGroup, 'mobile', 'required')
-                  "
-                >
-                  This field is required
-                </mat-error>
-              </mat-form-field>
-            </ng-container>
-          </dd>
-        </div>
-        <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-          <dt class="text-sm/6 font-medium text-gray-900">Address</dt>
-          <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
-            <ng-container *ngIf="!editInfo">
-              {{ siteDetails?.address ? siteDetails?.address : "NA" }}
-            </ng-container>
-            <ng-container *ngIf="editInfo">
-              <mat-form-field>
-                <textarea
-                  formControlName="address"
-                  matInput
-                  [class.is-invalid]="
-                    !Global.isInputValid(formGroup, 'address')
-                  "
-                  placeholder="Type Here"
-                  matInput
-                ></textarea>
-                <mat-error
-                  *ngIf="
-                    !Global.isInputRuleValid(formGroup, 'address', 'required')
-                  "
-                >
-                  This field is required
-                </mat-error>
-              </mat-form-field>
-            </ng-container>
-          </dd>
-        </div>
+  </mat-dialog-actions>
+</ng-container>
 
-        <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-          <dt class="text-sm/6 font-medium text-gray-900">Embed Link</dt>
-          <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
-            <ng-container *ngIf="!editInfo">
-              {{
-                siteDetails?.gps_coordinates?.embed_link
-                  ? siteDetails?.gps_coordinates?.embed_link
-                  : "NA"
-              }}
-            </ng-container>
-            <ng-container *ngIf="editInfo">
-              <mat-form-field>
-                <textarea
-                  formControlName="embed_link"
-                  matInput
-                  [class.is-invalid]="
-                    !Global.isInputValid(formGroup, 'embed_link')
-                  "
-                  placeholder="Type Here"
-                  matInput
-                ></textarea>
-                <mat-error
-                  *ngIf="
-                    !Global.isInputRuleValid(
-                      formGroup,
-                      'embed_link',
-                      'required'
-                    )
-                  "
-                >
-                  This field is required
-                </mat-error>
-              </mat-form-field>
-            </ng-container>
-          </dd>
-        </div>
-        <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-          <dt class="text-sm/6 font-medium text-gray-900">Latitude</dt>
-          <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
-            <ng-container *ngIf="!editInfo">{{
-              siteDetails?.gps_coordinates?.latitude
-            }}</ng-container>
-            <ng-container *ngIf="editInfo">
-              <mat-form-field>
-                <input
-                  formControlName="latitude"
-                  matInput
-                  [class.is-invalid]="
-                    !Global.isInputValid(formGroup, 'latitude')
-                  "
-                  placeholder="Type Here"
-                />
-                <mat-error
-                  *ngIf="
-                    !Global.isInputRuleValid(formGroup, 'latitude', 'required')
-                  "
-                >
-                  This field is required
-                </mat-error>
-              </mat-form-field>
-            </ng-container>
-          </dd>
-        </div>
-        <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-          <dt class="text-sm/6 font-medium text-gray-900">Longitude</dt>
-          <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
-            <ng-container *ngIf="!editInfo">{{
-              siteDetails?.gps_coordinates?.longitude
-            }}</ng-container>
-            <ng-container *ngIf="editInfo">
-              <mat-form-field>
-                <input
-                  formControlName="longitude"
-                  matInput
-                  [class.is-invalid]="
-                    !Global.isInputValid(formGroup, 'longitude')
-                  "
-                  placeholder="Type Here"
-                />
-                <mat-error
-                  *ngIf="
-                    !Global.isInputRuleValid(formGroup, 'longitude', 'required')
-                  "
-                >
-                  This field is required
-                </mat-error>
-              </mat-form-field>
-            </ng-container>
-          </dd>
-        </div>
-      </dl>
-      <div class="w-1/4 px-2 relative">
-        <span *ngIf="editInfo" class="absolute right-2 top-2">
-          <app-menu
-            [modalItem]="true"
-            (initModal)="chooseFile.click()"
-          ></app-menu>
-        </span>
-        <ng-container
-          *ngIf="siteDetails?.logo && !formGroup.value.preview_path"
+<ng-template #routerOutlet>
+  <div class="career-add-wrapper">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </div>
+</ng-template>
+<ng-template #addFormTemplate>
+  <div class="w-full bg-white p-3 rounded">
+    <div class="flex justify-between" *ngIf="!dialogData">
+      <div class="px-4 sm:px-0">
+        <h3 class="text-base/7 font-semibold text-gray-900">
+          Site Information
+        </h3>
+        <p class="mt-1 max-w-2xl text-sm/6 text-gray-500">
+          Manage site details of application.
+        </p>
+      </div>
+      <div class="flex items-center">
+        <button
+          *ngIf="editInfo"
+          (click)="editInfo = false"
+          class="rounded-full btn bg-red-600 mx-2 px-3.5 py-1.5 text-sm font-normal text-white shadow-xs hover:bg-red-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
         >
+          Cancel
+        </button>
+        <button
+          *ngIf="permissions.includes('add') || permissions.includes('edit')"
+          (click)="updateData()"
+          type="button"
+          class="px-2 py-1 outline-1 text-xs font-medium text-center inline-flex items-center border-red-500 text-red-500 border rounded-full"
+        >
+          <mat-icon class="text-xs font-medium">{{
+            editInfo ? "save" : "edit"
+          }}</mat-icon>
+          {{ editInfo ? "Update" : "Edit" }} Info
+        </button>
+      </div>
+    </div>
+    <div class="mt-4 border-t border-gray-100" [formGroup]="formGroup">
+      <div class="flex">
+        <dl class="w-3/4 divide-y divide-gray-100">
+          <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
+            <dt class="text-sm/6 font-medium text-gray-900">Site Name</dt>
+            <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+              <mat-error
+                class="line-through mr-3 text-red-500"
+                *ngIf="
+                  dialogData?.previous_data &&
+                  dialogData?.previous_data?.name &&
+                  dialogData?.previous_data?.name != formGroup.value.name
+                "
+              >
+                <span>{{ dialogData?.previous_data?.name }}</span>
+              </mat-error>
+              <ng-container *ngIf="!editInfo">{{
+                siteDetails?.name
+              }}</ng-container>
+              <ng-container *ngIf="editInfo">
+                <mat-form-field>
+                  <input
+                    formControlName="name"
+                    matInput
+                    [class.is-invalid]="!Global.isInputValid(formGroup, 'name')"
+                    placeholder="Type Here"
+                  />
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(formGroup, 'name', 'required')
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </ng-container>
+            </dd>
+          </div>
+          <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
+            <dt class="text-sm/6 font-medium text-gray-900">Site Email</dt>
+            <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+              <mat-error
+                class="line-through mr-3 text-red-500"
+                *ngIf="
+                  dialogData?.previous_data &&
+                  dialogData?.previous_data?.email &&
+                  dialogData?.previous_data?.email != formGroup.value.email
+                "
+              >
+                <span>{{ dialogData?.previous_data?.email }}</span>
+              </mat-error>
+              <ng-container *ngIf="!editInfo">{{
+                siteDetails?.email
+              }}</ng-container>
+              <ng-container *ngIf="editInfo">
+                <mat-form-field>
+                  <input
+                    formControlName="email"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(formGroup, 'email')
+                    "
+                    placeholder="Type Here"
+                  />
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(formGroup, 'email', 'required')
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </ng-container>
+            </dd>
+          </div>
+          <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
+            <dt class="text-sm/6 font-medium text-gray-900">Site Mobile</dt>
+            <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+              <mat-error
+                class="line-through mr-3 text-red-500"
+                *ngIf="
+                  dialogData?.previous_data &&
+                  dialogData?.previous_data?.mobile &&
+                  dialogData?.previous_data?.mobile != formGroup.value.mobile
+                "
+              >
+                <span>{{ dialogData?.previous_data?.mobile }}</span>
+              </mat-error>
+              <ng-container *ngIf="!editInfo">{{
+                siteDetails?.mobile
+              }}</ng-container>
+              <ng-container *ngIf="editInfo">
+                <mat-form-field>
+                  <input
+                    formControlName="mobile"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(formGroup, 'mobile')
+                    "
+                    placeholder="Type Here"
+                  />
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(formGroup, 'mobile', 'required')
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </ng-container>
+            </dd>
+          </div>
+          <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
+            <dt class="text-sm/6 font-medium text-gray-900">Address</dt>
+            <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+              <mat-error
+                class="line-through mr-3 text-red-500"
+                *ngIf="
+                  dialogData?.previous_data &&
+                  dialogData?.previous_data?.address &&
+                  dialogData?.previous_data?.address != siteDetails.address
+                "
+              >
+                <span>{{ dialogData?.previous_data?.address }}</span>
+              </mat-error>
+              <ng-container *ngIf="!editInfo">
+                {{ siteDetails?.address ? siteDetails?.address : "NA" }}
+              </ng-container>
+              <ng-container *ngIf="editInfo">
+                <mat-form-field>
+                  <textarea
+                    formControlName="address"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(formGroup, 'address')
+                    "
+                    placeholder="Type Here"
+                    matInput
+                  ></textarea>
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(formGroup, 'address', 'required')
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </ng-container>
+            </dd>
+          </div>
+
+          <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
+            <dt class="text-sm/6 font-medium text-gray-900">Embed Link</dt>
+            <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+              <mat-error
+                class="line-through mr-3 text-red-500"
+                *ngIf="
+                  dialogData?.previous_data &&
+                  dialogData?.previous_data?.gps_coordinates?.embed_link &&
+                  dialogData?.previous_data?.gps_coordinates?.embed_link !=
+                    siteDetails.gps_coordinates?.embed_link
+                "
+              >
+                <span>{{
+                  dialogData?.previous_data?.gps_coordinates?.embed_link
+                }}</span>
+              </mat-error>
+              <ng-container *ngIf="!editInfo">
+                {{
+                  siteDetails?.gps_coordinates?.embed_link
+                    ? siteDetails?.gps_coordinates?.embed_link
+                    : "NA"
+                }}
+              </ng-container>
+              <ng-container *ngIf="editInfo">
+                <mat-form-field>
+                  <textarea
+                    formControlName="embed_link"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(formGroup, 'embed_link')
+                    "
+                    placeholder="Type Here"
+                    matInput
+                  ></textarea>
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(
+                        formGroup,
+                        'embed_link',
+                        'required'
+                      )
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </ng-container>
+            </dd>
+          </div>
+          <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
+            <dt class="text-sm/6 font-medium text-gray-900">Latitude</dt>
+            <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+              <mat-error
+                class="line-through mr-3 text-red-500"
+                *ngIf="
+                  dialogData?.previous_data &&
+                  dialogData?.previous_data?.gps_coordinates?.latitude &&
+                  dialogData?.previous_data?.gps_coordinates?.latitude !=
+                    siteDetails.gps_coordinates?.latitude
+                "
+              >
+                <span>{{
+                  dialogData?.previous_data?.gps_coordinates?.latitude
+                }}</span>
+              </mat-error>
+              <ng-container *ngIf="!editInfo">{{
+                siteDetails?.gps_coordinates?.latitude
+              }}</ng-container>
+              <ng-container *ngIf="editInfo">
+                <mat-form-field>
+                  <input
+                    formControlName="latitude"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(formGroup, 'latitude')
+                    "
+                    placeholder="Type Here"
+                  />
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(
+                        formGroup,
+                        'latitude',
+                        'required'
+                      )
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </ng-container>
+            </dd>
+          </div>
+          <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
+            <dt class="text-sm/6 font-medium text-gray-900">Longitude</dt>
+            <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+              <mat-error
+                class="line-through mr-3 text-red-500"
+                *ngIf="
+                  dialogData?.previous_data &&
+                  dialogData?.previous_data?.gps_coordinates?.longitude &&
+                  dialogData?.previous_data?.gps_coordinates?.longitude !=
+                    siteDetails.gps_coordinates?.longitude
+                "
+              >
+                <span>{{
+                  dialogData?.previous_data?.gps_coordinates?.longitude
+                }}</span>
+              </mat-error>
+              <ng-container *ngIf="!editInfo">{{
+                siteDetails?.gps_coordinates?.longitude
+              }}</ng-container>
+              <ng-container *ngIf="editInfo">
+                <mat-form-field>
+                  <input
+                    formControlName="longitude"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(formGroup, 'longitude')
+                    "
+                    placeholder="Type Here"
+                  />
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(
+                        formGroup,
+                        'longitude',
+                        'required'
+                      )
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </ng-container>
+            </dd>
+          </div>
+        </dl>
+        <div class="w-1/4 px-2 relative">
+          <div
+            *ngIf="
+              dialogData?.previous_data &&
+              dialogData?.previous_data?.logo &&
+              dialogData?.previous_data?.logo != siteDetails?.logo
+            "
+          >
+            <div class="previous-image text-sm font-medium text-gray-700">
+              Previous Image
+            </div>
+            <img
+              class="blur-sm grayscale opacity-50 rounded-md bg-gray-200 object-cover w-full h-60"
+              [src]="Global.BACKEND_URL + dialogData?.previous_data?.logo"
+              alt="OLD File"
+            />
+          </div>
+          <span *ngIf="editInfo" class="absolute right-2 top-2">
+            <app-menu
+              [modalItem]="!dialogData"
+              (initModal)="chooseFile.click()"
+            ></app-menu>
+          </span>
           <ng-container
-            [ngTemplateOutlet]="imageTemplate"
-            [ngTemplateOutletContext]="{
+            *ngIf="siteDetails?.logo && !formGroup.value.preview_path"
+          >
+            <ng-container
+              [ngTemplateOutlet]="imageTemplate"
+              [ngTemplateOutletContext]="{
         preview_path: Global.BACKEND_URL + siteDetails?.logo,
        
       }"
-          ></ng-container>
-        </ng-container>
-        <ng-container *ngIf="formGroup.value.preview_path">
-          <ng-container
-            [ngTemplateOutlet]="imageTemplate"
-            [ngTemplateOutletContext]="{
+            ></ng-container>
+          </ng-container>
+          <ng-container *ngIf="formGroup.value.preview_path">
+            <ng-container
+              [ngTemplateOutlet]="imageTemplate"
+              [ngTemplateOutletContext]="{
             preview_path: formGroup.value.preview_path,
            
           }"
-          ></ng-container>
-        </ng-container>
-        <div class="w-full text-sm pt-1  text-red-500" ><b>Note:</b> Upload files in .png, .jpg, .jpeg formats only. 
-          Recommended file size: 322 pixels in width and 96 pixels in height.
+            ></ng-container>
+          </ng-container>
+          <div class="w-full text-sm pt-1 text-red-500" *ngIf="!dialogData">
+            <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
+            Recommended file size: 322 pixels in width and 96 pixels in height.
+          </div>
+          <input
+            #chooseFile
+            type="file"
+            hidden
+            (change)="
+              Global.onFileSelected(
+                formGroup,
+                $event,
+                'logo',
+                toastr,
+                ['image/jpeg', 'image/png'],
+                'preview_path'
+              )
+            "
+          />
         </div>
-        <input
-          #chooseFile
-          type="file"
-          hidden
-          (change)="
-            Global.onFileSelected(
-              formGroup,
-              $event,
-              'logo',
-              toastr,
-              ['image/jpeg', 'image/png'],
-              'preview_path'
-            )
-          "
-        />
       </div>
     </div>
   </div>
-</div>
-<ng-template #imageTemplate let-preview_path="preview_path">
-  <img
-    [src]="preview_path"
-    alt="Logo"
-    class="aspect-square w-full rounded-md bg-gray-200 object-contain group-hover:opacity-75 lg:aspect-auto lg:h-80"
-  />
+  <ng-template #imageTemplate let-preview_path="preview_path">
+    <img
+      [src]="preview_path"
+      alt="Logo"
+      class="aspect-square w-full rounded-md bg-gray-200 object-contain group-hover:opacity-75 lg:aspect-auto lg:h-80"
+    />
+  </ng-template>
 </ng-template>

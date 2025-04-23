@@ -76,7 +76,7 @@
             </ng-container>
             <p *ngIf="!item_list?.length">No Items Found</p>
             <div class="fixed w-fit bg-white bottom-0">
-              <pagination
+              <pagination [showNumbers]="false"
                 [pagination]="paginationOption"
                 (pageChange)="onPageChange($event)"
               ></pagination>

@@ -42,6 +42,7 @@ import { HomeTestimonialsInfoComponent } from '../../includes/home-testimonials-
 import { AboutComponent } from '../pages/about/about.component';
 import { WhyAiSatsComponent } from '../pages/why-ai-sats/why-ai-sats.component';
 import { PageComponent } from '../pages/page/page.component';
+import { SiteInfoComponent } from '../settings/site-info/site-info.component';
 @Component({
   selector: 'app-content-approvals',
   imports: [
@@ -292,6 +293,20 @@ export class ContentApprovalsComponent {
           case 'custom_pages':
             this.dialog
               .open(TermsConditionsComponent, {
+                data: dialogData,
+                disableClose: true,
+                width: '1000px',
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'site_info':
+            this.dialog
+              .open(SiteInfoComponent, {
                 data: dialogData,
                 disableClose: true,
                 width: '1000px',

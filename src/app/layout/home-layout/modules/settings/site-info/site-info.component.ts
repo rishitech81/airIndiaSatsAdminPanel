@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Inject, Optional } from '@angular/core';
 import { SettingsService } from '../../../../../core/services/settings.service';
 import * as Global from '../../../../../global';
 import { CommonModule, NgIf } from '@angular/common';
@@ -14,6 +14,13 @@ import { ToastrService } from 'ngx-toastr';
 import { MenuComponent } from '../../../includes/menu/menu.component';
 import { MatIcon } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
+import { ApproveContentComponent } from '../../content-approvals/approve-content/approve-content.component';
 @Component({
   selector: 'app-site-info',
   imports: [
@@ -24,6 +31,8 @@ import { MatButtonModule } from '@angular/material/button';
     MenuComponent,
     MatIcon,
     MatButtonModule,
+    CommonModule,
+    MatDialogModule,
   ],
   templateUrl: './site-info.component.html',
   styleUrl: './site-info.component.scss',
@@ -36,7 +45,10 @@ export class SiteInfoComponent {
   constructor(
     private settingService: SettingsService,
     private fb: FormBuilder,
-    public toastr: ToastrService
+    public toastr: ToastrService,
+    @Optional() @Inject(MAT_DIALOG_DATA) public dialogData: any,
+    private dialog: MatDialog,
+    @Optional() private dialogRef: MatDialogRef<SiteInfoComponent>
   ) {
     this.formGroup = this.fb.group({
       name: [null, Validators.required],
@@ -50,7 +62,24 @@ export class SiteInfoComponent {
       longitude: [null],
     });
     this.checkPermission();
+    if (this.dialogData) {
+      this.siteDetails = this.dialogData;
+      this.formGroup.patchValue({
+        name: this.siteDetails?.name,
+        email: this.siteDetails?.email,
+        mobile: this.siteDetails?.mobile,
+        address: this.siteDetails?.address,
+        embed_link: this.siteDetails?.gps_coordinates?.embed_link,
+        latitude: this.siteDetails?.gps_coordinates?.latitude,
+        longitude: this.siteDetails?.gps_coordinates?.longitude,
+        preview_path: this.siteDetails?.preview_path
+          ? Global.BACKEND_URL + this.siteDetails?.preview_path
+          : null,
+      });
+    }
+   else{
     this.fetchSiteDetails();
+   }
   }
   fetchSiteDetails() {
     this.settingService.siteInfoDetails().subscribe({
@@ -95,7 +124,7 @@ export class SiteInfoComponent {
         next: (res: any) => {
           this.editInfo = !this.editInfo;
           this.fetchSiteDetails();
-          this.toastr.success(`Site Info Updated Successfully`);
+          this.toastr.success(res?.message);
           this.formGroup.enable();
         },
         error: (err: any) => {
@@ -116,4 +145,18 @@ export class SiteInfoComponent {
         },
       });
   }
+    approveContent(content_status: string) {
+      this.dialog
+        .open(ApproveContentComponent, {
+          data: { content_status, ...this.dialogData?.request_details },
+          width: '500px',
+          disableClose: true,
+        })
+        .afterClosed()
+        .subscribe((res: any) => {
+          if (res) {
+            this.dialogRef.close(res);
+          }
+        });
+    }
 }

@@ -17,6 +17,32 @@ import { AddClienteleComponent } from '../clientele/add-clientele/add-clientele.
 import { AddNewServicesComponent } from '../services/add-new-services/add-new-services.component';
 import { AddGalleryComponent } from '../gallery/add-gallery/add-gallery.component';
 import { AddAwardsComponent } from '../awards/add-awards/add-awards.component';
+import { HomeCareerSectionInfoCardComponent } from '../../includes/home-career-section-info-card/home-career-section-info-card.component';
+import { HomeHeroSectionLandingInfoCardComponent } from '../../includes/home-hero-section-landing-info-card/home-hero-section-landing-info-card.component';
+import { HomeMediaInfoCardComponent } from '../../includes/home-media-info-card/home-media-info-card.component';
+import { HomeMoreSatsInfoComponent } from '../../includes/home-more-sats-info/home-more-sats-info.component';
+import { HomeProgressSectionInfoCardComponent } from '../../includes/home-progress-section-info-card/home-progress-section-info-card.component';
+import { HomeSatsInfoComponent } from '../../includes/home-sats-info/home-sats-info.component';
+import { HomeSection2LandingInfoCardComponent } from '../../includes/home-section2-landing-info-card/home-section2-landing-info-card.component';
+import { HomeSection3LandingInfoCardComponent } from '../../includes/home-section3-landing-info-card/home-section3-landing-info-card.component';
+import { HomeSection4LandingServiceInfoCardComponent } from '../../includes/home-section4-landing-service-info-card/home-section4-landing-service-info-card.component';
+import { HomeSuccessInfoPageComponent } from '../../includes/home-success-info-page/home-success-info-page.component';
+import { HomeTestimonialsInfoComponent } from '../../includes/home-testimonials-info/home-testimonials-info.component';
+import { AddCareerManagementComponent } from '../career-management/add-career-management/add-career-management.component';
+import { NewCategoryComponent } from '../credential/credential/category/new-category/new-category.component';
+import { NewCertificateComponent } from '../credential/credential/certificate/new-certificate/new-certificate.component';
+import { NewCredentialsComponent } from '../credential/credential/credentials-list/new-credentials/new-credentials.component';
+import { AddEnquiryManagementComponent } from '../enquiry-management/add-enquiry-management/add-enquiry-management.component';
+import { AddNewsEventComponent } from '../news-event/add-news-event/add-news-event.component';
+import { AboutComponent } from '../pages/about/about.component';
+import { PageComponent } from '../pages/page/page.component';
+import { WhyAiSatsComponent } from '../pages/why-ai-sats/why-ai-sats.component';
+import { NewContactPurposeComponent } from '../settings/contact-purpose/new-contact-purpose/new-contact-purpose.component';
+import { NewCustomPageComponent } from '../settings/custom-page/new-custom-page/new-custom-page.component';
+import { NewFaqCategoryComponent } from '../settings/faqs/faqs-category/new-faq-category/new-faq-category.component';
+import { SiteInfoComponent } from '../settings/site-info/site-info.component';
+import { TermsConditionsComponent } from '../settings/terms-conditions/terms-conditions.component';
+import { AddTenderComponent } from '../tender/add-tender/add-tender.component';
 
 @Component({
   selector: 'app-activity-log',
@@ -72,8 +98,11 @@ export class ActivityLogComponent {
       next: (res: any) => {
         const dialogData = {
           ...res?.changes_data,
+          changes_data: res?.changes_data,
           previous_data: res?.previous_data,
           request_details: res?.request_details,
+          form_type: res?.type ?? null,
+          page_type: res?.page ?? null,
           isViewOnly: true,
         };
 
@@ -91,7 +120,6 @@ export class ActivityLogComponent {
                 }
               });
             break;
-
           case 'teams':
             this.dialog
               .open(AddTeamMemberComponent, {
@@ -119,7 +147,6 @@ export class ActivityLogComponent {
                 }
               });
             break;
-          
           case 'galleries':
             this.dialog
               .open(AddGalleryComponent, {
@@ -133,7 +160,6 @@ export class ActivityLogComponent {
                 }
               });
             break;
-
           case 'awards':
             this.dialog
               .open(AddAwardsComponent, {
@@ -146,6 +172,391 @@ export class ActivityLogComponent {
                   this.fetchActivityLogList();
                 }
               });
+            break;
+          case 'enquiry':
+            this.dialog
+              .open(AddEnquiryManagementComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'news':
+            this.dialog
+              .open(AddNewsEventComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'jobs':
+            this.dialog
+              .open(AddCareerManagementComponent, {
+                data: dialogData,
+                disableClose: true,
+                width: '1000px',
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'tenders':
+            this.dialog
+              .open(AddTenderComponent, {
+                data: dialogData,
+                disableClose: true,
+                width: '1000px',
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'credential_categories':
+            this.dialog
+              .open(NewCategoryComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'certificates':
+            this.dialog
+              .open(NewCertificateComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'credentials':
+            this.dialog
+              .open(NewCredentialsComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'faq_categories':
+            this.dialog
+              .open(NewFaqCategoryComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'contact_purposes':
+            this.dialog
+              .open(NewContactPurposeComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'custom_pages':
+            this.dialog
+              .open(TermsConditionsComponent, {
+                data: dialogData,
+                disableClose: true,
+                width: '1000px',
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'site_info':
+            this.dialog
+              .open(SiteInfoComponent, {
+                data: dialogData,
+                disableClose: true,
+                width: '1000px',
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'pages':
+            this.dialog
+              .open(NewCustomPageComponent, {
+                data: dialogData,
+                disableClose: true,
+                width: '1000px',
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'home_page':
+            switch (res?.type) {
+              case 'career':
+                this.dialog
+                  .open(HomeCareerSectionInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+              case 'landing_info':
+                this.dialog
+                  .open(HomeHeroSectionLandingInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+              case 'awards_certificates':
+                this.dialog
+                  .open(HomeMediaInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+              case 'aboutAirIndiaSatsGallery':
+                this.dialog
+                  .open(HomeMoreSatsInfoComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+              case 'gallery':
+                this.dialog
+                  .open(HomeProgressSectionInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+              case 'aboutAirIndiaSats':
+                this.dialog
+                  .open(HomeSatsInfoComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+
+              case 'sat_offer':
+                this.dialog
+                  .open(HomeSection2LandingInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+
+              case 'transport_solutions':
+                this.dialog
+                  .open(HomeSection3LandingInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+
+              case 'popular_services':
+                this.dialog
+                  .open(HomeSection4LandingServiceInfoCardComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+              case 'blog':
+                this.dialog
+                  .open(HomeSuccessInfoPageComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+              case 'news_event':
+                this.dialog
+                  .open(HomeTestimonialsInfoComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+
+              default:
+                break;
+            }
+            break;
+          case 'page_content':
+            switch (res?.page) {
+              case 'about_us':
+                this.dialog
+                  .open(AboutComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+              case 'more_about_us':
+                this.dialog
+                  .open(WhyAiSatsComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+              case 'awards':
+              case 'news_event':
+              case 'contact_us':
+              case 'credentials':
+              case 'faq':
+              case 'clientele':
+              case 'success_story':
+              case 'gallery':
+              case 'career':
+              case 'tender':
+              case 'service':
+                this.dialog
+                  .open(PageComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchActivityLogList();
+                    }
+                  });
+                break;
+
+              default:
+                this.toastr.warning(`Unknown request type: ${res.page}`);
+                break;
+            }
             break;
 
           default:
