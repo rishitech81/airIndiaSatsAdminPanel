@@ -1,196 +1,717 @@
-<div class="bg-gray">
-  <div class="w-full bg-white p-3" [formGroup]="bannerForm">
-    <div>
-      <label class="block text-sm/6 font-medium text-gray-900"
-        >Banner Text
-        <span
-          class="text-red-500"
-          *ngIf="
-            Global.isInputRuleAvailable(bannerForm, 'display_text', 'required')
-          "
-        >
-          *</span
-        >
-      </label>
-      <div class="mt-2">
-        <mat-form-field>
-          <input
-            formControlName="display_text"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(bannerForm, 'display_text')
-            "
-            placeholder="Type Here"
-          />
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(bannerForm, 'display_text', 'required')
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-      </div>
-    </div>
-    <div class="h-60">
-      <div
-        class="w-full h-full rounded flex items-center justify-center relative"
-      >
-        <span
-          *ngIf="bannerForm.value.file_preview"
-          class="absolute right-2 top-2"
-        >
-          <app-menu
-            [modalItem]="true"
-            (initModal)="bannerFile.click()"
-          ></app-menu>
-        </span>
-        <ng-container *ngIf="bannerForm.value.file_preview">
-          <img
-            class="rounded-md w-full bg-gray-200 object-cover h-60"
-            [src]="bannerForm.value.file_preview"
-            alt="Banner Image"
-          />
-        </ng-container>
-        <ng-container *ngIf="!bannerForm.value.file_preview">
-          <div
-            class="flex flex-col items-center justify-center"
-            (click)="bannerFile.click()"
-          >
-            <img src="assets/placeholder-image-outline.png" alt="" />
-            <div>Upload Banner Image Here</div>
-            <div class="text-center text-red-600 font-normal italic">
-              <!-- Mimimum size required 1920 width 640 height -->
-              Recommended file size: 1440 pixels in width and 440 pixels in height.
-            </div>
-          </div>
-        </ng-container>
-      </div>
-      <input
-        type="file"
-        #bannerFile
-        hidden
-        (change)="
-          Global.onFileSelected(
-            bannerForm,
-            $event,
-            'file',
-            toastr,
-            ['image/jpeg', 'image/png'],
-            'file_preview'
-          )
-        "
-      />
-    </div>
-    <div class="w-full text-sm pt-1  text-red-500" ><b>Note:</b> Upload files in .png, .jpg, .jpeg formats only. 
-      Recommended file size: 1440 pixels in width and 440 pixels in height.
-    </div>
-    <div class="flex mt-3 justify-end">
+<ng-container *ngIf="dialogData; else routerOutlet">
+  <h2 mat-dialog-title class="bg-white">
+    {{
+      dialogData?.request_details?.action_type
+        ? (dialogData?.request_details?.action_type | titlecase) + " Details"
+        : ""
+    }}
+    <button color="warn" class="dialog-close" mat-dialog-close mat-icon-button>
+      <mat-icon class="text-red-700">close</mat-icon>
+    </button>
+  </h2>
+  <mat-dialog-content class="bg-white">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
+  </mat-dialog-content>
+  <mat-dialog-actions class="bg-white" align="end">
+    <div
+      class="flex w-full"
+      *ngIf="
+        dialogData?.request_details?.status === 'pending' &&
+        !dialogData?.isViewOnly
+      "
+    >
       <button
-        (click)="onBannerSubmit()"
-        [disabled]="bannerForm.disabled"
-        class="ai-button"
+        (click)="approveContent('approved')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
       >
-        {{ bannerForm.disabled ? "Please wait..." : "Save & Continue" }}
+        APPROVE
+      </button>
+      <button
+        (click)="approveContent('rejected')"
+        class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+      >
+        REJECT
       </button>
     </div>
+  </mat-dialog-actions>
+</ng-container>
+
+<ng-template #routerOutlet>
+  <div class="career-add-wrapper">
+    <ng-container *ngTemplateOutlet="addFormTemplate"></ng-container>
   </div>
-  <div class="w-full mt-3 bg-white p-3">
-    <h3 class="text-center">About Content</h3>
-    <div class="flex gap-3">
-      <div class="w-2/5 grow" [formGroup]="aboutTextForm">
-        <div class="h-60">
-          <div
-            class="w-full h-full rounded flex items-center justify-center relative"
-          >
-            <span
-              *ngIf="aboutTextForm.value.file_preview"
-              class="absolute right-2 top-2 bg-white border rounded"
-            >
-              <app-menu
-                [modalItem]="true"
-                (initModal)="aboutTextFormFile.click()"
-              ></app-menu>
-            </span>
-            <ng-container *ngIf="aboutTextForm.value.file_preview">
-              <img
-                class="rounded-md w-full bg-gray-200 object-cover h-60"
-                [src]="aboutTextForm.value.file_preview"
-                alt="Banner Image"
-              />
-            </ng-container>
-            <ng-container *ngIf="!aboutTextForm.value.file_preview">
-              <div
-                class="flex flex-col items-center justify-center"
-                (click)="aboutTextFormFile.click()"
-              >
-                <img src="assets/placeholder-image-outline.png" alt="" />
-                <div>Upload Image Here</div>
-                <div class="text-center text-red-600 font-normal italic">
-                  Mimimum size required 2121 width 1414 height
-                </div>
-              </div>
-            </ng-container>
-          </div>
-          <div class="w-full text-sm pt-3  text-red-500" ><b>Note:</b> Upload files in .png, .jpg, .jpeg formats only. 
-            Recommended file size: 2121 pixels in width and 1414 pixels in height.
-          </div>
-          <input
-            type="file"
-            #aboutTextFormFile
-            hidden
-            (change)="
-              Global.onFileSelected(
-                aboutTextForm,
-                $event,
-                'file',
-                toastr,
-                ['image/jpeg', 'image/png'],
-                'file_preview'
+</ng-template>
+<ng-template #addFormTemplate>
+  <div class="bg-gray">
+    <div
+      *ngIf="showForm?.banner"
+      class="w-full bg-white p-3"
+      [formGroup]="bannerForm"
+    >
+      <div>
+        <label class="block text-sm/6 font-medium text-gray-900"
+          >Banner Text
+          <span
+            class="text-red-500"
+            *ngIf="
+              Global.isInputRuleAvailable(
+                bannerForm,
+                'display_text',
+                'required'
               )
             "
+          >
+            *</span
+          >
+        </label>
+        <div class="mt-2">
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.banner &&
+              dialogData?.previous_data?.banner?.display_text &&
+              dialogData?.previous_data?.banner?.display_text !=
+                bannerForm.value.display_text
+            "
+          >
+            <span>{{ dialogData?.previous_data?.banner?.display_text }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="display_text"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(bannerForm, 'display_text')
+              "
+              placeholder="Type Here"
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(bannerForm, 'display_text', 'required')
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+      <div
+        class="border h-60 overflow-hidden rounded relative"
+        *ngIf="
+          dialogData?.previous_data?.banner &&
+          dialogData?.previous_data?.banner?.file_path &&
+          Global.BACKEND_URL + dialogData?.previous_data?.banner?.file_path !=
+            bannerForm.value.file_preview
+        "
+      >
+        <div class="previous-image">Previous Image</div>
+        <div class="">
+          <img
+            class="blur-xs grayscale w-full opacity-50 object-cover"
+            [src]="
+              Global.BACKEND_URL + dialogData?.previous_data?.banner?.file_path
+            "
+            alt="OLD File"
           />
         </div>
       </div>
-      <div class="w-3/5 bg-white p-3 rounded">
-        <form class="space-y-6" [formGroup]="aboutTextForm">
-          <div>
+      <div class="h-60">
+        <div
+          class="w-full h-full rounded flex items-center justify-center relative"
+        >
+          <span
+            *ngIf="bannerForm.value.file_preview"
+            class="absolute right-2 top-2 bg-white"
+          >
+            <app-menu
+              [modalItem]="!dialogData"
+              (initModal)="bannerFile.click()"
+            ></app-menu>
+          </span>
+          <ng-container *ngIf="bannerForm.value.file_preview">
+            <img
+              class="rounded-md w-full bg-gray-200 object-cover h-60"
+              [src]="bannerForm.value.file_preview"
+              alt="Banner Image"
+            />
+          </ng-container>
+          <ng-container *ngIf="!bannerForm.value.file_preview">
+            <div
+              class="flex flex-col items-center justify-center"
+              (click)="bannerFile.click()"
+            >
+              <img src="assets/placeholder-image-outline.png" alt="" />
+              <div>Upload Banner Image Here</div>
+              <div class="text-center text-red-600 font-normal italic">
+                <!-- Mimimum size required 1920 width 640 height -->
+                Recommended file size: 1440 pixels in width and 440 pixels in
+                height.
+              </div>
+            </div>
+          </ng-container>
+        </div>
+        <input
+          type="file"
+          #bannerFile
+          hidden
+          (change)="
+            Global.onFileSelected(
+              bannerForm,
+              $event,
+              'file',
+              toastr,
+              ['image/jpeg', 'image/png'],
+              'file_preview'
+            )
+          "
+        />
+      </div>
+      <div class="w-full text-sm pt-1 text-red-500">
+        <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only. Recommended
+        file size: 1440 pixels in width and 440 pixels in height.
+      </div>
+      <div class="flex mt-3 justify-end" *ngIf="!dialogData">
+        <button
+          (click)="onBannerSubmit()"
+          [disabled]="bannerForm.disabled"
+          class="ai-button"
+        >
+          {{ bannerForm.disabled ? "Please wait..." : "Save & Continue" }}
+        </button>
+      </div>
+    </div>
+    <div *ngIf="showForm?.about_text" class="w-full mt-3 bg-white p-3">
+      <h3 class="text-center">About Content</h3>
+      <div class="flex gap-3">
+        <div class="w-2/5 grow" [formGroup]="aboutTextForm">
+          <div
+            class="border h-60 overflow-hidden rounded relative"
+            *ngIf="
+              dialogData?.previous_data?.about_text &&
+              dialogData?.previous_data?.about_text?.file_path &&
+              Global.BACKEND_URL +
+                dialogData?.previous_data?.about_text?.file_path !=
+                aboutTextForm.value.file_preview
+            "
+          >
+            <div class="previous-image">Previous Image</div>
             <div class="">
+              <img
+                class="blur-xs grayscale w-full opacity-50 object-cover"
+                [src]="
+                  Global.BACKEND_URL +
+                  dialogData?.previous_data?.about_text?.file_path
+                "
+                alt="OLD File"
+              />
+            </div>
+          </div>
+          <div class="h-60">
+            <div
+              class="w-full h-full rounded flex items-center justify-center relative"
+            >
+              <span
+                *ngIf="aboutTextForm.value.file_preview"
+                class="absolute right-2 top-2 bg-white border rounded"
+              >
+                <app-menu
+                  [modalItem]="!dialogData"
+                  (initModal)="aboutTextFormFile.click()"
+                ></app-menu>
+              </span>
+              <ng-container *ngIf="aboutTextForm.value.file_preview">
+                <img
+                  class="rounded-md w-full bg-gray-200 object-cover h-60"
+                  [src]="aboutTextForm.value.file_preview"
+                  alt="Banner Image"
+                />
+              </ng-container>
+              <ng-container *ngIf="!aboutTextForm.value.file_preview">
+                <div
+                  class="flex flex-col items-center justify-center"
+                  (click)="aboutTextFormFile.click()"
+                >
+                  <img src="assets/placeholder-image-outline.png" alt="" />
+                  <div>Upload Image Here</div>
+                  <div class="text-center text-red-600 font-normal italic">
+                    Mimimum size required 2121 width 1414 height
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+            <div class="w-full text-sm pt-3 text-red-500">
+              <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
+              Recommended file size: 2121 pixels in width and 1414 pixels in
+              height.
+            </div>
+            <input
+              type="file"
+              #aboutTextFormFile
+              hidden
+              (change)="
+                Global.onFileSelected(
+                  aboutTextForm,
+                  $event,
+                  'file',
+                  toastr,
+                  ['image/jpeg', 'image/png'],
+                  'file_preview'
+                )
+              "
+            />
+          </div>
+        </div>
+        <div class="w-3/5 bg-white p-3 rounded">
+          <form class="space-y-6" [formGroup]="aboutTextForm">
+            <div>
+              <div class="">
+                <mat-error
+                  class="line-through"
+                  *ngIf="
+                    dialogData?.previous_data?.about_text &&
+                    dialogData?.previous_data?.about_text?.title &&
+                    dialogData?.previous_data?.about_text?.title !=
+                      aboutTextForm.value.title
+                  "
+                >
+                  <span>{{
+                    dialogData?.previous_data?.about_text?.title
+                  }}</span>
+                </mat-error>
+                <mat-form-field>
+                  <input
+                    formControlName="title"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(aboutTextForm, 'title')
+                    "
+                    placeholder="Type Title Here"
+                  />
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(
+                        aboutTextForm,
+                        'title',
+                        'required'
+                      )
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+            <div>
+              <div class="">
+                <mat-error
+                  class="line-through"
+                  *ngIf="
+                    dialogData?.previous_data?.about_text &&
+                    dialogData?.previous_data?.about_text?.heading_txt &&
+                    dialogData?.previous_data?.about_text?.heading_txt !=
+                      aboutTextForm.value.heading_txt
+                  "
+                >
+                  <span>{{
+                    dialogData?.previous_data?.about_text?.heading_txt
+                  }}</span>
+                </mat-error>
+                <mat-form-field>
+                  <input
+                    formControlName="heading_txt"
+                    matInput
+                    [class.is-invalid]="
+                      !Global.isInputValid(aboutTextForm, 'heading_txt')
+                    "
+                    placeholder="Type Heading Here"
+                  />
+                  <mat-error
+                    *ngIf="
+                      !Global.isInputRuleValid(
+                        aboutTextForm,
+                        'heading_txt',
+                        'required'
+                      )
+                    "
+                  >
+                    This field is required
+                  </mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div
+              class="block w-full mb-2 rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+            >
+              <mat-error
+                class="line-through"
+                *ngIf="
+                  dialogData?.previous_data?.about_text &&
+                  dialogData?.previous_data?.about_text?.description &&
+                  dialogData?.previous_data?.about_text?.description !=
+                    aboutTextForm.value.content
+                "
+              >
+                <div
+                  [innerHTML]="
+                    dialogData?.previous_data?.about_text?.description
+                  "
+                ></div>
+              </mat-error>
+              <ngx-editor-menu
+                [disabled]="dialogData"
+                [editor]="aboutTextEditor"
+                [toolbar]="Global.toolbar"
+              >
+              </ngx-editor-menu>
+              <div class="h-28">
+                <ngx-editor
+                  [editor]="aboutTextEditor"
+                  formControlName="content"
+                  [placeholder]="'Add content'"
+                ></ngx-editor>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+      <hr />
+      <div class="flex mt-3 justify-end" *ngIf="!dialogData">
+        <button
+          (click)="onTextSubmit()"
+          [disabled]="aboutTextForm.disabled"
+          class="ai-button"
+        >
+          {{ aboutTextForm.disabled ? "Please wait..." : "Save & Continue" }}
+        </button>
+      </div>
+    </div>
+    <form
+      *ngIf="showForm?.company_info"
+      class="w-full mt-3 bg-white p-3"
+      [formGroup]="companyInfoForm"
+    >
+      <h3 class="text-center">Company Info</h3>
+      <div class="flex">
+        <div class="w-1/3">
+          <div class="flex flex-col">
+            <mat-error
+              class="line-through"
+              *ngIf="
+                dialogData?.previous_data?.company_info &&
+                dialogData?.previous_data?.company_info?.title &&
+                dialogData?.previous_data?.company_info?.title !=
+                  companyInfoForm.value.heading_txt
+              "
+            >
+              <span>{{ dialogData?.previous_data?.company_info?.title }}</span>
+            </mat-error>
+            <mat-form-field>
+              <textarea
+                formControlName="heading_txt"
+                matInput
+                [class.is-invalid]="
+                  !Global.isInputValid(companyInfoForm, 'heading_txt')
+                "
+                placeholder="Heading Type Here"
+              ></textarea>
+              <mat-error
+                *ngIf="
+                  !Global.isInputRuleValid(
+                    companyInfoForm,
+                    'heading_txt',
+                    'required'
+                  )
+                "
+              >
+                This field is required
+              </mat-error>
+            </mat-form-field>
+            <mat-error
+              class="line-through"
+              *ngIf="
+                dialogData?.previous_data?.company_info &&
+                dialogData?.previous_data?.company_info?.sub_txt_1 &&
+                dialogData?.previous_data?.company_info?.sub_txt_1 !=
+                  companyInfoForm.value.sub_heading_txt
+              "
+            >
+              <span>{{
+                dialogData?.previous_data?.company_info?.sub_txt_1
+              }}</span>
+            </mat-error>
+            <mat-form-field>
+              <input
+                formControlName="sub_heading_txt"
+                matInput
+                [class.is-invalid]="
+                  !Global.isInputValid(companyInfoForm, 'sub_heading_txt')
+                "
+                placeholder="Type Sub Heading Here"
+              />
+              <mat-error
+                *ngIf="
+                  !Global.isInputRuleValid(
+                    companyInfoForm,
+                    'sub_heading_txt',
+                    'required'
+                  )
+                "
+              >
+                This field is required
+              </mat-error>
+            </mat-form-field>
+            <mat-error
+              class="line-through"
+              *ngIf="
+                dialogData?.previous_data?.company_info &&
+                dialogData?.previous_data?.company_info?.rating &&
+                dialogData?.previous_data?.company_info?.rating !=
+                  companyInfoForm.value.rating
+              "
+            >
+              <span>{{ dialogData?.previous_data?.company_info?.rating }}</span>
+            </mat-error>
+            <mat-form-field>
+              <input
+                formControlName="rating"
+                matInput
+                [class.is-invalid]="
+                  !Global.isInputValid(companyInfoForm, 'rating')
+                "
+                placeholder="Type Rating Here"
+              />
+              <mat-error
+                *ngIf="
+                  !Global.isInputRuleValid(
+                    companyInfoForm,
+                    'rating',
+                    'required'
+                  )
+                "
+              >
+                This field is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+        <span class="mx-2"></span>
+        <div class="w-2/3">
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <mat-error
+                class="line-through"
+                *ngIf="
+                  dialogData?.previous_data?.company_info &&
+                  dialogData?.previous_data?.company_info?.trans_mode_data
+                    ?.label_count &&
+                  dialogData?.previous_data?.company_info?.trans_mode_data
+                    ?.label_count != companyInfoForm.value.trans_mode_data
+                "
+              >
+                <span>{{
+                  dialogData?.previous_data?.company_info?.trans_mode_data
+                    ?.label_count
+                }}</span>
+              </mat-error>
               <mat-form-field>
                 <input
-                  formControlName="title"
+                  formControlName="trans_mode_data"
                   matInput
                   [class.is-invalid]="
-                    !Global.isInputValid(aboutTextForm, 'title')
+                    !Global.isInputValid(companyInfoForm, 'trans_mode_data')
                   "
-                  placeholder="Type Title Here"
+                  placeholder="Type Trans mode data"
                 />
                 <mat-error
                   *ngIf="
-                    !Global.isInputRuleValid(aboutTextForm, 'title', 'required')
+                    !Global.isInputRuleValid(
+                      companyInfoForm,
+                      'trans_mode_data',
+                      'required'
+                    )
+                  "
+                >
+                  This field is required
+                </mat-error>
+              </mat-form-field>
+              <mat-error
+                class="line-through"
+                *ngIf="
+                  dialogData?.previous_data?.company_info &&
+                  dialogData?.previous_data?.company_info?.trans_mode_data
+                    ?.label_name &&
+                  dialogData?.previous_data?.company_info?.trans_mode_data
+                    ?.label_name != companyInfoForm.value.trans_mode_data_txt
+                "
+              >
+                <span>{{
+                  dialogData?.previous_data?.company_info?.trans_mode_data
+                    ?.label_name
+                }}</span>
+              </mat-error>
+              <mat-form-field>
+                <input
+                  formControlName="trans_mode_data_txt"
+                  matInput
+                  [class.is-invalid]="
+                    !Global.isInputValid(companyInfoForm, 'trans_mode_data_txt')
+                  "
+                  placeholder="Type Trans Mode Text"
+                />
+                <mat-error
+                  *ngIf="
+                    !Global.isInputRuleValid(
+                      companyInfoForm,
+                      'trans_mode_data_txt',
+                      'required'
+                    )
                   "
                 >
                   This field is required
                 </mat-error>
               </mat-form-field>
             </div>
-          </div>
-          <div>
-            <div class="">
+            <div>
+              <mat-error
+                class="line-through"
+                *ngIf="
+                  dialogData?.previous_data?.company_info &&
+                  dialogData?.previous_data?.company_info?.customer_data
+                    ?.label_count &&
+                  dialogData?.previous_data?.company_info?.customer_data
+                    ?.label_count != companyInfoForm.value.customer_data
+                "
+              >
+                <span>{{
+                  dialogData?.previous_data?.company_info?.customer_data
+                    ?.label_count
+                }}</span>
+              </mat-error>
               <mat-form-field>
                 <input
-                  formControlName="heading_txt"
+                  formControlName="customer_data"
                   matInput
                   [class.is-invalid]="
-                    !Global.isInputValid(aboutTextForm, 'heading_txt')
+                    !Global.isInputValid(companyInfoForm, 'customer_data')
                   "
-                  placeholder="Type Heading Here"
+                  placeholder="Type Customer mode data"
                 />
                 <mat-error
                   *ngIf="
                     !Global.isInputRuleValid(
-                      aboutTextForm,
-                      'heading_txt',
+                      companyInfoForm,
+                      'customer_data',
+                      'required'
+                    )
+                  "
+                >
+                  This field is required
+                </mat-error>
+              </mat-form-field>
+              <mat-error
+                class="line-through"
+                *ngIf="
+                  dialogData?.previous_data?.company_info &&
+                  dialogData?.previous_data?.company_info?.customer_data
+                    ?.label_name &&
+                  dialogData?.previous_data?.company_info?.customer_data
+                    ?.label_name != companyInfoForm.value.customer_data_txt
+                "
+              >
+                <span>{{
+                  dialogData?.previous_data?.company_info?.customer_data
+                    ?.label_name
+                }}</span>
+              </mat-error>
+              <mat-form-field>
+                <input
+                  formControlName="customer_data_txt"
+                  matInput
+                  [class.is-invalid]="
+                    !Global.isInputValid(companyInfoForm, 'customer_data_txt')
+                  "
+                  placeholder="Type Customer Mode Text"
+                />
+                <mat-error
+                  *ngIf="
+                    !Global.isInputRuleValid(
+                      companyInfoForm,
+                      'customer_data_txt',
+                      'required'
+                    )
+                  "
+                >
+                  This field is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <div>
+              <mat-error
+                class="line-through"
+                *ngIf="
+                  dialogData?.previous_data?.company_info &&
+                  dialogData?.previous_data?.company_info?.cer_merit_data
+                    ?.label_count &&
+                  dialogData?.previous_data?.company_info?.cer_merit_data
+                    ?.label_count != companyInfoForm.value.cer_merit_data
+                "
+              >
+                <span>{{
+                  dialogData?.previous_data?.company_info?.cer_merit_data
+                    ?.label_count
+                }}</span>
+              </mat-error>
+              <mat-form-field>
+                <input
+                  formControlName="cer_merit_data"
+                  matInput
+                  [class.is-invalid]="
+                    !Global.isInputValid(companyInfoForm, 'cer_merit_data')
+                  "
+                  placeholder="Type Certificate  data"
+                />
+                <mat-error
+                  *ngIf="
+                    !Global.isInputRuleValid(
+                      companyInfoForm,
+                      'cer_merit_data',
+                      'required'
+                    )
+                  "
+                >
+                  This field is required
+                </mat-error>
+              </mat-form-field>
+              <mat-error
+                class="line-through"
+                *ngIf="
+                  dialogData?.previous_data?.company_info &&
+                  dialogData?.previous_data?.company_info?.cer_merit_data
+                    ?.label_name &&
+                  dialogData?.previous_data?.company_info?.cer_merit_data
+                    ?.label_name != companyInfoForm.value.cer_merit_data_txt
+                "
+              >
+                <span>{{
+                  dialogData?.previous_data?.company_info?.cer_merit_data
+                    ?.label_name
+                }}</span>
+              </mat-error>
+              <mat-form-field>
+                <input
+                  formControlName="cer_merit_data_txt"
+                  matInput
+                  [class.is-invalid]="
+                    !Global.isInputValid(companyInfoForm, 'cer_merit_data_txt')
+                  "
+                  placeholder="Type Certificate  Text"
+                />
+                <mat-error
+                  *ngIf="
+                    !Global.isInputRuleValid(
+                      companyInfoForm,
+                      'cer_merit_data_txt',
                       'required'
                     )
                   "
@@ -200,52 +721,268 @@
               </mat-form-field>
             </div>
           </div>
-
-          <div
-            class="block w-full mb-2 rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
-          >
-            <ngx-editor-menu [editor]="aboutTextEditor" [toolbar]="Global.toolbar"> </ngx-editor-menu>
-            <div class="h-28">
-              <ngx-editor
-                [editor]="aboutTextEditor"
-                formControlName="content"
-                [placeholder]="'Add content'"
-              ></ngx-editor>
-            </div>
-          </div>
-        </form>
+        </div>
       </div>
-    </div>
-    <hr />
-    <div class="flex mt-3 justify-end">
-      <button
-        (click)="onTextSubmit()"
-        [disabled]="aboutTextForm.disabled"
-        class="ai-button"
-      >
-        {{ aboutTextForm.disabled ? "Please wait..." : "Save & Continue" }}
-      </button>
-    </div>
-  </div>
-  <form class="w-full mt-3 bg-white p-3" [formGroup]="companyInfoForm">
-    <h3 class="text-center">Company Info</h3>
-    <div class="flex">
-      <div class="w-1/3">
-        <div class="flex flex-col">
+      <hr />
+      <div class="flex mt-3 justify-end" *ngIf="!dialogData">
+        <button
+          (click)="onCompanyInfoSubmit()"
+          [disabled]="companyInfoForm.disabled"
+          class="ai-button"
+        >
+          {{ companyInfoForm.disabled ? "Please wait..." : "Save & Continue" }}
+        </button>
+      </div>
+    </form>
+
+    <form
+      *ngIf="showForm?.main_content"
+      class="w-full mt-3 bg-white p-3"
+      [formGroup]="mainForm"
+    >
+      <h3 class="text-center">Main Content</h3>
+      <div>
+        <mat-error
+          class="line-through"
+          *ngIf="
+            dialogData?.previous_data?.main_content &&
+            dialogData?.previous_data?.main_content?.heading &&
+            dialogData?.previous_data?.main_content?.heading !=
+              mainForm.value.heading_txt
+          "
+        >
+          <span>{{ dialogData?.previous_data?.main_content?.heading }}</span>
+        </mat-error>
+        <mat-form-field>
+          <textarea
+            formControlName="heading_txt"
+            matInput
+            [class.is-invalid]="!Global.isInputValid(mainForm, 'heading_txt')"
+            placeholder="Type Heading "
+          ></textarea>
+          <mat-error
+            *ngIf="
+              !Global.isInputRuleValid(mainForm, 'heading_txt', 'required')
+            "
+          >
+            This field is required
+          </mat-error>
+        </mat-form-field>
+        <mat-error
+          class="line-through"
+          *ngIf="
+            dialogData?.previous_data?.main_content &&
+            dialogData?.previous_data?.main_content?.sub_heading_txt &&
+            dialogData?.previous_data?.main_content?.sub_heading_txt !=
+              mainForm.value.sub_heading_txt
+          "
+        >
+          <span>{{
+            dialogData?.previous_data?.main_content?.sub_heading_txt
+          }}</span>
+        </mat-error>
+        <mat-form-field>
+          <textarea
+            formControlName="sub_heading_txt"
+            matInput
+            [class.is-invalid]="
+              !Global.isInputValid(mainForm, 'sub_heading_txt')
+            "
+            placeholder="Type Sub Heading "
+          ></textarea>
+          <mat-error
+            *ngIf="
+              !Global.isInputRuleValid(mainForm, 'sub_heading_txt', 'required')
+            "
+          >
+            This field is required
+          </mat-error>
+        </mat-form-field>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content?.title &&
+              dialogData?.previous_data?.main_content?.list_content?.title !=
+                mainForm.value.content_title
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content?.title
+            }}</span>
+          </mat-error>
           <mat-form-field>
-            <textarea
-              formControlName="heading_txt"
+            <input
+              formControlName="content_title"
               matInput
               [class.is-invalid]="
-                !Global.isInputValid(companyInfoForm, 'heading_txt')
+                !Global.isInputValid(mainForm, 'content_title')
               "
-              placeholder="Heading Type Here"
+              placeholder="Type Content Title Here"
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(mainForm, 'content_title', 'required')
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content?.text_1 &&
+              dialogData?.previous_data?.main_content?.list_content?.text_1 !=
+                mainForm.value.content_text_1
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content?.text_1
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="content_text_1"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_text_1')
+              "
+              placeholder="Type Content Text 1 "
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(mainForm, 'content_text_1', 'required')
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content?.text_2 &&
+              dialogData?.previous_data?.main_content?.list_content?.text_2 !=
+                mainForm.value.content_text_2
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content?.text_2
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="content_text_2"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_text_2')
+              "
+              placeholder="Type Content Text 2 "
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(mainForm, 'content_text_2', 'required')
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content
+                ?.countable_value &&
+              dialogData?.previous_data?.main_content?.list_content
+                ?.countable_value != mainForm.value.content_countable_value
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content
+                ?.countable_value
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="content_countable_value"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_countable_value')
+              "
+              placeholder="Type Content Value "
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  mainForm,
+                  'content_countable_value',
+                  'required'
+                )
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content?.title_1 &&
+              dialogData?.previous_data?.main_content?.list_content?.title_1 !=
+                mainForm.value.content_title_1
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content?.title_1
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="content_title_1"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_title_1')
+              "
+              placeholder="Type Here"
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  mainForm,
+                  'content_title_1',
+                  'required'
+                )
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content
+                ?.description &&
+              dialogData?.previous_data?.main_content?.list_content
+                ?.description != mainForm.value.content_description
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content?.description
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <textarea
+              formControlName="content_description"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_description')
+              "
+              placeholder="Type Content Description "
             ></textarea>
             <mat-error
               *ngIf="
                 !Global.isInputRuleValid(
-                  companyInfoForm,
-                  'heading_txt',
+                  mainForm,
+                  'content_description',
                   'required'
                 )
               "
@@ -253,20 +990,34 @@
               This field is required
             </mat-error>
           </mat-form-field>
+        </div>
+        <div>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content_1?.title &&
+              dialogData?.previous_data?.main_content?.list_content_1?.title !=
+                mainForm.value.content_1_title
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content_1?.title
+            }}</span>
+          </mat-error>
           <mat-form-field>
             <input
-              formControlName="sub_heading_txt"
+              formControlName="content_1_title"
               matInput
               [class.is-invalid]="
-                !Global.isInputValid(companyInfoForm, 'sub_heading_txt')
+                !Global.isInputValid(mainForm, 'content_1_title')
               "
-              placeholder="Type Sub Heading Here"
+              placeholder="Type Content Title Here"
             />
             <mat-error
               *ngIf="
                 !Global.isInputRuleValid(
-                  companyInfoForm,
-                  'sub_heading_txt',
+                  mainForm,
+                  'content_1_title',
                   'required'
                 )
               "
@@ -274,18 +1025,376 @@
               This field is required
             </mat-error>
           </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content_1?.text_1 &&
+              dialogData?.previous_data?.main_content?.list_content_1?.text_1 !=
+                mainForm.value.content_1_text_1
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content_1?.text_1
+            }}</span>
+          </mat-error>
           <mat-form-field>
             <input
-              formControlName="rating"
+              formControlName="content_1_text_1"
               matInput
               [class.is-invalid]="
-                !Global.isInputValid(companyInfoForm, 'rating')
+                !Global.isInputValid(mainForm, 'content_1_text_1')
               "
-              placeholder="Type Rating Here"
+              placeholder="Type Content Text 1 "
             />
             <mat-error
               *ngIf="
-                !Global.isInputRuleValid(companyInfoForm, 'rating', 'required')
+                !Global.isInputRuleValid(
+                  mainForm,
+                  'content_1_text_1',
+                  'required'
+                )
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content_1?.text_2 &&
+              dialogData?.previous_data?.main_content?.list_content_1?.text_2 !=
+                mainForm.value.content_1_text_2
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content_1?.text_2
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="content_1_text_2"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_1_text_2')
+              "
+              placeholder="Type Content Text 2 "
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  mainForm,
+                  'content_1_text_2',
+                  'required'
+                )
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content_1
+                ?.countable_value &&
+              dialogData?.previous_data?.main_content?.list_content_1
+                ?.countable_value != mainForm.value.content_1_countable_value
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content_1
+                ?.countable_value
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="content_1_countable_value"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_1_countable_value')
+              "
+              placeholder="Type Content 2 Value "
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  mainForm,
+                  'content_1_countable_value',
+                  'required'
+                )
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content_1
+                ?.title_1 &&
+              dialogData?.previous_data?.main_content?.list_content_1
+                ?.title_1 != mainForm.value.content_1_title_1
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content_1?.title_1
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="content_1_title_1"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_1_title_1')
+              "
+              placeholder="Type Here"
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  mainForm,
+                  'content_1_title_1',
+                  'required'
+                )
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content_1
+                ?.description &&
+              dialogData?.previous_data?.main_content?.list_content_1
+                ?.description != mainForm.value.content_1_description
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content_1
+                ?.description
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <textarea
+              formControlName="content_1_description"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_1_description')
+              "
+              placeholder="Type Content 2 Description "
+            ></textarea>
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  mainForm,
+                  'content_1_description',
+                  'required'
+                )
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+        <div>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content_2?.text_1 &&
+              dialogData?.previous_data?.main_content?.list_content_2?.text_1 !=
+                mainForm.value.content_2_text_1
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content_2?.text_1
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="content_2_title"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_2_title')
+              "
+              placeholder="Type Content Title Here"
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  mainForm,
+                  'content_2_title',
+                  'required'
+                )
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content_2?.text_1 &&
+              dialogData?.previous_data?.main_content?.list_content_2?.text_1 !=
+                mainForm.value.content_2_text_1
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content_2?.text_1
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="content_2_text_1"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_2_text_1')
+              "
+              placeholder="Type Content Text 1 "
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  mainForm,
+                  'content_2_text_1',
+                  'required'
+                )
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content_2?.text_2 &&
+              dialogData?.previous_data?.main_content?.list_content_2?.text_2 !=
+                mainForm.value.content_2_text_2
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content_2?.text_2
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="content_2_text_2"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_2_text_2')
+              "
+              placeholder="Type Content Text 2 "
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  mainForm,
+                  'content_2_text_2',
+                  'required'
+                )
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content_2
+                ?.countable_value &&
+              dialogData?.previous_data?.main_content?.list_content_2
+                ?.countable_value != mainForm.value.content_2_countable_value
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content_2
+                ?.countable_value
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="content_2_countable_value"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_2_countable_value')
+              "
+              placeholder="Type Content 2 Value "
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  mainForm,
+                  'content_2_countable_value',
+                  'required'
+                )
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content_2
+                ?.title_1 &&
+              dialogData?.previous_data?.main_content?.list_content_2
+                ?.title_1 != mainForm.value.content_2_title_1
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content_2?.title_1
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <input
+              formControlName="content_2_title_1"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_2_title_1')
+              "
+              placeholder="Type Here"
+            />
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  mainForm,
+                  'content_2_title_1',
+                  'required'
+                )
+              "
+            >
+              This field is required
+            </mat-error>
+          </mat-form-field>
+          <mat-error
+            class="line-through"
+            *ngIf="
+              dialogData?.previous_data?.main_content?.list_content_2
+                ?.description &&
+              dialogData?.previous_data?.main_content?.list_content_2
+                ?.description != mainForm.value.content_2_description
+            "
+          >
+            <span>{{
+              dialogData?.previous_data?.main_content?.list_content_2
+                ?.description
+            }}</span>
+          </mat-error>
+          <mat-form-field>
+            <textarea
+              formControlName="content_2_description"
+              matInput
+              [class.is-invalid]="
+                !Global.isInputValid(mainForm, 'content_2_description')
+              "
+              placeholder="Type Content 2 Description "
+            ></textarea>
+            <mat-error
+              *ngIf="
+                !Global.isInputRuleValid(
+                  mainForm,
+                  'content_2_description',
+                  'required'
+                )
               "
             >
               This field is required
@@ -293,558 +1402,88 @@
           </mat-form-field>
         </div>
       </div>
-      <span class="mx-2"></span>
-      <div class="w-2/3">
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <mat-form-field>
-              <input
-                formControlName="trans_mode_data"
-                matInput
-                [class.is-invalid]="
-                  !Global.isInputValid(companyInfoForm, 'trans_mode_data')
-                "
-                placeholder="Type Trans mode data"
-              />
-              <mat-error
-                *ngIf="
-                  !Global.isInputRuleValid(
-                    companyInfoForm,
-                    'trans_mode_data',
-                    'required'
-                  )
-                "
-              >
-                This field is required
-              </mat-error>
-            </mat-form-field>
-            <mat-form-field>
-              <input
-                formControlName="trans_mode_data_txt"
-                matInput
-                [class.is-invalid]="
-                  !Global.isInputValid(companyInfoForm, 'trans_mode_data_txt')
-                "
-                placeholder="Type Trans Mode Text"
-              />
-              <mat-error
-                *ngIf="
-                  !Global.isInputRuleValid(
-                    companyInfoForm,
-                    'trans_mode_data_txt',
-                    'required'
-                  )
-                "
-              >
-                This field is required
-              </mat-error>
-            </mat-form-field>
-          </div>
-          <div>
-            <mat-form-field>
-              <input
-                formControlName="customer_data"
-                matInput
-                [class.is-invalid]="
-                  !Global.isInputValid(companyInfoForm, 'customer_data')
-                "
-                placeholder="Type Customer mode data"
-              />
-              <mat-error
-                *ngIf="
-                  !Global.isInputRuleValid(
-                    companyInfoForm,
-                    'customer_data',
-                    'required'
-                  )
-                "
-              >
-                This field is required
-              </mat-error>
-            </mat-form-field>
-            <mat-form-field>
-              <input
-                formControlName="customer_data_txt"
-                matInput
-                [class.is-invalid]="
-                  !Global.isInputValid(companyInfoForm, 'customer_data_txt')
-                "
-                placeholder="Type Customer Mode Text"
-              />
-              <mat-error
-                *ngIf="
-                  !Global.isInputRuleValid(
-                    companyInfoForm,
-                    'customer_data_txt',
-                    'required'
-                  )
-                "
-              >
-                This field is required
-              </mat-error>
-            </mat-form-field>
-          </div>
-          <div>
-            <mat-form-field>
-              <input
-                formControlName="cer_merit_data"
-                matInput
-                [class.is-invalid]="
-                  !Global.isInputValid(companyInfoForm, 'cer_merit_data')
-                "
-                placeholder="Type Certificate  data"
-              />
-              <mat-error
-                *ngIf="
-                  !Global.isInputRuleValid(
-                    companyInfoForm,
-                    'cer_merit_data',
-                    'required'
-                  )
-                "
-              >
-                This field is required
-              </mat-error>
-            </mat-form-field>
-            <mat-form-field>
-              <input
-                formControlName="cer_merit_data_txt"
-                matInput
-                [class.is-invalid]="
-                  !Global.isInputValid(companyInfoForm, 'cer_merit_data_txt')
-                "
-                placeholder="Type Certificate  Text"
-              />
-              <mat-error
-                *ngIf="
-                  !Global.isInputRuleValid(
-                    companyInfoForm,
-                    'cer_merit_data_txt',
-                    'required'
-                  )
-                "
-              >
-                This field is required
-              </mat-error>
-            </mat-form-field>
-          </div>
-        </div>
+      <hr />
+      <div class="flex mt-3 justify-end" *ngIf="!dialogData">
+        <button
+          (click)="onMainFormSubmit()"
+          [disabled]="mainForm.disabled"
+          class="ai-button"
+        >
+          {{ mainForm.disabled ? "Please wait..." : "Save & Continue" }}
+        </button>
       </div>
-    </div>
-    <hr />
-    <div class="flex mt-3 justify-end">
-      <button
-        (click)="onCompanyInfoSubmit()"
-        [disabled]="companyInfoForm.disabled"
-        class="ai-button"
-      >
-        {{ companyInfoForm.disabled ? "Please wait..." : "Save & Continue" }}
-      </button>
-    </div>
-  </form>
-
-  <form class="w-full mt-3 bg-white p-3" [formGroup]="mainForm">
-    <h3 class="text-center">Main Content</h3>
-    <div>
-      <mat-form-field>
-        <textarea
-          formControlName="heading_txt"
-          matInput
-          [class.is-invalid]="!Global.isInputValid(mainForm, 'heading_txt')"
-          placeholder="Type Heading "
-        ></textarea>
+    </form>
+    <form
+      *ngIf="showForm?.clients"
+      class="w-full mt-3 bg-white p-3"
+      [formGroup]="clientForm"
+    >
+      <div class="space-y-2">
+        <h3 class="text-center">Clients</h3>
+        <ng-select
+          [class.is-invalid]="!Global.isInputValid(clientForm, 'clients')"
+          formControlName="clients"
+          [multiple]="true"
+        >
+          <ng-option *ngFor="let item of client_list" [value]="item.id">
+            <div class="option-item">
+              {{ item.client_name }}
+            </div>
+          </ng-option>
+        </ng-select>
         <mat-error
-          *ngIf="!Global.isInputRuleValid(mainForm, 'heading_txt', 'required')"
+          *ngIf="!Global.isInputRuleValid(clientForm, 'clients', 'required')"
         >
           This field is required
         </mat-error>
-      </mat-form-field>
-      <mat-form-field>
-        <textarea
-          formControlName="sub_heading_txt"
-          matInput
-          [class.is-invalid]="!Global.isInputValid(mainForm, 'sub_heading_txt')"
-          placeholder="Type Sub Heading "
-        ></textarea>
+      </div>
+      <hr />
+      <div class="flex mt-3 justify-end" *ngIf="!dialogData">
+        <button
+          (click)="onClientSubmit()"
+          [disabled]="clientForm.disabled"
+          class="ai-button"
+        >
+          {{ clientForm.disabled ? "Please wait..." : "Save & Continue" }}
+        </button>
+      </div>
+    </form>
+    <form
+      *ngIf="showForm?.our_reviews"
+      class="w-full mt-3 bg-white p-3"
+      [formGroup]="reviewForm"
+    >
+      <div class="space-y-2">
+        <h3 class="text-center">Client Reviews</h3>
+        <ng-select
+          [class.is-invalid]="!Global.isInputValid(reviewForm, 'client_review')"
+          formControlName="client_review"
+          [multiple]="true"
+        >
+          <ng-option *ngFor="let item of client_list" [value]="item.id">
+            <div class="option-item">
+              {{ item.client_name }}
+            </div>
+          </ng-option>
+        </ng-select>
         <mat-error
           *ngIf="
-            !Global.isInputRuleValid(mainForm, 'sub_heading_txt', 'required')
+            !Global.isInputRuleValid(reviewForm, 'client_review', 'required')
           "
         >
           This field is required
         </mat-error>
-      </mat-form-field>
-    </div>
-    <div class="grid grid-cols-3 gap-2">
-      <div>
-        <mat-form-field>
-          <input
-            formControlName="content_title"
-            matInput
-            [class.is-invalid]="!Global.isInputValid(mainForm, 'content_title')"
-            placeholder="Type Content Title Here"
-          />
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(mainForm, 'content_title', 'required')
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <input
-            formControlName="content_text_1"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_text_1')
-            "
-            placeholder="Type Content Text 1 "
-          />
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(mainForm, 'content_text_1', 'required')
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <input
-            formControlName="content_text_2"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_text_2')
-            "
-            placeholder="Type Content Text 2 "
-          />
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(mainForm, 'content_text_2', 'required')
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <input
-            formControlName="content_countable_value"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_countable_value')
-            "
-            placeholder="Type Content Value "
-          />
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(
-                mainForm,
-                'content_countable_value',
-                'required'
-              )
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <textarea
-            formControlName="content_description"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_description')
-            "
-            placeholder="Type Content Description "
-          ></textarea>
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(
-                mainForm,
-                'content_description',
-                'required'
-              )
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
       </div>
-      <div>
-        <mat-form-field>
-          <input
-            formControlName="content_1_title"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_1_title')
-            "
-            placeholder="Type Content Title Here"
-          />
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(mainForm, 'content_1_title', 'required')
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <input
-            formControlName="content_1_text_1"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_1_text_1')
-            "
-            placeholder="Type Content Text 1 "
-          />
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(mainForm, 'content_1_text_1', 'required')
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <input
-            formControlName="content_1_text_2"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_1_text_2')
-            "
-            placeholder="Type Content Text 2 "
-          />
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(mainForm, 'content_1_text_2', 'required')
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <input
-            formControlName="content_1_countable_value"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_1_countable_value')
-            "
-            placeholder="Type Content 2 Value "
-          />
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(
-                mainForm,
-                'content_1_countable_value',
-                'required'
-              )
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <textarea
-            formControlName="content_1_description"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_1_description')
-            "
-            placeholder="Type Content 2 Description "
-          ></textarea>
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(
-                mainForm,
-                'content_1_description',
-                'required'
-              )
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
+      <hr />
+      <div class="flex mt-3 justify-end" *ngIf="!dialogData">
+        <button
+          (click)="onClientReviewSubmit()"
+          [disabled]="reviewForm.disabled"
+          class="ai-button"
+        >
+          {{ reviewForm.disabled ? "Please wait..." : "Save & Continue" }}
+        </button>
       </div>
-      <div>
-        <mat-form-field>
-          <input
-            formControlName="content_2_title"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_2_title')
-            "
-            placeholder="Type Content Title Here"
-          />
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(mainForm, 'content_2_title', 'required')
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <input
-            formControlName="content_2_text_1"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_2_text_1')
-            "
-            placeholder="Type Content Text 1 "
-          />
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(mainForm, 'content_2_text_1', 'required')
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <input
-            formControlName="content_2_text_2"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_2_text_2')
-            "
-            placeholder="Type Content Text 2 "
-          />
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(mainForm, 'content_2_text_2', 'required')
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <input
-            formControlName="content_2_countable_value"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_2_countable_value')
-            "
-            placeholder="Type Content 2 Value "
-          />
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(
-                mainForm,
-                'content_2_countable_value',
-                'required'
-              )
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <textarea
-            formControlName="content_2_description"
-            matInput
-            [class.is-invalid]="
-              !Global.isInputValid(mainForm, 'content_2_description')
-            "
-            placeholder="Type Content 2 Description "
-          ></textarea>
-          <mat-error
-            *ngIf="
-              !Global.isInputRuleValid(
-                mainForm,
-                'content_2_description',
-                'required'
-              )
-            "
-          >
-            This field is required
-          </mat-error>
-        </mat-form-field>
-      </div>
-    </div>
-    <hr />
-    <div class="flex mt-3 justify-end">
-      <button
-        (click)="onMainFormSubmit()"
-        [disabled]="mainForm.disabled"
-        class="ai-button"
-      >
-        {{ mainForm.disabled ? "Please wait..." : "Save & Continue" }}
-      </button>
-    </div>
-  </form>
-  <form class="w-full mt-3 bg-white p-3" [formGroup]="clientForm">
-    <div class="space-y-2">
-      <h3 class="text-center">Clients</h3>
-      <ng-select
-        [class.is-invalid]="!Global.isInputValid(clientForm, 'clients')"
-        formControlName="clients"
-        [multiple]="true"
-      >
-        <ng-option *ngFor="let item of client_list" [value]="item.id">
-          <div class="option-item">
-            {{ item.client_name }}
-          </div>
-        </ng-option>
-      </ng-select>
-      <mat-error
-        *ngIf="!Global.isInputRuleValid(clientForm, 'clients', 'required')"
-      >
-        This field is required
-      </mat-error>
-    </div>
-    <hr />
-    <div class="flex mt-3 justify-end">
-      <button
-        (click)="onClientSubmit()"
-        [disabled]="clientForm.disabled"
-        class="ai-button"
-      >
-        {{ clientForm.disabled ? "Please wait..." : "Save & Continue" }}
-      </button>
-    </div>
-  </form>
-  <form class="w-full mt-3 bg-white p-3" [formGroup]="reviewForm">
-    <div class="space-y-2">
-      <h3 class="text-center">Client Reviews</h3>
-      <ng-select
-        [class.is-invalid]="!Global.isInputValid(reviewForm, 'client_review')"
-        formControlName="client_review"
-        [multiple]="true"
-      >
-        <ng-option *ngFor="let item of client_list" [value]="item.id">
-          <div class="option-item">
-            {{ item.client_name }}
-          </div>
-        </ng-option>
-      </ng-select>
-      <mat-error
-        *ngIf="
-          !Global.isInputRuleValid(reviewForm, 'client_review', 'required')
-        "
-      >
-        This field is required
-      </mat-error>
-    </div>
-    <hr />
-    <div class="flex mt-3 justify-end">
-      <button
-        (click)="onClientReviewSubmit()"
-        [disabled]="reviewForm.disabled"
-        class="ai-button"
-      >
-        {{ reviewForm.disabled ? "Please wait..." : "Save & Continue" }}
-      </button>
-    </div>
-  </form>
-</div>
+    </form>
+  </div>
+</ng-template>

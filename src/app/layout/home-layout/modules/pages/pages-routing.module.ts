@@ -40,11 +40,11 @@ const routes: Routes = [
         component: WhyAiSatsComponent,
         data: { pageTitle: 'Why ANCTPL', breadcrumb: 'Why ANCTPL?' },
       },
-      {
-        path: 'our-services',
-        component: AboutComponent,
-        data: { breadcrumb: 'Our Service', pageTitle: 'Our Service' },
-      },
+      // {
+      //   path: 'our-services',
+      //   component: AboutComponent,
+      //   data: { breadcrumb: 'Our Service', pageTitle: 'Our Service' },
+      // },
       {
         path: ':page_type',
         component: PageComponent,

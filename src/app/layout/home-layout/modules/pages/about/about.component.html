@@ -1,6 +1,6 @@
 <ng-container *ngIf="dialogData; else routerOutlet">
   <h2 mat-dialog-title class="bg-white">
-    About Us Page
+    
     {{
       dialogData?.request_details?.action_type
         ? (dialogData?.request_details?.action_type | titlecase) + " Details"

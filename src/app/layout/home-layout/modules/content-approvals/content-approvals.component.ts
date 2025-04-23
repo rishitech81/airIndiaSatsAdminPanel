@@ -40,6 +40,8 @@ import { HomeSection4LandingServiceInfoCardComponent } from '../../includes/home
 import { HomeSuccessInfoPageComponent } from '../../includes/home-success-info-page/home-success-info-page.component';
 import { HomeTestimonialsInfoComponent } from '../../includes/home-testimonials-info/home-testimonials-info.component';
 import { AboutComponent } from '../pages/about/about.component';
+import { WhyAiSatsComponent } from '../pages/why-ai-sats/why-ai-sats.component';
+import { PageComponent } from '../pages/page/page.component';
 @Component({
   selector: 'app-content-approvals',
   imports: [
@@ -97,7 +99,8 @@ export class ContentApprovalsComponent {
           changes_data: res?.changes_data,
           previous_data: res?.previous_data,
           request_details: res?.request_details,
-          form_type:res?.type??null
+          form_type: res?.type ?? null,
+          page_type: res?.page ?? null,
         };
 
         switch (data.request_for) {
@@ -479,20 +482,66 @@ export class ContentApprovalsComponent {
             }
             break;
           case 'page_content':
-              this.dialog
-                .open(AboutComponent, {
-                  data: dialogData,
-                  disableClose: true,
-                  width: '1000px',
-                })
-                .afterClosed()
-                .subscribe((res: any) => {
-                  if (res) {
-                    this.fetchContentApprovalList();
-                  }
-                });
-              break;
-           
+            switch (res?.page) {
+              case 'about_us':
+                this.dialog
+                  .open(AboutComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+              case 'more_about_us':
+                this.dialog
+                  .open(WhyAiSatsComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+              case 'awards':
+              case 'news_event':
+              case 'contact_us':
+              case 'credentials':
+              case 'faq':
+              case 'clientele':
+              case 'success_story':
+              case 'gallery':
+              case 'career':
+              case 'tender':
+              case 'service':
+                this.dialog
+                  .open(PageComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+
+              default:
+                this.toastr.warning(`Unknown request type: ${res.page}`);
+                break;
+            }
+            break;
+
           default:
             this.toastr.warning(`Unknown request type: ${data.request_for}`);
             break;
