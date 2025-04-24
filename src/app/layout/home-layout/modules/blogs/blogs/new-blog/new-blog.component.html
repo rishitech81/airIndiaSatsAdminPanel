@@ -333,6 +333,28 @@
                   </mat-form-field>
                 </div>
               </div>
+              <div
+                *ngIf="
+                  data?.previous_data?.blog_images?.length &&
+                  data?.previous_data?.blog_images[0]?.file_path &&
+                  Global.BACKEND_URL +
+                    data?.previous_data?.blog_images[0]?.file_path !=
+                    formGroup.value.file_preview
+                "
+                class="h-60 border rounded relative"
+              >
+                <ng-container>
+                  <div class="previous-image">Previous Image</div>
+                  <img
+                    class="rounded-md w-full bg-gray-200 object-cover h-60"
+                    [src]="
+                      Global.BACKEND_URL +
+                      data?.previous_data?.blog_images[0]?.file_path
+                    "
+                    alt=" Media"
+                  />
+                </ng-container>
+              </div>
               <div class="h-60 border rounded">
                 <div
                   class="w-full h-full rounded flex items-center justify-center relative"

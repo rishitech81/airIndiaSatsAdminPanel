@@ -82,7 +82,18 @@ export class NewBlogComponent {
       this.formGroup.get('file')?.updateValueAndValidity();
     }
     if (this.data?.temp_id) {
-      this.patchValue(this.data?.changes_data);
+      const res = this.data?.changes_data
+      this.formGroup.patchValue({
+        title: res?.blog_title,
+        short_description: res?.blog_short_description,
+        description: res?.blog_description ?? '',
+        website_link: res?.website_link,
+        status: res?.status,
+        published_at: res?.published_at,
+        file_preview: res?.blog_images?.length
+          ? Global.BACKEND_URL + res?.blog_images[0]?.file_path
+          : null,
+      });
       this.formGroup.disable();
     }
   }
