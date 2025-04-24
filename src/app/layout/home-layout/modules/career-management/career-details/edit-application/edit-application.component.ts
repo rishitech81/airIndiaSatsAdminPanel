@@ -7,6 +7,7 @@ import {
 } from '@angular/forms';
 import {
   MAT_DIALOG_DATA,
+  MatDialog,
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
@@ -21,6 +22,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MenuComponent } from '../../../../includes/menu/menu.component';
 import { PageService } from '../../../../../../core/services/page.service';
+import { ApproveContentComponent } from '../../../content-approvals/approve-content/approve-content.component';
 @Component({
   selector: 'app-edit-application',
   imports: [
@@ -48,7 +50,8 @@ export class EditApplicationComponent {
     private route: ActivatedRoute,
     private pageService: PageService,
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private dialogRef: MatDialogRef<EditApplicationComponent>
+    private dialogRef: MatDialogRef<EditApplicationComponent>,
+    private dialog: MatDialog
   ) {
     this.formGroup = this.fb.group({
       id: [this.data?.id ?? null, Validators.compose([Validators.required])],
@@ -65,6 +68,9 @@ export class EditApplicationComponent {
   }
   ngOnInit(): void {
     this.jobApplicationStatusList();
+    if (this.data?.temp_id) {
+      this.formGroup.disable();
+    }    
   }
   onSubmit() {
     this.formGroup.markAllAsTouched();
@@ -74,7 +80,7 @@ export class EditApplicationComponent {
       this.pageService.careerApplicationEdit(formData).subscribe({
         next: (res: any) => {
           this.dialogRef.close(res);
-          this.toastr.success(`Updated Successfully`);
+          this.toastr.success(res?.message);
         },
         error: (err: any) => {
           this.formGroup.enable();
@@ -89,5 +95,19 @@ export class EditApplicationComponent {
       },
       error: (err: any) => {},
     });
+  }
+  approveContent(content_status: string) {
+    this.dialog
+      .open(ApproveContentComponent, {
+        data: { content_status, ...this.data?.request_details },
+        width: '500px',
+        disableClose: true,
+      })
+      .afterClosed()
+      .subscribe((res: any) => {
+        if (res) {
+          this.dialogRef.close(res);
+        }
+      });
   }
 }

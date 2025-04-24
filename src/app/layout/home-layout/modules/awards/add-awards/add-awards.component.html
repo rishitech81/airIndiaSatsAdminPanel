@@ -272,7 +272,7 @@
                     </div>
                   </ng-container>
                 </div>
-                <div class="w-full text-sm pt-1 text-red-500">
+                <div class="w-full text-sm pt-1 text-red-500" *ngIf="!data?.temp_id">
                   <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
                   Recommended file size: 4096 pixels in width and 2296 pixels in
                   height.

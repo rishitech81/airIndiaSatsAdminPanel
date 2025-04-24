@@ -10,7 +10,14 @@
               class="flex mb-0 justify-between items-center font-semibold text-white"
               id="slide-over-title"
             >
-              {{data?.id?'Update':'Add New'}} Question
+              {{ data?.id ? "Update " : data?.temp_id ? "" : "Add " }} Faq
+              Questions
+              {{
+                data?.request_details?.action_type
+                  ? (data?.request_details?.action_type | titlecase) +
+                    " Details"
+                  : ""
+              }}
               <button color="warn" mat-dialog-close mat-icon-button>
                 <mat-icon class="text-red-700">close</mat-icon>
               </button>
@@ -35,6 +42,17 @@
                   >
                 </label>
                 <div class="mt-2">
+                  <mat-error
+                    class="line-through"
+                    *ngIf="
+                      data?.previous_data &&
+                      data?.previous_data?.faq_category_id &&
+                      data?.previous_data?.faq_category_id !=
+                        faqForm.value.category_id
+                    "
+                  >
+                    {{ data?.previous_data?.category_name }}
+                  </mat-error>
                   <mat-form-field>
                     <mat-select
                       placeholder="Select"
@@ -85,6 +103,16 @@
                   >
                 </label>
                 <div class="mt-2">
+                  <mat-error
+                    class="line-through"
+                    *ngIf="
+                      data?.previous_data &&
+                      data?.previous_data?.question &&
+                      data?.previous_data?.question != faqForm.value.question
+                    "
+                  >
+                    {{ data?.previous_data?.question }}
+                  </mat-error>
                   <mat-form-field>
                     <input
                       formControlName="question"
@@ -111,11 +139,26 @@
               <div>
                 <label class="block text-sm/6 font-medium text-gray-900"
                   >Answer
-                  <span class="text-red-500" 
-                  *ngIf="Global.isInputRuleAvailable(faqForm,'answer','required')">
-                  *</span>
+                  <span
+                    class="text-red-500"
+                    *ngIf="
+                      Global.isInputRuleAvailable(faqForm, 'answer', 'required')
+                    "
+                  >
+                    *</span
+                  >
                 </label>
                 <div class="mt-2">
+                  <mat-error
+                    class="line-through"
+                    *ngIf="
+                      data?.previous_data &&
+                      data?.previous_data?.answer &&
+                      data?.previous_data?.answer != faqForm.value.answer
+                    "
+                  >
+                    {{ data?.previous_data?.answer }}
+                  </mat-error>
                   <mat-form-field appearance="fill">
                     <textarea
                       matInput
@@ -133,25 +176,31 @@
                 </div>
               </div>
               <div class="mt-2">
+                <mat-error
+                  class="line-through"
+                  *ngIf="
+                    data?.previous_data &&
+                    data?.previous_data?.status &&
+                    data?.previous_data?.status != faqForm.value.status
+                  "
+                >
+                  <span [class]="data?.previous_data?.status">
+                    {{ data?.previous_data?.status }}
+                  </span>
+                </mat-error>
                 <mat-form-field>
                   <mat-select
                     placeholder="Select"
                     formControlName="status"
                     matInput
-                    [class.is-invalid]="
-                      !Global.isInputValid(faqForm, 'status')
-                    "
+                    [class.is-invalid]="!Global.isInputValid(faqForm, 'status')"
                   >
                     <mat-option value="active">Active</mat-option>
                     <mat-option value="inactive">Inactive</mat-option>
                   </mat-select>
                   <mat-error
                     *ngIf="
-                      !Global.isInputRuleValid(
-                        faqForm,
-                        'status',
-                        'required'
-                      )
+                      !Global.isInputRuleValid(faqForm, 'status', 'required')
                     "
                   >
                     This field is required
@@ -160,13 +209,29 @@
               </div>
             </form>
           </div>
-          <button
-            (click)="onSubmit()"
-            [disabled]="faqForm.disabled"
-            class="save-button"
-          >
-            {{ faqForm.disabled ? "Please wait..." : "Save & Continue" }}
-          </button>
+          <div *ngIf="!data?.temp_id">
+            <button
+              (click)="onSubmit()"
+              [disabled]="faqForm.disabled"
+              class="flex border w-full justify-center px-3 py-3 text-green-500"
+            >
+              {{ faqForm.disabled ? "Please wait..." : "Save & Continue" }}
+            </button>
+          </div>
+          <div class="flex" *ngIf="data?.request_details?.status === 'pending' && !data?.isViewOnly">
+            <button
+              (click)="approveContent('approved')"
+              class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+            >
+              APPROVE
+            </button>
+            <button
+              (click)="approveContent('rejected')"
+              class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+            >
+              REJECT
+            </button>
+          </div>
         </div>
       </div>
     </div>

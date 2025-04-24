@@ -9,6 +9,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
+  MatDialog,
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
@@ -18,13 +19,14 @@ import { ToastrService } from 'ngx-toastr';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { NgFor, NgIf } from '@angular/common';
+import { DatePipe, NgFor, NgIf, TitleCasePipe } from '@angular/common';
 import * as Global from '../../../../../../global';
 import { SettingsService } from '../../../../../../core/services/settings.service';
 import { MenuComponent } from '../../../../includes/menu/menu.component';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import moment from 'moment';
 import { Editor, NgxEditorModule } from 'ngx-editor';
+import { ApproveContentComponent } from '../../../content-approvals/approve-content/approve-content.component';
 @Component({
   selector: 'app-new-blog',
   imports: [
@@ -40,6 +42,8 @@ import { Editor, NgxEditorModule } from 'ngx-editor';
     MatDatepickerModule,
     MenuComponent,
     NgxEditorModule,
+    TitleCasePipe,
+    DatePipe,
   ],
   templateUrl: './new-blog.component.html',
   styleUrl: './new-blog.component.scss',
@@ -57,7 +61,8 @@ export class NewBlogComponent {
     private route: ActivatedRoute,
     private settingService: SettingsService,
     private dialogRef: MatDialogRef<NewBlogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private dialog: MatDialog
   ) {
     this.editor = new Editor();
 
@@ -75,6 +80,10 @@ export class NewBlogComponent {
       this.teamMemberDetails();
       this.formGroup.get('file')?.clearValidators();
       this.formGroup.get('file')?.updateValueAndValidity();
+    }
+    if (this.data?.temp_id) {
+      this.patchValue(this.data?.changes_data);
+      this.formGroup.disable();
     }
   }
   submitMember() {
@@ -96,9 +105,7 @@ export class NewBlogComponent {
       }
       this.settingService.submitBlog(formData).subscribe({
         next: (res: any) => {
-          this.toastr.success(
-            `Story ${this.data ? 'updated' : 'added'} Successfully`
-          );
+          this.toastr.success(res?.message);
           this.formGroup.enable();
           this.formGroup.reset();
           this.dialogRef.close(res);
@@ -113,21 +120,40 @@ export class NewBlogComponent {
   teamMemberDetails() {
     this.settingService.blogDetails(this.data.id).subscribe({
       next: (res: any) => {
-        this.formGroup.patchValue({
-          title: res?.blog_title,
-          short_description: res?.blog_short_description,
-          description: res?.blog_description??"",
-          website_link: res?.website_link,
-          status: res?.status,
-          published_at: res?.published_at,
-          file_preview: res?.blogImages?.length
-            ? Global.BACKEND_URL + res?.blogImages[0]?.file_path
-            : null,
-        });
-        this.formGroup.get('file')?.clearValidators();
-        this.formGroup.get('file')?.updateValueAndValidity();
+        this.patchValue(res);
       },
       error: (err) => {},
     });
+  }
+  patchValue(res: any) {
+    this.formGroup.patchValue({
+      title: res?.blog_title,
+      short_description: res?.blog_short_description,
+      description: res?.blog_description ?? '',
+      website_link: res?.website_link,
+      status: res?.status,
+      published_at: res?.published_at,
+      file_preview: res?.blogImages?.length
+        ? Global.BACKEND_URL + res?.blogImages[0]?.file_path
+        : null,
+    });
+    this.formGroup.get('file')?.clearValidators();
+    this.formGroup.get('file')?.updateValueAndValidity();
+  }
+  approveContent(content_status: string) {
+    this.dialog
+      .open(ApproveContentComponent, {
+        data: { content_status, ...this.data?.request_details },
+        width: '500px',
+        disableClose: true,
+      })
+      .afterClosed()
+      .subscribe((res: any) => {
+        console.log(res);
+
+        if (res) {
+          this.dialogRef.close(res);
+        }
+      });
   }
 }

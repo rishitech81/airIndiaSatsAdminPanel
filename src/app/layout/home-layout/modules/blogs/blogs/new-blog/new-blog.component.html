@@ -11,15 +11,20 @@
               class="flex justify-between items-center font-semibold text-white"
               id="slide-over-title"
             >
-              {{ data?.id ? "Update" : "Add New" }} Success Story
+              {{ data?.id ? "Update" : data?.temp_id ? "" : "Add New" }} Success
+              Story
+              {{
+                data?.request_details?.action_type
+                  ? (data?.request_details?.action_type | titlecase) +
+                    " Details"
+                  : ""
+              }}
               <button color="warn" mat-dialog-close mat-icon-button>
                 <mat-icon class="text-red-700">close</mat-icon>
               </button>
             </h2>
           </div>
-          <div
-            class="add-wrapper relative my-3 flex-1 px-4 sm:px-6"
-          >
+          <div class="add-wrapper relative my-3 flex-1 px-4 sm:px-6">
             <form class="space-y-1" [formGroup]="formGroup">
               <div>
                 <label class="block text-sm/6 font-medium text-gray-900"
@@ -38,6 +43,16 @@
                   >
                 </label>
                 <div class="mt-2">
+                  <mat-error
+                    class="line-through"
+                    *ngIf="
+                      data?.previous_data &&
+                      data?.previous_data?.blog_title &&
+                      data?.previous_data?.blog_title != formGroup.value.title
+                    "
+                  >
+                    {{ data?.previous_data?.blog_title }}
+                  </mat-error>
                   <mat-form-field>
                     <input
                       formControlName="title"
@@ -74,6 +89,17 @@
                   >
                 </label>
                 <div class="mt-2">
+                  <mat-error
+                    class="line-through"
+                    *ngIf="
+                      data?.previous_data &&
+                      data?.previous_data?.blog_short_description &&
+                      data?.previous_data?.blog_short_description !=
+                        formGroup.value.short_description
+                    "
+                  >
+                    {{ data?.previous_data?.blog_short_description }}
+                  </mat-error>
                   <mat-form-field>
                     <input
                       formControlName="short_description"
@@ -117,7 +143,25 @@
                 <div
                   class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 text-area-sec terms-height"
                 >
-                  <ngx-editor-menu [editor]="editor" [toolbar]="Global.toolbar"> </ngx-editor-menu>
+                  <mat-error
+                    class="line-through"
+                    *ngIf="
+                      data?.previous_data &&
+                      data?.previous_data?.blog_description &&
+                      data?.previous_data?.blog_description !=
+                        formGroup.value.description
+                    "
+                  >
+                    <div
+                      [innerHTML]="data?.previous_data?.blog_description"
+                    ></div>
+                  </mat-error>
+                  <ngx-editor-menu
+                    [disabled]="data?.temp_id"
+                    [editor]="editor"
+                    [toolbar]="Global.toolbar"
+                  >
+                  </ngx-editor-menu>
                   <div class="inner-height" [formGroup]="formGroup">
                     <ngx-editor
                       [editor]="editor"
@@ -197,6 +241,19 @@
                   >
                 </label>
                 <div class="mt-2">
+                  <mat-error
+                    class="line-through"
+                    *ngIf="
+                      data?.previous_data &&
+                      data?.previous_data?.published_at &&
+                      data?.previous_data?.published_at !=
+                        formGroup.value.published_at
+                    "
+                  >
+                    {{
+                      data?.previous_data?.published_at | date : "dd/MM/YYYY"
+                    }}
+                  </mat-error>
                   <mat-form-field>
                     <input
                       matInput
@@ -238,6 +295,18 @@
                   >
                 </label>
                 <div class="mt-2">
+                  <mat-error
+                    class="line-through"
+                    *ngIf="
+                      data?.previous_data &&
+                      data?.previous_data?.status &&
+                      data?.previous_data?.status != formGroup.value.status
+                    "
+                  >
+                    <span [class]="data?.previous_data?.status">
+                      {{ data?.previous_data?.status }}
+                    </span>
+                  </mat-error>
                   <mat-form-field>
                     <mat-select
                       placeholder="Select"
@@ -273,7 +342,7 @@
                     class="absolute right-2 top-2"
                   >
                     <app-menu
-                      [modalItem]="true"
+                      [modalItem]="!data?.temp_id"
                       (initModal)="mediaFile.click()"
                     ></app-menu>
                   </span>
@@ -284,7 +353,9 @@
                       alt=" Media"
                     />
                   </ng-container>
-                  <ng-container *ngIf="!formGroup.value.file_preview">
+                  <ng-container
+                    *ngIf="!formGroup.value.file_preview && !data?.temp_id"
+                  >
                     <div
                       class="flex flex-col items-center justify-center"
                       (click)="mediaFile.click()"
@@ -297,8 +368,13 @@
                     </div>
                   </ng-container>
                 </div>
-                <div class="w-full text-sm pt-1 text-red-500"><b>Note:</b> Upload files in .png, .jpg, .jpeg formats only. 
-                  Recommended file size: 4096 pixels in width and 2296 pixels in height.
+                <div
+                  class="w-full text-sm pt-1 text-red-500"
+                  *ngIf="!data?.temp_id"
+                >
+                  <b>Note:</b> Upload files in .png, .jpg, .jpeg formats only.
+                  Recommended file size: 4096 pixels in width and 2296 pixels in
+                  height.
                 </div>
                 <input
                   type="file"
@@ -323,13 +399,32 @@
               </mat-error>
             </form>
           </div>
-          <div>
+          <div *ngIf="!data?.temp_id">
             <button
               (click)="submitMember()"
               [disabled]="formGroup.disabled"
               class="flex border w-full justify-center px-3 py-3 text-green-500"
             >
               {{ formGroup.disabled ? "Please wait..." : "Save & Continue" }}
+            </button>
+          </div>
+          <div
+            class="flex"
+            *ngIf="
+              data?.request_details?.status === 'pending' && !data?.isViewOnly
+            "
+          >
+            <button
+              (click)="approveContent('approved')"
+              class="flex border w-[50%] justify-center px-3 py-3 text-green-500"
+            >
+              APPROVE
+            </button>
+            <button
+              (click)="approveContent('rejected')"
+              class="flex border w-[50%] justify-center px-3 py-3 text-red-500"
+            >
+              REJECT
             </button>
           </div>
         </div>

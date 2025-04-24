@@ -43,6 +43,9 @@ import { NewFaqCategoryComponent } from '../settings/faqs/faqs-category/new-faq-
 import { SiteInfoComponent } from '../settings/site-info/site-info.component';
 import { TermsConditionsComponent } from '../settings/terms-conditions/terms-conditions.component';
 import { AddTenderComponent } from '../tender/add-tender/add-tender.component';
+import { NewBlogComponent } from '../blogs/blogs/new-blog/new-blog.component';
+import { EditApplicationComponent } from '../career-management/career-details/edit-application/edit-application.component';
+import { NewFaqQuestionComponent } from '../settings/faqs/faq-questions/new-faq-question/new-faq-question.component';
 
 @Component({
   selector: 'app-activity-log',
@@ -123,6 +126,32 @@ export class ActivityLogComponent {
           case 'teams':
             this.dialog
               .open(AddTeamMemberComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'blogs':
+            this.dialog
+              .open(NewBlogComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'job_applicants':
+            this.dialog
+              .open(EditApplicationComponent, {
                 data: dialogData,
                 disableClose: true,
               })
@@ -269,6 +298,19 @@ export class ActivityLogComponent {
           case 'faq_categories':
             this.dialog
               .open(NewFaqCategoryComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchActivityLogList();
+                }
+              });
+            break;
+          case 'faqs':
+            this.dialog
+              .open(NewFaqQuestionComponent, {
                 data: dialogData,
                 disableClose: true,
               })

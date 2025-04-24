@@ -8,6 +8,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
+  MatDialog,
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
@@ -19,9 +20,10 @@ import { ThumbnailComponent } from '../../../../../includes/thumbnail/thumbnail.
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import * as Global from '../../../../../../../global';
-import { NgFor, NgIf } from '@angular/common';
+import { NgFor, NgIf, TitleCasePipe } from '@angular/common';
 import { MatSelectModule } from '@angular/material/select';
 import { SettingsService } from '../../../../../../../core/services/settings.service';
+import { ApproveContentComponent } from 'app/layout/home-layout/modules/content-approvals/approve-content/approve-content.component';
 
 @Component({
   selector: 'app-new-faq-question',
@@ -37,6 +39,7 @@ import { SettingsService } from '../../../../../../../core/services/settings.ser
     MatFormFieldModule,
     MatInputModule,
     NgFor,
+    TitleCasePipe
   ],
   templateUrl: './new-faq-question.component.html',
   styleUrl: './new-faq-question.component.scss',
@@ -52,6 +55,7 @@ export class NewFaqQuestionComponent {
     private authService: AuthService,
     private dialogRef: MatDialogRef<NewFaqQuestionComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
+    private dialog: MatDialog,
     private settingService: SettingsService
   ) {
     this.fetchFaqCategoryList();
@@ -61,6 +65,9 @@ export class NewFaqQuestionComponent {
       answer: [data?.answer ?? null, Validators.required],
       status: [data?.status ?? 'active', Validators.required],
     });
+    if (this.data?.temp_id) {
+      this.faqForm.disable();
+    }
   }
   fetchFaqCategoryList() {
     let params = new URLSearchParams();
@@ -94,5 +101,19 @@ export class NewFaqQuestionComponent {
         },
       });
     }
+  }
+  approveContent(content_status: string) {
+    this.dialog
+      .open(ApproveContentComponent, {
+        data: { content_status, ...this.data?.request_details },
+        width: '500px',
+        disableClose: true,
+      })
+      .afterClosed()
+      .subscribe((res: any) => {
+        if (res) {
+          this.dialogRef.close(res);
+        }
+      });
   }
 }

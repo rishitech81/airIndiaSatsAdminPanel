@@ -43,6 +43,9 @@ import { AboutComponent } from '../pages/about/about.component';
 import { WhyAiSatsComponent } from '../pages/why-ai-sats/why-ai-sats.component';
 import { PageComponent } from '../pages/page/page.component';
 import { SiteInfoComponent } from '../settings/site-info/site-info.component';
+import { NewBlogComponent } from '../blogs/blogs/new-blog/new-blog.component';
+import { EditApplicationComponent } from '../career-management/career-details/edit-application/edit-application.component';
+import { NewFaqQuestionComponent } from '../settings/faqs/faq-questions/new-faq-question/new-faq-question.component';
 @Component({
   selector: 'app-content-approvals',
   imports: [
@@ -121,6 +124,32 @@ export class ContentApprovalsComponent {
           case 'teams':
             this.dialog
               .open(AddTeamMemberComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'blogs':
+            this.dialog
+              .open(NewBlogComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'job_applicants':
+            this.dialog
+              .open(EditApplicationComponent, {
                 data: dialogData,
                 disableClose: true,
               })
@@ -267,6 +296,19 @@ export class ContentApprovalsComponent {
           case 'faq_categories':
             this.dialog
               .open(NewFaqCategoryComponent, {
+                data: dialogData,
+                disableClose: true,
+              })
+              .afterClosed()
+              .subscribe((res: any) => {
+                if (res) {
+                  this.fetchContentApprovalList();
+                }
+              });
+            break;
+          case 'faqs':
+            this.dialog
+              .open(NewFaqQuestionComponent, {
                 data: dialogData,
                 disableClose: true,
               })
