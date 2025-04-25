@@ -24,6 +24,7 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { ApproveContentComponent } from '../../../content-approvals/approve-content/approve-content.component';
+import { MatSelectModule } from '@angular/material/select';
 @Component({
   selector: 'app-new-custom-page',
   imports: [
@@ -38,7 +39,8 @@ import { ApproveContentComponent } from '../../../content-approvals/approve-cont
     NgFor,
     MatDialogModule,
     TitleCasePipe,
-    NgTemplateOutlet
+    NgTemplateOutlet,
+    MatSelectModule
   ],
   templateUrl: './new-custom-page.component.html',
   styleUrl: './new-custom-page.component.scss',
@@ -86,7 +88,7 @@ export class NewCustomPageComponent {
       blfour_feature_list: this.fb.array([]),
       blfive_title: [null],
       blfive_description: [null],
-      blfive_feature_list: [null],
+      blfive_feature_list: this.fb.array([]),
       blone_file_rec: [null],
       blone_file_rec_preview: [null],
       blone_file_sqa_up: [null],
@@ -147,6 +149,16 @@ export class NewCustomPageComponent {
   deleteBlFourNewFeature(index: number) {
     this.blfour_feature_list.removeAt(index);
   }
+  get blfive_feature_list(): FormArray {
+    return this.formGroup.get('blfive_feature_list') as FormArray;
+  }
+  addBlFiveNewFeature(index: number) {
+    let formGroup = this.blfive_feature_list.at(index);
+    this.blfive_feature_list.push(this.blThreeNewFeature());
+  }
+  deleteBlFiveNewFeature(index: number) {
+    this.blfive_feature_list.removeAt(index);
+  }
 
   fetchCMSData() {
     let params = new URLSearchParams();
@@ -177,6 +189,7 @@ export class NewCustomPageComponent {
       delete formData.blone_feature_list;
       delete formData.blthree_feature_list;
       delete formData.blfour_feature_list;
+      delete formData.blfive_feature_list;
       delete formData.file_preview;
       delete formData.blone_file_rec_preview;
       delete formData.blone_file_sqa_up_preview;
@@ -191,6 +204,9 @@ export class NewCustomPageComponent {
       );
       formData.blfour_feature_list = JSON.stringify(
         this.blfour_feature_list.value
+      );
+      formData.blfive_feature_list = JSON.stringify(
+        this.blfive_feature_list.value
       );
       if (!formData.page_id) {
         delete formData.page_id;
@@ -272,6 +288,12 @@ export class NewCustomPageComponent {
             this.blfour_feature_list.push(this.blThreeNewFeature(element));
           });
         }
+        if (res?.blfive_feature_list && res?.blfive_feature_list != 'null') {
+          res.blfive_feature_list = JSON.parse(res.blfive_feature_list);
+          res.blfive_feature_list.forEach((element: any) => {
+            this.blfive_feature_list.push(this.blThreeNewFeature(element));
+          });
+        }
         this.formGroup.patchValue({
           page_id: res?.id,
           page_menu: res?.page_menu,
@@ -306,6 +328,8 @@ export class NewCustomPageComponent {
           blfour_caption_text: res?.blfour_caption_text,
           blfour_title: res?.blfour_title,
           blfour_description: res?.blfour_description,
+          blfive_title: res?.blfive_title,
+          blfive_description: res?.blfive_description,
         });
     }
 }

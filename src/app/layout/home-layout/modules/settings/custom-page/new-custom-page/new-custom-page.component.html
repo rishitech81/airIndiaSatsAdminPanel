@@ -46,41 +46,93 @@
   <div class="flex gap-3">
     <div class="w-full bg-white p-3 rounded">
       <form class="space-y-1" [formGroup]="formGroup">
-        <div>
-          <label class="block text-sm/6 font-medium text-gray-900"
-            >Menu Name
-            <span
-              class="text-red-500"
-              *ngIf="
-                Global.isInputRuleAvailable(formGroup, 'page_menu', 'required')
-              "
-              >*</span
-            >
-          </label>
-          <div class="mt-2">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-sm/6 font-medium text-gray-900"
+              >Menu Name
+              <span
+                class="text-red-500"
+                *ngIf="
+                  Global.isInputRuleAvailable(formGroup, 'page_menu', 'required')
+                "
+                >*</span
+              >
+            </label>
+            <div class="mt-2">
+              <mat-error
+                class="line-through"
+                *ngIf="
+                  dialogData?.previous_data &&
+                  dialogData?.previous_data?.page_menu &&
+                  dialogData?.previous_data?.page_menu !=
+                    formGroup.value.page_menu
+                "
+              >
+                <span>{{ dialogData?.previous_data?.page_menu }}</span>
+              </mat-error>
+              <mat-form-field>
+                <input
+                  formControlName="page_menu"
+                  matInput
+                  [class.is-invalid]="
+                    !Global.isInputValid(formGroup, 'page_menu')
+                  "
+                  placeholder="Type Here"
+                />
+                <mat-error
+                  *ngIf="
+                    !Global.isInputRuleValid(formGroup, 'page_menu', 'required')
+                  "
+                >
+                  This field is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm/6 font-medium text-gray-900"
+              >Status
+              <span
+                class="text-red-500"
+                *ngIf="
+                  Global.isInputRuleAvailable(
+                    formGroup,
+                    'status',
+                    'required'
+                  )
+                "
+              >
+                *</span
+              >
+            </label>
             <mat-error
-              class="line-through"
-              *ngIf="
-                dialogData?.previous_data &&
-                dialogData?.previous_data?.page_menu &&
-                dialogData?.previous_data?.page_menu !=
-                  formGroup.value.page_menu
-              "
-            >
-              <span>{{ dialogData?.previous_data?.page_menu }}</span>
-            </mat-error>
-            <mat-form-field>
-              <input
-                formControlName="page_menu"
+                class="line-through"
+                *ngIf="
+                  dialogData?.previous_data &&
+                  dialogData?.previous_data?.status &&
+                  dialogData?.previous_data?.status != formGroup.value.status
+                "
+              >
+                <span [class]="dialogData?.previous_data?.status">{{
+                  dialogData?.previous_data?.status
+                }}</span>
+              </mat-error>
+            <mat-form-field class="mt-2">
+              
+              <mat-select
+                placeholder="Select"
+                formControlName="status"
                 matInput
                 [class.is-invalid]="
-                  !Global.isInputValid(formGroup, 'page_menu')
+                  !Global.isInputValid(formGroup, 'status')
                 "
-                placeholder="Type Here"
-              />
+              >
+                <mat-option value="active">Active</mat-option>
+                <mat-option value="inactive">Inactive</mat-option>
+              </mat-select>
               <mat-error
                 *ngIf="
-                  !Global.isInputRuleValid(formGroup, 'page_menu', 'required')
+                  !Global.isInputRuleValid(formGroup, 'status', 'required')
                 "
               >
                 This field is required
@@ -1470,6 +1522,201 @@
                         *ngIf="last && !dialogData"
                         class="absolute m-1 right-0 bottom-0 border justify-center text-sm px-3 py-1 text-white bg-red-600 rounded-full hover:bg-red-700"
                         (click)="addBlFourNewFeature(0)"
+                      >
+                        Add More
+                      </button>
+                    </div>
+                  </ng-container>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-2">
+          <div class="p-2 border">
+            <h3>Block Five</h3>
+
+            <div class="grid grid-cols-1 gap-2">
+              
+              <div class="p-2 border">
+               
+                <div>
+                  <label class="block text-sm/6 font-medium text-gray-900"
+                    >Title
+                    <span
+                      class="text-red-500"
+                      *ngIf="
+                        Global.isInputRuleAvailable(
+                          formGroup,
+                          'blfive_title',
+                          'required'
+                        )
+                      "
+                      >*</span
+                    >
+                  </label>
+                  <div class="mt-2">
+                    <mat-error
+                      class="line-through"
+                      *ngIf="
+                        dialogData?.previous_data &&
+                        dialogData?.previous_data?.blfive_title &&
+                        dialogData?.previous_data?.blfive_title !=
+                          formGroup.value.blfive_title
+                      "
+                    >
+                      <span>{{ dialogData?.previous_data?.blfive_title }}</span>
+                    </mat-error>
+                    <mat-form-field>
+                      <input
+                        formControlName="blfive_title"
+                        matInput
+                        [class.is-invalid]="
+                          !Global.isInputValid(formGroup, 'blfive_title')
+                        "
+                        placeholder="Type Here"
+                      />
+                      <mat-error
+                        *ngIf="
+                          !Global.isInputRuleValid(
+                            formGroup,
+                            'blfive_title',
+                            'required'
+                          )
+                        "
+                      >
+                        This field is required
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-sm/6 font-medium text-gray-900"
+                    >Description
+                    <span
+                      class="text-red-500"
+                      *ngIf="
+                        Global.isInputRuleAvailable(
+                          formGroup,
+                          'blfive_description',
+                          'required'
+                        )
+                      "
+                      >*</span
+                    >
+                  </label>
+                  <div class="mt-2">
+                    <mat-error
+                      class="line-through"
+                      *ngIf="
+                        dialogData?.previous_data &&
+                        dialogData?.previous_data?.blfive_description &&
+                        dialogData?.previous_data?.blfive_description !=
+                          formGroup.value.blfive_description
+                      "
+                    >
+                      <span>{{
+                        dialogData?.previous_data?.blfive_description
+                      }}</span>
+                    </mat-error>
+                    <mat-form-field>
+                      <textarea
+                        formControlName="blfive_description"
+                        matInput
+                        [class.is-invalid]="
+                          !Global.isInputValid(formGroup, 'blfive_description')
+                        "
+                        placeholder="Type Here"
+                      ></textarea>
+                      <mat-error
+                        *ngIf="
+                          !Global.isInputRuleValid(
+                            formGroup,
+                            'blfive_description',
+                            'required'
+                          )
+                        "
+                      >
+                        This field is required
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="block relative mb-2"
+              formArrayName="blfive_feature_list"
+            >
+              <label
+                class="flex justify-between items-center my-2 text-sm/6 font-medium text-gray-900"
+              >
+                Feature List
+                <button
+                  *ngIf="blfive_feature_list.value.length == 0 && !dialogData"
+                  class="float-right flex border justify-center text-sm px-3 py-1 text-white bg-red-600 rounded-full hover:bg-red-700"
+                  (click)="addBlFiveNewFeature(0)"
+                >
+                  Add Feature
+                </button>
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <ng-container
+                  *ngFor="
+                    let item of blfive_feature_list.controls;
+                    let index = index;
+                    let last = last;
+                    let first = first
+                  "
+                >
+                  <ng-container [formGroupName]="index">
+                    <div class="w-full relative border p-3 mb-2">
+                      <div
+                        class="absolute -left-3 -top-3 bg-red-500 text-white px-2 py-0.5"
+                      >
+                        {{ index + 1 }}
+                      </div>
+                      <mat-form-field>
+                        <mat-label>Title</mat-label>
+                        <input
+                          formControlName="title"
+                          matInput
+                          [class.is-invalid]="
+                            blfive_feature_list.at(index).get('title')
+                              ?.errors &&
+                            blfive_feature_list.at(index).get('title')?.touched
+                          "
+                          placeholder="Type Title Here"
+                        />
+                      </mat-form-field>
+                      <mat-form-field>
+                        <mat-label>Description</mat-label>
+                        <textarea
+                          formControlName="description"
+                          matInput
+                          [class.is-invalid]="
+                            blfive_feature_list.at(index).get('description')
+                              ?.errors &&
+                            blfive_feature_list.at(index).get('description')
+                              ?.touched
+                          "
+                          placeholder="Type Description Here"
+                        ></textarea>
+                      </mat-form-field>
+
+                      <button
+                        *ngIf="!dialogData"
+                        class="absolute left-0 bottom-0 text-sm/6"
+                        (click)="deleteBlFiveNewFeature(index)"
+                      >
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                      <button
+                        *ngIf="last && !dialogData"
+                        class="absolute m-1 right-0 bottom-0 border justify-center text-sm px-3 py-1 text-white bg-red-600 rounded-full hover:bg-red-700"
+                        (click)="addBlFiveNewFeature(0)"
                       >
                         Add More
                       </button>
