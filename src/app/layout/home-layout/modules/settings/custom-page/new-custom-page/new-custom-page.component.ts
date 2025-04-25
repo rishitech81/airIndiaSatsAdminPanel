@@ -40,7 +40,7 @@ import { MatSelectModule } from '@angular/material/select';
     MatDialogModule,
     TitleCasePipe,
     NgTemplateOutlet,
-    MatSelectModule
+    MatSelectModule,
   ],
   templateUrl: './new-custom-page.component.html',
   styleUrl: './new-custom-page.component.scss',
@@ -73,6 +73,7 @@ export class NewCustomPageComponent {
       display_text: [null, Validators.required],
       file_preview: [null],
       file: [null],
+      is_fdel:[null],
       blone_caption_text: [null],
       blone_title: [null],
       blone_short_quotes: [null],
@@ -91,14 +92,19 @@ export class NewCustomPageComponent {
       blfive_feature_list: this.fb.array([]),
       blone_file_rec: [null],
       blone_file_rec_preview: [null],
+      is_fdel_rec:[null],
       blone_file_sqa_up: [null],
       blone_file_sqa_up_preview: [null],
+      is_fdel_sqa_up: [null],
       blone_file_sqa_dn: [null],
       blone_file_sqa_dn_preview: [null],
+      is_fdel_sqa_dn: [null],
       bltwo_strip_file: [null],
       bltwo_strip_file_preview: [null],
+      is_fdel_strip: [null],
       blfour_file: [null],
       blfour_file_preview: [null],
+      is_fdel_four: [null],
     });
     if (this.id) {
       this.fetchCMSData();
@@ -165,7 +171,7 @@ export class NewCustomPageComponent {
     params.set('page_id', this.id);
     this.settingService.customPageDetails(params).subscribe({
       next: (res: any) => {
-        this.patchValue(res)
+        this.patchValue(res);
       },
     });
   }
@@ -179,9 +185,8 @@ export class NewCustomPageComponent {
       this.editInfo = !this.editInfo;
     }
   }
-  onSubmit() {
+  onSubmit(stay_same_page: boolean = false) {
     this.formGroup.markAllAsTouched();
-    console.log(this.formGroup.value);
 
     if (this.formGroup.valid) {
       this.formGroup.disable();
@@ -210,28 +215,46 @@ export class NewCustomPageComponent {
       );
       if (!formData.page_id) {
         delete formData.page_id;
+        delete formData.is_fdel
+        delete formData.is_fdel_sqa_up
+        delete formData.is_fdel_sqa_dn
+        delete formData.blone_file_rec
+        delete formData.is_fdel_strip
+        delete formData.is_fdel_four
       } else {
-        formData.is_fdel = 'n';
+        if (formData.is_fdel != 'y') {
+          formData.is_fdel = 'n';
+        }
         if (!formData.file) {
           delete formData.file;
         }
-        formData.is_fdel_sqa_up = 'n';
+        if (formData.is_fdel_sqa_up != 'y') {
+          formData.is_fdel_sqa_up = 'n';
+        }
         if (!formData.blone_file_sqa_up) {
           delete formData.blone_file_sqa_up;
         }
-        formData.is_fdel_sqa_dn = 'n';
+        if (formData.is_fdel_sqa_dn != 'y') {
+          formData.is_fdel_sqa_dn = 'n';
+        }
         if (!formData.blone_file_sqa_dn) {
           delete formData.blone_file_sqa_dn;
         }
-        formData.is_fdel_rec = 'n';
+        if (formData.is_fdel_rec != 'y') {
+          formData.is_fdel_rec = 'n';
+        }
         if (!formData.blone_file_rec) {
           delete formData.blone_file_rec;
         }
-        formData.is_fdel_strip = 'n';
+        if (formData.is_fdel_strip != 'y') {
+          formData.is_fdel_strip = 'n';
+        }
         if (!formData.bltwo_strip_file) {
           delete formData.bltwo_strip_file;
         }
-        formData.is_fdel_four = 'n';
+        if (formData.is_fdel_four != 'y') {
+          formData.is_fdel_four = 'n';
+        }
         if (!formData.blfour_file) {
           delete formData.blfour_file;
         }
@@ -240,7 +263,11 @@ export class NewCustomPageComponent {
       this.settingService.submitCustomPage(formData).subscribe({
         next: (res: any) => {
           this.editInfo = !this.editInfo;
-          this.router.navigateByUrl('/settings/custom-page');
+          if (stay_same_page) {
+            this.fetchCMSData();
+          } else {
+            this.router.navigateByUrl('/settings/custom-page');
+          }
           this.toastr.success(res?.message);
         },
         error: (err: any) => {
@@ -252,84 +279,92 @@ export class NewCustomPageComponent {
   ngOnDestroy(): void {
     this.editor.destroy();
   }
-    approveContent(content_status: string) {
-      this.dialog
-        .open(ApproveContentComponent, {
-          data: { content_status, ...this.dialogData?.request_details },
-          width: '500px',
-          disableClose: true,
-        })
-        .afterClosed()
-        .subscribe((res: any) => {
-          if (res) {
-            this.dialogRef.close(res);
-          }
-        });
+  approveContent(content_status: string) {
+    this.dialog
+      .open(ApproveContentComponent, {
+        data: { content_status, ...this.dialogData?.request_details },
+        width: '500px',
+        disableClose: true,
+      })
+      .afterClosed()
+      .subscribe((res: any) => {
+        if (res) {
+          this.dialogRef.close(res);
+        }
+      });
+  }
+  patchValue(res: any) {
+    this.blone_feature_list.clear();
+    this.blthree_feature_list.clear();
+    this.blfour_feature_list.clear();
+    if (res?.blone_feature_list) {
+      res.blone_feature_list = JSON.parse(res.blone_feature_list);
+      res.blone_feature_list.forEach((element: any) => {
+        this.blone_feature_list.push(this.blOneNewFeature(element));
+      });
     }
-    patchValue(res: any) {
-      this.blone_feature_list.clear();
-        this.blthree_feature_list.clear();
-        this.blfour_feature_list.clear();
-        if (res?.blone_feature_list) {
-          res.blone_feature_list = JSON.parse(res.blone_feature_list);
-          res.blone_feature_list.forEach((element: any) => {
-            this.blone_feature_list.push(this.blOneNewFeature(element));
-          });
-        }
-        if (res?.blthree_feature_list) {
-          res.blthree_feature_list = JSON.parse(res.blthree_feature_list);
-          res.blthree_feature_list.forEach((element: any) => {
-            this.blthree_feature_list.push(this.blThreeNewFeature(element));
-          });
-        }
-        if (res?.blfour_feature_list) {
-          res.blfour_feature_list = JSON.parse(res.blfour_feature_list);
-          res.blfour_feature_list.forEach((element: any) => {
-            this.blfour_feature_list.push(this.blThreeNewFeature(element));
-          });
-        }
-        if (res?.blfive_feature_list && res?.blfive_feature_list != 'null') {
-          res.blfive_feature_list = JSON.parse(res.blfive_feature_list);
-          res.blfive_feature_list.forEach((element: any) => {
-            this.blfive_feature_list.push(this.blThreeNewFeature(element));
-          });
-        }
-        this.formGroup.patchValue({
-          page_id: res?.id,
-          page_menu: res?.page_menu,
-          page_title: res?.page_title,
-          status: res?.status,
-          display_text: res?.display_text,
-          file_preview: res?.file_path
-            ? Global.BACKEND_URL + res?.file_path
-            : null,
-          blone_file_rec_preview: res?.blone_file_rec
-            ? Global.BACKEND_URL + res?.blone_file_rec
-            : null,
-          blone_file_sqa_up_preview: res?.blone_file_sqa_up
-            ? Global.BACKEND_URL + res?.blone_file_sqa_up
-            : null,
-          blone_file_sqa_dn_preview: res?.blone_file_sqa_dn
-            ? Global.BACKEND_URL + res?.blone_file_sqa_dn
-            : null,
-          bltwo_strip_file_preview: res?.bltwo_strip_file
-            ? Global.BACKEND_URL + res?.bltwo_strip_file
-            : null,
-          blfour_file_preview: res?.blfour_file
-            ? Global.BACKEND_URL + res?.blfour_file
-            : null,
-          blone_caption_text: res?.blone_caption_text,
-          blone_title: res?.blone_title,
-          blone_short_quotes: res?.blone_short_quotes,
-          blone_description: res?.blone_description,
-          blthree_title: res?.blthree_title,
-          blthree_caption_text: res?.blthree_caption_text,
-          blthree_description: res?.blthree_description,
-          blfour_caption_text: res?.blfour_caption_text,
-          blfour_title: res?.blfour_title,
-          blfour_description: res?.blfour_description,
-          blfive_title: res?.blfive_title,
-          blfive_description: res?.blfive_description,
-        });
+    if (res?.blthree_feature_list) {
+      res.blthree_feature_list = JSON.parse(res.blthree_feature_list);
+      res.blthree_feature_list.forEach((element: any) => {
+        this.blthree_feature_list.push(this.blThreeNewFeature(element));
+      });
     }
+    if (res?.blfour_feature_list) {
+      res.blfour_feature_list = JSON.parse(res.blfour_feature_list);
+      res.blfour_feature_list.forEach((element: any) => {
+        this.blfour_feature_list.push(this.blThreeNewFeature(element));
+      });
+    }
+    if (res?.blfive_feature_list && res?.blfive_feature_list != 'null') {
+      res.blfive_feature_list = JSON.parse(res.blfive_feature_list);
+      res.blfive_feature_list.forEach((element: any) => {
+        this.blfive_feature_list.push(this.blThreeNewFeature(element));
+      });
+    }
+    this.formGroup.patchValue({
+      page_id: res?.id,
+      page_menu: res?.page_menu,
+      page_title: res?.page_title,
+      status: res?.status,
+      display_text: res?.display_text,
+      file_preview: res?.file_path ? Global.BACKEND_URL + res?.file_path : null,
+      blone_file_rec_preview: res?.blone_file_rec
+        ? Global.BACKEND_URL + res?.blone_file_rec
+        : null,
+      blone_file_sqa_up_preview: res?.blone_file_sqa_up
+        ? Global.BACKEND_URL + res?.blone_file_sqa_up
+        : null,
+      blone_file_sqa_dn_preview: res?.blone_file_sqa_dn
+        ? Global.BACKEND_URL + res?.blone_file_sqa_dn
+        : null,
+      bltwo_strip_file_preview: res?.bltwo_strip_file
+        ? Global.BACKEND_URL + res?.bltwo_strip_file
+        : null,
+      blfour_file_preview: res?.blfour_file
+        ? Global.BACKEND_URL + res?.blfour_file
+        : null,
+      blone_caption_text: res?.blone_caption_text,
+      blone_title: res?.blone_title,
+      blone_short_quotes: res?.blone_short_quotes,
+      blone_description: res?.blone_description,
+      blthree_title: res?.blthree_title,
+      blthree_caption_text: res?.blthree_caption_text,
+      blthree_description: res?.blthree_description,
+      blfour_caption_text: res?.blfour_caption_text,
+      blfour_title: res?.blfour_title,
+      blfour_description: res?.blfour_description,
+      blfive_title: res?.blfive_title,
+      blfive_description: res?.blfive_description,
+    });
+  }
+  deleteFile(item: any) {
+    this.formGroup.patchValue({
+      [item?.file]: null,
+      [item?.file_preview]: null,
+      [item?.is_fdel]: 'y',
+    });
+    if (this.id) {
+      this.onSubmit(true);
+    }
+  }
 }
