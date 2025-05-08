@@ -63,12 +63,12 @@ export class AddTeamMemberComponent {
     this.editor = new Editor();
 
     this.formGroup = this.fb.group({
-      designation: [null, Validators.compose([Validators.required])],
-      member_name: [null, Validators.compose([Validators.required])],
+      designation: ["", Validators.compose([Validators.required])],
+      member_name: ["", Validators.compose([Validators.required])],
       description: ['', Validators.compose([Validators.required])],
-      facebook_link: [null],
-      linkedin_link: [null],
-      twitter_link: [null],
+      facebook_link: [""],
+      linkedin_link: [""],
+      twitter_link: [""],
       status: ['active', Validators.compose([Validators.required])],
       file: [null, Validators.compose([Validators.required])],
       file_preview: [null],
@@ -124,7 +124,7 @@ export class AddTeamMemberComponent {
       linkedin_link: res?.linkedin_link,
       twitter_link: res?.twitter_link,
       status: res?.status,
-      file_preview: res?.file_path ? Global.BACKEND_URL + res?.file_path : null,
+      file_preview: res?.file_path ? Global.BACKEND_URL + res?.file_path : "",
     });
     this.formGroup.get('file')?.clearValidators();
     this.formGroup.get('file')?.updateValueAndValidity();

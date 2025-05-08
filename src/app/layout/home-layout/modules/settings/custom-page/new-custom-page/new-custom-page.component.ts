@@ -66,45 +66,45 @@ export class NewCustomPageComponent {
   ngOnInit(): void {
     this.editor = new Editor();
     this.formGroup = this.fb.group({
-      page_id: [null],
-      page_menu: [null, Validators.required],
-      page_title: [null, Validators.required],
+      page_id: [""],
+      page_menu: ["", Validators.required],
+      page_title: ["", Validators.required],
       status: ['active', Validators.required],
-      display_text: [null, Validators.required],
-      file_preview: [null],
-      file: [null],
-      is_fdel:[null],
-      blone_caption_text: [null],
-      blone_title: [null],
-      blone_short_quotes: [null],
-      blone_description: [null],
+      display_text: ["", Validators.required],
+      file_preview: [""],
+      file: [""],
+      is_fdel:[""],
+      blone_caption_text: [""],
+      blone_title: [""],
+      blone_short_quotes: [""],
+      blone_description: [""],
       blone_feature_list: this.fb.array([]),
-      blthree_title: [null],
-      blthree_caption_text: [null],
-      blthree_description: [null],
+      blthree_title: [""],
+      blthree_caption_text: [""],
+      blthree_description: [""],
       blthree_feature_list: this.fb.array([]),
-      blfour_caption_text: [null],
-      blfour_title: [null],
-      blfour_description: [null],
+      blfour_caption_text: [""],
+      blfour_title: [""],
+      blfour_description: [""],
       blfour_feature_list: this.fb.array([]),
-      blfive_title: [null],
-      blfive_description: [null],
+      blfive_title: [""],
+      blfive_description: [""],
       blfive_feature_list: this.fb.array([]),
-      blone_file_rec: [null],
-      blone_file_rec_preview: [null],
-      is_fdel_rec:[null],
-      blone_file_sqa_up: [null],
-      blone_file_sqa_up_preview: [null],
-      is_fdel_sqa_up: [null],
-      blone_file_sqa_dn: [null],
-      blone_file_sqa_dn_preview: [null],
-      is_fdel_sqa_dn: [null],
-      bltwo_strip_file: [null],
-      bltwo_strip_file_preview: [null],
-      is_fdel_strip: [null],
-      blfour_file: [null],
-      blfour_file_preview: [null],
-      is_fdel_four: [null],
+      blone_file_rec: [""],
+      blone_file_rec_preview: [""],
+      is_fdel_rec:[""],
+      blone_file_sqa_up: [""],
+      blone_file_sqa_up_preview: [""],
+      is_fdel_sqa_up: [""],
+      blone_file_sqa_dn: [""],
+      blone_file_sqa_dn_preview: [""],
+      is_fdel_sqa_dn: [""],
+      bltwo_strip_file: [""],
+      bltwo_strip_file_preview: [""],
+      is_fdel_strip: [""],
+      blfour_file: [""],
+      blfour_file_preview: [""],
+      is_fdel_four: [""],
     });
     if (this.id) {
       this.fetchCMSData();
@@ -126,7 +126,7 @@ export class NewCustomPageComponent {
   }
   blOneNewFeature(item: any = {}) {
     return this.fb.group({
-      title: [item?.title ?? null, Validators.required],
+      title: [item?.title ?? "", Validators.required],
     });
   }
   get blthree_feature_list(): FormArray {
@@ -141,8 +141,8 @@ export class NewCustomPageComponent {
   }
   blThreeNewFeature(item: any = {}) {
     return this.fb.group({
-      title: [item?.title ?? null, Validators.required],
-      description: [item?.description ?? null, Validators.required],
+      title: [item?.title ?? "", Validators.required],
+      description: [item?.description ?? "", Validators.required],
     });
   }
   get blfour_feature_list(): FormArray {
@@ -327,22 +327,22 @@ export class NewCustomPageComponent {
       page_title: res?.page_title,
       status: res?.status,
       display_text: res?.display_text,
-      file_preview: res?.file_path ? Global.BACKEND_URL + res?.file_path : null,
+      file_preview: res?.file_path ? Global.BACKEND_URL + res?.file_path : "",
       blone_file_rec_preview: res?.blone_file_rec
         ? Global.BACKEND_URL + res?.blone_file_rec
-        : null,
+        : "",
       blone_file_sqa_up_preview: res?.blone_file_sqa_up
         ? Global.BACKEND_URL + res?.blone_file_sqa_up
-        : null,
+        : "",
       blone_file_sqa_dn_preview: res?.blone_file_sqa_dn
         ? Global.BACKEND_URL + res?.blone_file_sqa_dn
-        : null,
+        : "",
       bltwo_strip_file_preview: res?.bltwo_strip_file
         ? Global.BACKEND_URL + res?.bltwo_strip_file
-        : null,
+        : "",
       blfour_file_preview: res?.blfour_file
         ? Global.BACKEND_URL + res?.blfour_file
-        : null,
+        : "",
       blone_caption_text: res?.blone_caption_text,
       blone_title: res?.blone_title,
       blone_short_quotes: res?.blone_short_quotes,
