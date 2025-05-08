@@ -14,11 +14,11 @@
                 *ngIf="data?.action === 'view'; else addUpdateTitleBlock"
               >
                 <!-- {{ Global.humanize(data?.type) }} -->
-                News & Event Details
+                News & Events Details
               </ng-container>
               <ng-template #addUpdateTitleBlock>
                 {{ data?.id ? "Update " : data?.temp_id ? "" : "Add " }} News &
-                Event
+                Events
                 {{
                   data?.request_details?.action_type
                     ? (data?.request_details?.action_type | titlecase) +
