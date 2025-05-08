@@ -72,7 +72,7 @@ export class NewFaqQuestionComponent {
   fetchFaqCategoryList() {
     let params = new URLSearchParams();
     params.set('limit', '100');
-    this.settingService.faqCategoryList(params).subscribe({
+    this.settingService.faqCategory(params).subscribe({
       next: (res: any) => {
         const { results, limit, page, total_pages, total_records } = res;
         this.category_list = results ?? [];

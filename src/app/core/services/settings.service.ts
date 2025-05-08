@@ -20,6 +20,9 @@ export class SettingsService {
   faqCategoryList(params: URLSearchParams) {
     return this.httpService.get(`admin/faq/category/list?${params.toString()}`);
   }
+  faqCategory(params: URLSearchParams) {
+    return this.httpService.get(`admin/faq-category?${params.toString()}`);
+  }
   userTypeList(params: URLSearchParams) {
     return this.httpService.get(`admin/user/type?${params.toString()}`);
   }

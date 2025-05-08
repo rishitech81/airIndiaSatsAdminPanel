@@ -56,7 +56,7 @@ export class NewFaqCategoryComponent {
       category_name: [null, Validators.compose([Validators.required])],
       status: ['active', Validators.compose([Validators.required])],
     });
-    if (data.id) {
+    if (data?.id) {
       this.patchValue(data);
     }
     if (data?.temp_id) {

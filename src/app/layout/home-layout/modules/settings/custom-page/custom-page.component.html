@@ -37,7 +37,7 @@
               >
                 {{ item?.page_title }}
               </td>
-              <td>{{ item?.created_at | date : "dd-MM-yy" }}</td>
+              <td>{{ item?.created_at | date : "dd-MM-yy hh:mm a" }}</td>
               <td class="text-center">
                 <span [class]="item?.status">
                   {{ item?.status }}

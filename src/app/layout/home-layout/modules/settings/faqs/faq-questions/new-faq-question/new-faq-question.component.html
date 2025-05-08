@@ -10,7 +10,7 @@
               class="flex mb-0 justify-between items-center font-semibold text-white"
               id="slide-over-title"
             >
-              {{ data?.id ? "Update " : data?.temp_id ? "" : "Add " }} Faq
+              {{ data?.id ? "Update " : data?.temp_id ? "" : "Add " }} FAQ
               Questions
               {{
                 data?.request_details?.action_type
@@ -24,7 +24,7 @@
             </h2>
           </div>
           <div class="relative my-3 flex-1 px-4 sm:px-6">
-            <form class="space-y-6" [formGroup]="faqForm">
+            <form class="space-y-1" [formGroup]="faqForm">
               <div>
                 <label class="block text-sm/6 font-medium text-gray-900"
                   >Category
@@ -176,6 +176,21 @@
                 </div>
               </div>
               <div class="mt-2">
+                <label class="block text-sm/6 font-medium text-gray-900"
+                >Status
+                <span
+                  class="text-red-500"
+                  *ngIf="
+                    Global.isInputRuleAvailable(
+                      faqForm,
+                      'status',
+                      'required'
+                    )
+                  "
+                >
+                  *</span
+                >
+              </label>
                 <mat-error
                   class="line-through"
                   *ngIf="
