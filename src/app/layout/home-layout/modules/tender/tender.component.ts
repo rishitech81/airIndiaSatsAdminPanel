@@ -47,7 +47,7 @@ export class TenderComponent implements OnInit {
   ngOnInit(): void {}
   addItem(data: any = null) {
     this.router.navigateByUrl(
-      '/tender/' + (data?.id ? 'edit/' + data.id : 'add')
+      '/tender/' + (data?.id ? 'edit/' + data?.id : 'add')
     );
   }
   fetchTenderList() {

@@ -120,7 +120,7 @@ export class AddNewServicesComponent {
       let formData = this.formGroup.getRawValue();
 
       if (this.data?.id) {
-        formData.id = this.data.id;
+        formData.id = this.data?.id;
       }
       delete formData.why_reason_list;
       delete formData.file_preview;

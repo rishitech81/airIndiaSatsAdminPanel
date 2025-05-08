@@ -56,7 +56,7 @@ export class NewContactPurposeComponent {
       name: [null, Validators.compose([Validators.required])],
       status: ['active', Validators.compose([Validators.required])],
     });
-    if (data.id) {
+    if (data?.id) {
       this.patchValue(data);
     }
     if (data?.temp_id) {
@@ -70,7 +70,7 @@ export class NewContactPurposeComponent {
       this.formGroup.disable();
       let formData = this.formGroup.getRawValue();
       if (this.data?.id) {
-        formData.id = this.data.id;
+        formData.id = this.data?.id;
       }
       this.settingService.submitContactPurpose(formData).subscribe({
         next: (res: any) => {

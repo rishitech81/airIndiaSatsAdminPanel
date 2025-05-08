@@ -95,7 +95,7 @@ export class AddAwardsComponent implements OnInit {
       let formData = this.formGroup.getRawValue();
 
       if (this.data?.id) {
-        formData.id = this.data.id;
+        formData.id = this.data?.id;
       }
       delete formData.file_preview;
       if (!formData.file) {

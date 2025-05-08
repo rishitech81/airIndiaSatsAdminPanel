@@ -112,7 +112,7 @@ export class AddCareerManagementComponent implements OnInit {
       let formData = this.formGroup.getRawValue();
 
       if (this.data?.id) {
-        formData.id = this.data.id;
+        formData.id = this.data?.id;
       }
       this.pageService.submitCareer(formData).subscribe({
         next: (res: any) => {

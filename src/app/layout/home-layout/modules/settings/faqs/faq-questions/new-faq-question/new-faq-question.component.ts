@@ -87,7 +87,7 @@ export class NewFaqQuestionComponent {
       this.faqForm.disable();
       let formData = this.faqForm.getRawValue();
       if (this.data?.id) {
-        formData.id = this.data.id;
+        formData.id = this.data?.id;
       }
       this.settingService.submitFAQ(formData).subscribe({
         next: (res: any) => {

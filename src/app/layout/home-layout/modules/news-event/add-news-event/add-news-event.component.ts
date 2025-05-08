@@ -121,7 +121,7 @@ export class AddNewsEventComponent implements OnInit {
         'YYYY-MM-DD'
       );
       if (this.data?.id) {
-        formData.id = this.data.id;
+        formData.id = this.data?.id;
       }
       delete formData.file_preview;
       if (!formData.file) {

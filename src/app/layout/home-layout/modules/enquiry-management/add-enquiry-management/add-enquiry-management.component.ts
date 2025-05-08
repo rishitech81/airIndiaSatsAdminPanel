@@ -73,7 +73,7 @@ export class AddEnquiryManagementComponent implements OnInit {
       this.formGroup.disable();
       // let formData = this.formGroup.getRawValue();
       // if (this.data?.id) {
-      //   formData.id = this.data.id;
+      //   formData.id = this.data?.id;
       // }
       let apiUrl = this.httpService.post(this.editUrl, this.formGroup.value);
 

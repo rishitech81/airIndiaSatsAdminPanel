@@ -76,7 +76,7 @@ export class AddNewUserComponent {
       let formData = this.formGroup.getRawValue();
       if (this.data?.id) {
         delete formData.email
-        formData.id = this.data.id;
+        formData.id = this.data?.id;
       }
       if (!formData.password) {
         delete formData.password;
@@ -106,7 +106,7 @@ export class AddNewUserComponent {
     });
   }
   userDetails() {
-    this.settingService.userDetails(this.data.id).subscribe({
+    this.settingService.userDetails(this.data?.id).subscribe({
       next: (res: any) => {
         this.formGroup.patchValue({
           name: res?.name,

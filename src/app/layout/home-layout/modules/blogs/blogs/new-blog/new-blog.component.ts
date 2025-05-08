@@ -103,7 +103,7 @@ export class NewBlogComponent {
       this.formGroup.disable();
       let formData = this.formGroup.getRawValue();
       if (this.data?.id) {
-        formData.id = this.data.id;
+        formData.id = this.data?.id;
       }
       delete formData.file_preview;
       if (!formData.file) {
@@ -129,7 +129,7 @@ export class NewBlogComponent {
   }
 
   teamMemberDetails() {
-    this.settingService.blogDetails(this.data.id).subscribe({
+    this.settingService.blogDetails(this.data?.id).subscribe({
       next: (res: any) => {
         this.patchValue(res);
       },

@@ -81,7 +81,7 @@ export class AddTenderComponent implements OnInit {
       start_at: [null, Validators.required],
       end_at: [null, Validators.required],
       corrigendum_tender: ['yes', Validators.required],
-      tender_status: ['open', Validators.required],
+      tender_status: ['open'],
       status: ['active', Validators.required],
       corrigendum_start_at: [null],
       corrigendum_end_at: [null],
@@ -119,7 +119,7 @@ export class AddTenderComponent implements OnInit {
       let formData = this.formGroup.getRawValue();
 
       if (this.data?.id) {
-        formData.id = this.data.id;
+        formData.id = this.data?.id;
         formData.is_fdel = 'n';
         formData.is_fco_del = 'n';
       }

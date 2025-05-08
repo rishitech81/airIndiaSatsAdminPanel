@@ -68,7 +68,7 @@ export class NewCredentialsComponent {
       file_preview: [null],
       status: [data?.status ?? 'active', Validators.required],
     });
-    if (data.id) {
+    if (data?.id) {
       this.patchValue(data);
   
     }
@@ -96,7 +96,7 @@ export class NewCredentialsComponent {
       let formData = this.formGroup.getRawValue();
       delete formData.file_preview;
       if (this.data?.id) {
-        formData.id = this.data.id;
+        formData.id = this.data?.id;
       }
       if (!formData?.file) {
         delete formData.file;

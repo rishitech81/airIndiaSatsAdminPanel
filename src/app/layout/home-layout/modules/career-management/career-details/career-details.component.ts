@@ -65,7 +65,7 @@ export class CareerDetailsComponent {
   }
   addItem(data: any = null) {
     this.router.navigateByUrl(
-      '/career/' + (data?.id ? 'edit/' + data.id : 'add')
+      '/career/' + (data?.id ? 'edit/' + data?.id : 'add')
     );
   }
 

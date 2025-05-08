@@ -54,7 +54,7 @@ export class NewCertificateComponent {
       certificate_name: [null, Validators.compose([Validators.required])],
       status: ['active', Validators.compose([Validators.required])],
     });
-    if (data.id) {
+    if (data?.id) {
       this.patchValue(data);
     }
     if (data?.temp_id) {
@@ -68,7 +68,7 @@ export class NewCertificateComponent {
       this.formGroup.disable();
       let formData = this.formGroup.getRawValue();
       if (this.data?.id) {
-        formData.id = this.data.id;
+        formData.id = this.data?.id;
       }
       this.settingService.submitCredentialCertificate(formData).subscribe({
         next: (res: any) => {

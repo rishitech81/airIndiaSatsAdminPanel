@@ -70,7 +70,7 @@ export class NewFaqCategoryComponent {
       this.formGroup.disable();
       let formData = this.formGroup.getRawValue();
       if (this.data?.id) {
-        formData.id = this.data.id;
+        formData.id = this.data?.id;
       }
       this.settingService.submitFaqCategory(formData).subscribe({
         next: (res: any) => {

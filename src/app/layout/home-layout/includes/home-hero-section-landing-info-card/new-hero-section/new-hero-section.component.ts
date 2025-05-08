@@ -180,7 +180,7 @@ export class NewHeroSectionComponent {
       this.homeHeroSecForm.disable();
       let formData = this.homeHeroSecForm.getRawValue();
       if (this.data?.id) {
-        formData.id = this.data.id;
+        formData.id = this.data?.id;
         formData.setting_id = this.data.setting_id;
       }
       this.master.addHeroSectionData(formData).subscribe({
