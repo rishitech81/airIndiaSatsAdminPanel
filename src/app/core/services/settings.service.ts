@@ -190,6 +190,11 @@ export class SettingsService {
     return this.httpService.get(
       `admin/credential/category/list?${params.toString()}`
     );
+  }  
+  credentialsCategory(params: URLSearchParams) {
+    return this.httpService.get(
+      `admin/credential-category?${params.toString()}`
+    );
   }
   submitCredentialCategory(payload: any) {
     if (payload?.id) {

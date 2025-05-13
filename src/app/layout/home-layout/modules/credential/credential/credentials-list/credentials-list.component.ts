@@ -81,7 +81,7 @@ Global = Global;
   fetchCredentialsCategoryList() {
     let params = new URLSearchParams();
     params.set('limit', '100');
-    this.settingService.credentialsCategoryList(params).subscribe({
+    this.settingService.credentialsCategory(params).subscribe({
       next: (res: any) => {
         const { results, limit, page, total_pages, total_records } = res;
         this.category_list = results ?? [];
