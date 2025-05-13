@@ -215,12 +215,13 @@ export class NewCustomPageComponent {
       );
       if (!formData.page_id) {
         delete formData.page_id;
-        delete formData.is_fdel
-        delete formData.is_fdel_sqa_up
-        delete formData.is_fdel_sqa_dn
-        delete formData.blone_file_rec
-        delete formData.is_fdel_strip
-        delete formData.is_fdel_four
+        delete formData.is_fdel;
+        delete formData.is_fdel_rec;
+        delete formData.is_fdel_sqa_up;
+        delete formData.is_fdel_sqa_dn;
+        delete formData.blone_file_rec;
+        delete formData.is_fdel_strip;
+        delete formData.is_fdel_four;
       } else {
         if (formData.is_fdel != 'y') {
           formData.is_fdel = 'n';
