@@ -324,10 +324,10 @@ export class NewCustomPageComponent {
     }
     this.formGroup.patchValue({
       page_id: res?.id,
-      page_menu: res?.page_menu,
-      page_title: res?.page_title,
-      status: res?.status,
-      display_text: res?.display_text,
+      page_menu: res?.page_menu??"",
+      page_title: res?.page_title??"",
+      status: res?.status??"",
+      display_text: res?.display_text??"",
       file_preview: res?.file_path ? Global.BACKEND_URL + res?.file_path : "",
       blone_file_rec_preview: res?.blone_file_rec
         ? Global.BACKEND_URL + res?.blone_file_rec
@@ -344,18 +344,18 @@ export class NewCustomPageComponent {
       blfour_file_preview: res?.blfour_file
         ? Global.BACKEND_URL + res?.blfour_file
         : "",
-      blone_caption_text: res?.blone_caption_text,
-      blone_title: res?.blone_title,
-      blone_short_quotes: res?.blone_short_quotes,
-      blone_description: res?.blone_description,
-      blthree_title: res?.blthree_title,
-      blthree_caption_text: res?.blthree_caption_text,
-      blthree_description: res?.blthree_description,
-      blfour_caption_text: res?.blfour_caption_text,
-      blfour_title: res?.blfour_title,
-      blfour_description: res?.blfour_description,
-      blfive_title: res?.blfive_title,
-      blfive_description: res?.blfive_description,
+      blone_caption_text: res?.blone_caption_text??"",
+      blone_title: res?.blone_title??"",
+      blone_short_quotes: res?.blone_short_quotes??"",
+      blone_description: res?.blone_description??"",
+      blthree_title: res?.blthree_title??"",
+      blthree_caption_text: res?.blthree_caption_text??"",
+      blthree_description: res?.blthree_description??"",
+      blfour_caption_text: res?.blfour_caption_text??"",
+      blfour_title: res?.blfour_title??"",
+      blfour_description: res?.blfour_description??"",
+      blfive_title: res?.blfive_title??"",
+      blfive_description: res?.blfive_description??"",
     });
   }
   deleteFile(item: any) {
