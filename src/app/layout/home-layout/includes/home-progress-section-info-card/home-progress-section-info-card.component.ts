@@ -57,7 +57,7 @@ export class HomeProgressSectionInfoCardComponent {
       title: [null, Validators.required],
       description: [null, Validators.required],
       previous_gallery: [null],
-      gallery: [null],
+      gallery: [null, Validators.required],
     });
   }
   get title() {
