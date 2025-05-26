@@ -57,13 +57,13 @@ export class HomeSection3LandingInfoCardComponent {
   maxLength1: number = 200;
   maxLength2: number = 200;
   maxLength3: number = 50;
-  maxLength4: number = 20;
+  maxLength4: number = 35;
   maxLength5: number = 60;
   maxLength6: number = 15;
-  maxLength7: number = 20;
+  maxLength7: number = 35;
   maxLength8: number = 60;
   maxLength9: number = 15;
-  maxLength10: number = 20;
+  maxLength10: number = 35;
   maxLength11: number = 60;
   isSubmitted: boolean = false;
 
