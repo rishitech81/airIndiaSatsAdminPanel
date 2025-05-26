@@ -19,6 +19,7 @@ import { HomeSuccessInfoPageComponent } from '../../../includes/home-success-inf
 import { HomeSatsInfoComponent } from '../../../includes/home-sats-info/home-sats-info.component';
 import { HomeMoreSatsInfoComponent } from '../../../includes/home-more-sats-info/home-more-sats-info.component';
 import { HomeTestimonialsInfoComponent } from '../../../includes/home-testimonials-info/home-testimonials-info.component';
+import { HomeContactUsComponent } from './home-contact-us/home-contact-us.component';
 
 @Component({
   selector: 'app-home',
@@ -33,7 +34,8 @@ import { HomeTestimonialsInfoComponent } from '../../../includes/home-testimonia
     HomeCareerSectionInfoCardComponent,
     HomeSatsInfoComponent,
     HomeMoreSatsInfoComponent,
-    HomeTestimonialsInfoComponent
+    HomeTestimonialsInfoComponent,
+    HomeContactUsComponent
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'

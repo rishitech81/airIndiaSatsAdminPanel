@@ -50,6 +50,15 @@ export class MasterService {
   getAbout_anctplData(params: any) {
     return this.httpService.get('admin/home/section/info/about-anctpl', params);
   }
+   addHomeContactUsData(payload: any) {
+    return this.httpService.post(
+      'admin/home/section/save/contact-us',
+      payload
+    );
+  }
+   getHomeContactUsData(params: any) {
+    return this.httpService.get('admin/home/section/info/contact-us', params);
+  }
   updateSection_2_Data(id: number, payload: any) {
     //return this.httpService.post('admin/dashboard/latest-announcement' + id + '/', payload);
   }
