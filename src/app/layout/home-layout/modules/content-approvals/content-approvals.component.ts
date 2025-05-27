@@ -46,6 +46,7 @@ import { SiteInfoComponent } from '../settings/site-info/site-info.component';
 import { NewBlogComponent } from '../blogs/blogs/new-blog/new-blog.component';
 import { EditApplicationComponent } from '../career-management/career-details/edit-application/edit-application.component';
 import { NewFaqQuestionComponent } from '../settings/faqs/faq-questions/new-faq-question/new-faq-question.component';
+import { HomeContactUsComponent } from '../pages/home/home-contact-us/home-contact-us.component';
 @Component({
   selector: 'app-content-approvals',
   imports: [
@@ -522,6 +523,20 @@ export class ContentApprovalsComponent {
               case 'news_event':
                 this.dialog
                   .open(HomeTestimonialsInfoComponent, {
+                    data: dialogData,
+                    disableClose: true,
+                    width: '1000px',
+                  })
+                  .afterClosed()
+                  .subscribe((res: any) => {
+                    if (res) {
+                      this.fetchContentApprovalList();
+                    }
+                  });
+                break;
+              case 'contact_us':
+                this.dialog
+                  .open(HomeContactUsComponent, {
                     data: dialogData,
                     disableClose: true,
                     width: '1000px',
